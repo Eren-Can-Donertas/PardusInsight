@@ -1,10 +1,8 @@
 # Kurulum ve Çalıştırma (Pardus 25.1 XFCE)
 
-> **Durum:** Paket adları ve kurulum adımları (seçenek A ve `.deb`), resmî Pardus 25.1 Docker
-> imajında (`pardus/yirmibes:1`) her push'ta CI ile doğrulanıyor. Bağımlılıklar Pardus
-> deposundan geliyor: Python 3.13.5, PySide6 6.8.2.1, psutil 7.0.0. Temiz bir XFCE VM'de
-> masaüstü oturumuyla yapılacak kontroller [PARDUS_DOGRULAMA.md](PARDUS_DOGRULAMA.md)'de
-> listelenmiştir; `scripts/pardus_kabul.py` bunları tek komutla çalıştırır.
+> **Durum:** `.deb`, seçenek A ve seçenek B temiz bir Pardus 25.1 XFCE VM'de denendi (1 Aralık
+> 2026, [PARDUS_SONUCLARI.md](PARDUS_SONUCLARI.md)). `.deb` ve seçenek A ayrıca her push'ta resmî
+> Pardus imajlarında CI ile doğrulanır.
 
 PardusInsight'ın **çalışması** root gerektirmez. `sudo` yalnızca paket kurulumunda (`.deb` ve
 seçenek A) gerekir; seçenek B tamamen kullanıcı yetkisiyle kurulur.

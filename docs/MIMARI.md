@@ -67,6 +67,8 @@
    günlük yazılmaz.
 10. **Hafif grafikler.** QtCharts yerine QPainter ile yazılmış bir grafik kullanılır, böylece ek paket
    gerekmez. Her piksel sütunu için min/maks noktaları tutularak seyreltme yapılır.
+11. **Çizimde savunma.** `paintEvent` içinde oluşan bir istisna Qt'de bütün süreci sonlandırır.
+   Bu yüzden sonlu olmayan değerler hem kayıt okunurken reddedilir hem de çizimde boşluk sayılır.
 
 ## İş parçacığı modeli
 

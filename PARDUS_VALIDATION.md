@@ -14,7 +14,7 @@ listesi ve sonuçlar ekibin kayıt belgelerindedir:
 | **Resmî Pardus 25.1 Docker imajı** (`pardus/yirmibes:1`, kullanıcı alanı) | **PASS** | GitHub Actions `ci.yml`, "Pardus 25.1 kapsayıcısı" işi; aşağıdaki doğrulanmış koşular |
 | **Resmî Pardus 25.2 Docker imajı** (`pardus/yirmibes:latest`) | **PASS** | Aynı iş akışı, "Pardus 25 (son) kapsayıcısı" işi |
 | **35 dk uzun koşu** (Pardus 25.1 imajı) | **PASS** | `uzun-kosu.yml` |
-| **Temiz Pardus 25.1 XFCE VM** (gerçek çekirdek + masaüstü) | **NOT TESTED** | Ekip yapacak (bölüm 3) |
+| **Temiz Pardus 25.1 XFCE VM** (gerçek çekirdek + masaüstü) | **PASS** (23 GEÇTİ, 0 KALDI; 417/417 test) | docs/PARDUS_SONUCLARI.md (1.12.2026) |
 
 **Konteyner neyi kanıtlar:**
 - Paket adları ve kurulumun (seçenek A ve `.deb`) Pardus deposuyla çalıştığını.
@@ -38,11 +38,7 @@ Aşağıdaki değerler GitHub Actions iş günlüklerinden okunarak doğrulandı
 | Uzun koşu 45781589969 | `6001693` (`main`) | Pardus 25.1, 35 dk canlı izleme | Tampon en çok 901 örnek (kapasite 1801), RSS 31. dk 53,0 MiB → 35. dk 53,1 MiB |
 | CI 45968920157 | `4e5eb3b` (`asama2-teslim`, birleşmiş) | Pardus 25.1 ve 25 (son) kapsayıcıları, Ubuntu, Windows | Hepsi başarılı. Pardus 25.1: **326 passed**, kabul **19 GEÇTİ, 0 KALDI**. GUI'siz %0,10 CPU / 18,6 MiB; GUI %0,93 / 75,1 MiB, en uzun aralık 25 ms |
 
-Bu oturumda Pardus imajı yerel makineye ayrıca indirilmedi. Yapay zekâ aracının izin denetimi
-`docker pull` komutunu reddetti ve bu engel aşılmaya çalışılmadı. Konteyner sonuçlarının
-tamamı ekibin CI iş akışından gelir.
-
-## 3. Temiz Pardus 25.1 XFCE VM'de yapılacaklar (NOT TESTED)
+## 3. VM doğrulamasını yinelemek için adımlar (1.12.2026'da yapıldı)
 
 1. Pardus 25.1 XFCE ISO'su ile VM kurun (öneri: 2 vCPU, 4 GiB RAM, swap açık). Sudo yetkisi
    olmayan bir test kullanıcısı açın.

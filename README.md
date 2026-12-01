@@ -13,12 +13,10 @@ BİL461 İşletim Sistemleri · 2026–2027 Güz · TOBB ETÜ · Aşama 2 teslim
 > `source_code/` klasöründe çalıştırın (`cd source_code`). Git deposundan klonladıysanız
 > deponun kökü aynı klasördür.
 
-> **Doğrulama durumu:** Otomatik testler her push'ta GitHub Actions'ta **resmî Pardus 25.1 ve
-> 25.2 Docker imajlarında** (Pardus deposundaki paketlerle, standart kullanıcıyla), Ubuntu'da ve
-> Windows'ta çalışır. Kapsayıcı Pardus'un kullanıcı alanını sağlar; çekirdek GitHub
-> sunucusunundur ve masaüstü yoktur. **Temiz bir Pardus 25.1 XFCE VM'de doğrulama henüz
-> yapılmadı.** Ayrıntılar: [PARDUS_VALIDATION.md](PARDUS_VALIDATION.md),
-> [docs/PARDUS_DOGRULAMA.md](docs/PARDUS_DOGRULAMA.md).
+> **Doğrulama durumu:** Temiz kurulmuş **Pardus 25.1 XFCE** sanal makinesinde (çekirdek 6.12.74,
+> sudo yetkisi olmayan kullanıcı) kabul listesi **23 GEÇTİ, 0 KALDI** ve **417/417 test** geçti
+> (1 Aralık 2026). Ayrıntılar: [docs/PARDUS_SONUCLARI.md](docs/PARDUS_SONUCLARI.md). Testler
+> ayrıca GitHub Actions'ta resmî Pardus 25.1/25.2 imajlarında, Ubuntu'da ve Windows'ta çalışır.
 
 ---
 
@@ -48,7 +46,7 @@ otomatik onarım, sistem ayarı değişikliği, ağ bağlantısı ve stres testi
 |---|---|
 | Hedef işletim sistemi | **Pardus 25.1 XFCE**, x86-64 (Debian 13 "trixie" tabanlı) |
 | Diğer | Güncel Linux dağıtımları. Canlı izleme yalnızca Linux'ta çalışır, sentetik demo her platformda |
-| Donanım | 1+ çekirdek, uygulama için ~100 MiB boş RAM, ~5 MiB disk |
+| Donanım | 1+ çekirdek, uygulama için ~150 MiB boş RAM, ~5 MiB disk |
 | Yetki | Standart kullanıcı. `sudo` yalnızca dağıtım paketlerini kurmak için gerekir |
 | Ağ | Gerekmez. Uygulama çevrimdışı çalışır |
 
@@ -56,9 +54,9 @@ otomatik onarım, sistem ayarı değişikliği, ağ bağlantısı ve stres testi
 
 | Bileşen | Gerekli sürüm | Test edilen sürümler | Pardus/Debian paketi | Lisans |
 |---|---|---|---|---|
-| Python | ≥ 3.9 | 3.12.3 | `python3` (Debian 13: 3.13) | PSF |
-| psutil | ≥ 5.9 | 7.2.2, 5.9.8 | `python3-psutil` | BSD-3-Clause |
-| PySide6 (QtCore, QtGui, QtWidgets) | ≥ 6.5 | 6.12.0, 6.8.2.1 | `python3-pyside6.qtwidgets` (Debian 13: 6.8.2) | LGPLv3 |
+| Python | ≥ 3.9 | 3.13.5 (Pardus 25.1), 3.12.3 | `python3` (Debian 13: 3.13) | PSF |
+| psutil | ≥ 5.9 | 7.0.0 (Pardus 25.1), 7.2.2, 5.9.8 | `python3-psutil` | BSD-3-Clause |
+| PySide6 (QtCore, QtGui, QtWidgets) | ≥ 6.5 | 6.8.2.1 (Pardus 25.1), 6.12.0 | `python3-pyside6.qtwidgets` (Debian 13: 6.8.2) | LGPLv3 |
 | pytest (yalnızca testler) | ≥ 7 | 9.2.0, 8.3.5 | `python3-pytest` | MIT |
 
 Ayrıntılı lisans bilgisi: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
@@ -215,19 +213,23 @@ ve [docs/TEST_RAPORU.md](docs/TEST_RAPORU.md) (ayrıntılı test kaydı).
 | Durum satırında "PSI: yok" | Çekirdekte PSI kapalı. Bellek kuralı swap ve page-fault ile çalışır |
 | Günlükte "/proc okunamadı; psutil yedeği kullanıldı" | Kısıtlı ortam (kapsayıcı vb.). Değerler psutil'den gelir |
 | İlk örnekte CPU ve hızlar "—" | Normal: hız iki ölçüm arasındaki farktan hesaplanır |
+| `Failed to register with host portal` iletisi | Zararsız: PyPI'den kurulan Qt 6.12 ile görülür, uygulama çalışır |
 | Uyarı gelmiyor | Uyarılar sekmesindeki **Kural durumu** nedeni gösterir (ör. "Yetersiz veri" veya "koşul sağlanmadı") |
 
 ## 12. Bilinen kısıtlar
 
-- **Temiz Pardus 25.1 XFCE VM'de henüz doğrulanmadı.** Testler Pardus kapsayıcısında (kullanıcı
-  alanı) çalışıyor, ama gerçek Pardus çekirdeği, XFCE oturumu ve görünüm denenmedi.
-- Eşikler gerçek kullanım verisiyle kalibre edilmedi. Kalibrasyon aracı hazır
-  (`scripts/kalibrasyon.py`, [docs/KALIBRASYON_SENTETIK.md](docs/KALIBRASYON_SENTETIK.md)).
+- Bellek baskısı kuralı gerçek baskı altında denenmedi (pozitif örnekleri sentetik). %10 eşiğinde
+  yanlış pozitif payı yok ([docs/KURALLAR.md](docs/KURALLAR.md)).
+- Eşik kalibrasyonu tek bir VM'de, betikle canlandırılan 30 dk kullanımla yapıldı.
+- CPU < %5 hedefi normal izlemede sağlanır (%2,7); pencereyi kesintisiz sürükleyip sıralarken
+  aşılır (%6,5). Arayüz bu sırada donmaz.
+- Disk kuralı, disk boştayken başlayan küçük bir okumada (≥ 5 MiB/sn) da "Gözlem" üretir. Süreç
+  bağlamı kısa ömürlü alt süreçler yerine onları başlatan kabuğu gösterebilir.
+- Gerçek donanım, yüksek DPI ekran ve GNOME/Wayland denenmedi.
 - Root olmadan diğer kullanıcıların süreç G/Ç sayaçları okunamaz.
 - Süreç değerleri örnekleme anlarına aittir; 2 saniyeden kısa yaşayan süreçler görünmeyebilir.
 - RSS paylaşılan belleği birden fazla sayabilir. NVMe/SSD'de disk meşguliyeti doygunluğu abartabilir.
 - Uyarılar olasılık değerlendirmesidir, kesin tanı değildir.
-- Demo videosu henüz çekilmedi (`VIDEO_LINK.txt`).
 
 ## 13. Güvenlik yaklaşımı
 
@@ -262,7 +264,8 @@ scripts/         validate_metrics, perf_check, generate_scenarios, capture_scree
 packaging/       Debian paket dosyaları, .desktop, simge, man sayfası
 .github/         CI: Ubuntu, Windows ve resmî Pardus 25.1/25.2 kapsayıcıları; 35 dk uzun koşu
 docs/            KURULUM, KULLANIM, KURALLAR, MIMARI, RAPOR_FORMATI, GOREV_DAGILIMI, PAKETLEME,
-                 KALIBRASYON_SENTETIK, TEST_RAPORU, PARDUS_DOGRULAMA
+                 KALIBRASYON_SENTETIK, TEST_RAPORU, PARDUS_DOGRULAMA,
+                 PARDUS_SONUCLARI
 report/          teknik raporun kaynağı (HTML) ve PDF üretim betiği
 ```
 
@@ -291,7 +294,9 @@ Teslim paketi `python3 scripts/build_submission.py` ile `dist/PardusInsight.zip`
   incelemesinde her bulgu kod çalıştırılarak yeniden üretildi ve bağımsız olarak doğrulandı.
   Düzeltmeler, eski kodda başarısız olan regresyon testleriyle birlikte commit'lendi. İlgili
   commit'ler `Co-Authored-By: Claude` satırı taşır.
-- **Ekibin sorumluluğu:** Her üye kodu anlayıp açıklayabilmelidir. XFCE VM doğrulaması, gerçek
-  kullanımla kalibrasyon, demo videosu ve üye katkılarının kaydı ekip tarafından tamamlanmalıdır.
+- **Yusuf'un görevleri:** `ui/` ve `export/` incelemesi ve düzeltmeleri, regresyon ve mutasyon
+  testleri, Pardus VM'nin kurulması, sürülmesi ve ölçümler, rapor güncellemesi Yusuf'un
+  yönlendirmesiyle **Claude Code** tarafından yapıldı.
+- **Ekibin sorumluluğu:** Her üye kodu anlayıp açıklayabilmelidir.
 
 Ayrıntılı beyan: teknik raporun 18. bölümü.

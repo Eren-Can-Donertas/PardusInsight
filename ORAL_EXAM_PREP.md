@@ -136,9 +136,8 @@ GitHub Actions her push'ta resmî Pardus 25.1 ve 25.2 Docker imajında (`pardus/
 bağımlılıkları **Pardus deposundan** kurar. Testleri root olmayan bir kullanıcıyla çalıştırır,
 `.deb` paketini apt ile kurup dener, kabul betiğini (`scripts/pardus_kabul.py`) koşturur. Bu,
 paket adlarını, Python/PySide6/psutil sürümlerini (3.13.5 / 6.8.2.1 / 7.0.0) ve standart
-kullanıcıyla çalışmayı kanıtlar. **Kanıtlamaz:** Çekirdek GitHub sunucusunundur (PSI, disk
-aygıtları Pardus çekirdeğinden farklı olabilir) ve XFCE masaüstü yoktur. Bunlar için temiz XFCE VM
-gerekir. → `.github/workflows/ci.yml`, `docs/PARDUS_DOGRULAMA.md`
+kullanıcıyla çalışmayı kanıtlar. **Kanıtlamaz:** Çekirdek GitHub sunucusunundur ve XFCE masaüstü yoktur. Bunlar temiz Pardus 25.1
+XFCE VM'de ayrıca denendi (23 GEÇTİ, 0 KALDI) ve konteynerin göremediği kusurlar orada bulundu. → `.github/workflows/ci.yml`, `docs/PARDUS_DOGRULAMA.md`
 
 **S25. Veri yetersizken uyarı neden kapanmıyor?** Örnekleme durakladığında veya veri boşluğu
 olduğunda koşulun bittiği bilinemez. Uyarıyı "çözüldü" saymak sahte çözülmeye ve aynı yük için
@@ -174,6 +173,19 @@ değişiklikleri yakalanıyor. → `docs/TEST_RAPORU.md` §1.3
 | PSI olmayan çekirdek | Değişiklik gerekmez | `read_pressure()` `None` döner; kanıt "ölçülemedi" olur |
 | Grafik aralığına "Son 10 dk" ekleyin | `ui/main_window.py` → `RANGES` | — |
 
+**S29. Arayüz neden bozuk bir dosyayla çökebiliyordu, nasıl önlendi?** Qt, Python'daki
+`paintEvent` istisnasından sonra yarım kalmış çizimle devam edemez; `int(inf)` istisnası süreci
+segfault ile kapatıyordu. İki savunma var: okurken `math.isfinite` denetimi ve çizimde `finite()`.
+→ `export/json_export.py`, `ui/charts.py`
+
+**S30. CSV injection nedir?** Hesap tablosu `=` ile başlayan hücreyi formül sayabilir. Süreç adını
+herhangi bir kullanıcı seçebildiği için uyarı bağlamı saldırgan denetimindedir. Hücre başına `'`
+eklenir. → `export/csv_export.py::safe_text`
+
+**S31. Ekransız testler geçerken Pardus'ta neden kusur çıktı?** Offscreen eklentisinde panel, tema,
+pencere odağı ve pencere yöneticisi yoktur. Durum çubuğunun panel altında kalması, koyu temada
+kaybolan ızgara ve odaksız pencerede silikleşen yazılar ancak gerçek XFCE'de görülür.
+
 ## 4. Üye bazında odak (öneri PDF'indeki sorumluluklara göre)
 
 - **Eren (toplama, normalizasyon, tampon):** S1–S11, S15–S18. `procfs.py`, `normalize.py`,
@@ -199,5 +211,5 @@ kayıtlarında görünen katkılar teknik raporun 15. bölümündedir.
 8. Bellek neden büyümez? → 30 dk yaş sınırı + sabit kapasite.
 9. Root olmadan ne okunamaz? → Başka kullanıcıların `/proc/<pid>/io` dosyaları.
 10. Pardus ile ilişkisi? → Hedef Pardus 25.1 XFCE; Pardus deposundaki paketlerle ve `.deb` ile
-    kurulum; CI'da resmî Pardus 25.1/25.2 kapsayıcısında standart kullanıcıyla test; XFCE VM
-    doğrulaması ekipte.
+    kurulum; CI'da resmî Pardus 25.1/25.2 kapsayıcısında standart kullanıcıyla test; temiz XFCE
+    VM'de kabul testi.

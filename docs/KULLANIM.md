@@ -15,7 +15,9 @@
 | Hakkında | — | Sürüm, güvenlik sınırları, lisanslar |
 
 Dışa aktarma yalnızca bu düğmelerle, kullanıcının seçtiği yola yapılır. Uygulama
-kendiliğinden hiçbir dosya yazmaz.
+kendiliğinden hiçbir dosya yazmaz. Uzantı yazılmazsa `.csv` / `.json` eklenir. Yazılacak
+dosyalardan biri (CSV ile birlikte oluşan `<ad>_uyarilar.csv` dahil) zaten varsa üzerine
+yazmadan önce sorulur.
 
 ## Sekmeler
 
@@ -33,12 +35,14 @@ kendiliğinden hiçbir dosya yazmaz.
 Salt-okunur süreç tablosu: PID, ad, kullanıcı, durum, CPU % (tüm çekirdekler = %100),
 RSS, bellek %, iş parçacığı, okuma/yazma hızı. Sütun başlığına tıklayarak sıralayın, filtre
 kutusuna ad, kullanıcı veya PID yazın. Okunamayan alanlar "—" ile gösterilir; fareyle
-üzerine gelindiğinde nedeni açıklanır. Süreçler üzerinde **hiçbir işlem yapılamaz**.
+üzerine gelindiğinde nedeni açıklanır. Seçili süreç ve kaydırma konumu her örnekte korunur.
+Arama büyük/küçük harf ve İ/ı ayrımı gözetmez. Süreçler üzerinde **hiçbir işlem yapılamaz**.
 
 ### Uyarılar
 - Solda uyarı listesi (aktif olanlar üstte). Sağda seçilen uyarının ayrıntısı: önem,
   güven, zaman aralığı, özet, **kanıt tablosu** (rol, metrik, değer, eşik, pencere),
-  bağlam süreçleri, belirsizlikler ve salt-okunur öneriler.
+  bağlam süreçleri, belirsizlikler ve salt-okunur öneriler. **Açıklamayı kopyala** düğmesi
+  metni panoya alır (ör. teknik desteğe göndermek için).
 - Altta **Kural durumu**: her kuralın son değerlendirmesi ve tetiklenmediyse nedeni
   (ör. "Yetersiz veri", "kullanılabilir bellek düşük ancak … desteklemiyor").
 

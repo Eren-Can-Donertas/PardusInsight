@@ -11,7 +11,7 @@ beklenir."
 | **Eren Can Dönertaş** | `pardusinsight/collectors/procfs.py`, `system.py`, `processes.py` | /proc ayrıştırıcıları, psutil yedeği, süreç taraması | `tests/test_procfs.py`, `tests/test_collectors.py`, `tests/test_crosscheck_linux.py` |
 | | `pardusinsight/core/models.py`, `normalize.py`, `history.py`, `service.py` | Veri modelleri, normalizasyon, 30 dk tampon, izleme servisi | `tests/test_normalize_history.py` |
 | | `scripts/validate_metrics.py`, `scripts/perf_check.py` | /proc–psutil doğrulama tablosu, performans | — |
-| **Yusuf Yankı Ütgün** | `pardusinsight/ui/` | Ana pencere, grafikler, süreç tablosu, uyarı kartları, ayarlar, worker | `tests/test_gui.py` |
+| **Yusuf Yankı Ütgün** | `pardusinsight/ui/` | Ana pencere, grafikler, süreç tablosu, uyarı kartları, ayarlar, worker | `tests/test_gui.py`, `tests/test_ui_export_regressions.py` |
 | | `pardusinsight/export/`, `core/formatting.py`, `analysis/explain.py`, `analysis/methodology.py` | CSV/JSON raporları, Türkçe biçimlendirme, uyarı ve metodoloji metinleri | `tests/test_export.py` |
 | | `docs/KULLANIM.md`, `VIDEO_PLAN.md`, `docs/RAPOR_FORMATI.md`, `scripts/capture_screenshots.py` | Kullanıcı rehberi, demo ve video planı, ekran görüntüleri | — |
 | **Oğuz Giray Bori** | `pardusinsight/analysis/` (rules, engine, windows, calibration) , `config.py` | 3 kural, kural motoru, zaman pencereleri, eşikler ve kalibrasyon | `tests/test_rules.py`, `tests/test_engine.py`, `tests/test_windows.py`, `tests/test_config.py`, `tests/test_calibration.py` |
@@ -39,24 +39,25 @@ Her üyenin katkısının Git kayıtlarında görünmesi için önerilen akış:
      çekirdek alanları ve PSI için kolektör düzeltmeleri; performans ölçümü.
    - **Yusuf:** XFCE açık/koyu temada arayüz kontrolü ve düzeltmeleri; kullanıcı rehberi
      ekran görüntüleri; demo videosu.
+     *Durum (1.12.2026, `yusuf/ui-pardus`):* Claude Code ile `ui/` ve `export/` incelemesi ve
+     düzeltmeleri, XFCE açık/koyu tema kontrolü, 88 regresyon testi, Pardus VM kabul koşusu ve
+     rapor ekran görüntüleri tamamlandı. Kalan: demo videosu.
    - **Oğuz:** Pardus VM'de eşik kalibrasyonu (KURALLAR.md); PARDUS_DOGRULAMA.md listesinin
      doldurulması; paketleme.
      *Durum (26.11.2026):*
      - Tamamlandı: `.deb` paketleme; CI'da resmî Pardus 25.1/25.2 kapsayıcılarında testler,
        paket kurulumu, kabul betiği ve 35 dk uzun koşu; kalibrasyon aracı ve yöntemi;
        PARDUS_DOGRULAMA'nın kapsayıcıda doğrulanabilen maddeleri; test raporu.
-     - Kalan, XFCE VM gerektiren tek adım: `python3 scripts/pardus_kabul.py --gui
+     - XFCE VM adımı 1.12.2026'da yapıldı ([PARDUS_SONUCLARI.md](PARDUS_SONUCLARI.md)): `python3 scripts/pardus_kabul.py --gui
        --kalibrasyon-suresi 1800 --kayit-klasoru docs/kayitlar --cikti docs/PARDUS_SONUCLARI.md`
        ve raporun listelediği elle kontroller (menü, koyu tema, LibreOffice).
 3. Birleştirmeyi Pull Request ile yapın. Her PR'ı en az bir diğer üye incelesin (PDF: haftalık kod incelemesi).
 4. Her üye kendi modülünü sunumda açıklayabilecek düzeyde okumalıdır. Anlaşılmayan kısımlar
    sadeleştirilmeli veya belgelenmelidir.
 
-## Teslim öncesi: gerçekleşen katkıların kaydı
+## Gerçekleşen katkıların kaydı
 
-Teknik raporun 15. bölümündeki tabloda yalnızca Git kayıtlarında görünen katkılar yazılıdır.
-Oğuz'un 22 commit'i ve Eren'in kimliğiyle atılan, yapay zekâ destekli ilk sürüm ve Aşama 2
-commit'leri orada yer alır. Yusuf'un commit'i yoktur. Commit dışı katkılar Git'te görünmez:
-kod incelemesi, Pardus VM testi, video, sunum. Her üye kendi satırını doğrulayıp
-tamamlamalıdır. Ardından `report/technical_report.html` düzenlenir ve `sh report/build_pdf.sh`
-ile PDF yeniden üretilir. Aşama 1 planı gerçekleşmiş katkı olarak sunulmamalıdır.
+Teknik raporun 15. bölümündeki tablo depodaki commit'lere ve dallara dayanır; her üye kendi
+satırını teslimden önce doğrulamalıdır. Kod incelemesi ve sunum hazırlığı gibi commit dışı
+katkılar Git'te görünmez. Tablo `report/technical_report.html` içindedir; düzenledikten sonra
+`sh report/build_pdf.sh` ile PDF yeniden üretilir.

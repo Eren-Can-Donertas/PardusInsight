@@ -39,6 +39,11 @@ last_seen_iso, resolved_at_iso, window_start_iso, window_end_iso, summary, evide
 uncertainty`. `evidence` sütunundaki öğeler ` ; ` ile ayrılır. Her öğe
 `✓/✗/• etiket: değer (eşik ≥ X) [pencere]` biçimindedir.
 
+**Formül koruması:** Süreç adı gibi dış kaynaklı metinler `=`, `+`, `-`, `@`, sekme veya satır
+başı karakteriyle başlıyorsa hücrenin başına `'` eklenir. Böylece `=HYPERLINK(...)` adlı bir
+süreç, rapor hesap tablosunda açıldığında formül olarak yorumlanamaz. `read_alerts_csv()` ve
+`read_samples_csv()` bu işareti geri alır. Sayısal sütunlar etkilenmez.
+
 ## JSON rapor
 
 ```json
@@ -66,3 +71,6 @@ uncertainty`. `evidence` sütunundaki öğeler ` ; ` ile ayrılır. Her öğe
 süreç özeti) içerir. `scenarios/` klasöründeki dosyalar aynı şemayı kullanır ve ek olarak
 `scenario` alanı taşır. **Kayıt/senaryo aç** işlevi bu dosyaları okur. Uyarılar dosyadakinden
 değil, örneklerden ve geçerli ayarlarla yeniden hesaplanır.
+
+Okuyucu bozuk dosyaları açıklayıcı bir iletiyle reddeder: UTF-8 olmayan içerik, aşırı iç içe
+yapı, yanlış türde alanlar, NaN/sonsuz değerler ve 1970–5138 dışındaki zaman damgaları.

@@ -164,7 +164,17 @@ meşguliyetinde 3 adım daha duyarlı değerde de yanlış pozitif yok. CPU eşi
 `cpu` senaryosu (%95 civarı yük) artık yakalanmıyor. Bu, eşiğin yükseltilmesine karşı bir
 sınırdır.
 
-> **Durum:** Gerçek Pardus 25.1 XFCE kullanım verisiyle kalibrasyon için temiz bir VM'de 30 dk
-> olağan kullanım gerekir. Bu adım yukarıdaki tek komutla yapılır ve sonuç tablosu bu
-> bölüme eklenir. Sentetik sonuçlar yalnızca yöntemi ve varsayılanların iç tutarlılığını
-> gösterir; gerçek kullanımın yerini tutmaz.
+### Pardus 25.1 XFCE'de kalibrasyon (1 Aralık 2026)
+
+VM'de 30 dk (901 örnek) olağan kullanım kaydı alındı. Kullanım bir betikle canlandırıldı (25 web
+sayfası, LibreOffice, dosya yöneticisi, iki klasör kopyalama); gerçek kullanıcı kaydı değildir.
+Varsayılan eşikler uyarı üretmedi, değişiklik önerilmedi. Duyarlı yöndeki pay:
+
+| Eşik | Pay (sessiz kalan daha duyarlı adım) |
+|---|---|
+| `mem_available_warn_pct` %10 | **0**: %12,5'te 2 uyarı. Yükseltilmemeli |
+| `swap_activity_pages_s`, `major_faults_s` | 2, 2 |
+| `cpu_high_pct`, `cpu_min_fraction` | 4, 3 |
+| `disk_ratio`, `disk_min_throughput_mib_s`, `disk_busy_pct` | 2, 2, 3 |
+
+Ayrıntılı tarama tabloları: [PARDUS_SONUCLARI.md](PARDUS_SONUCLARI.md), "Ekler", madde 6.

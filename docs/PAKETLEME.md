@@ -40,7 +40,7 @@ make deb                                # aynısı
 
 **Bağımlılıklar** (`packaging/debian/control.in`): `python3 (>= 3.9)`, `python3-psutil (>= 5.9)`,
 `python3-pyside6.qtcore/qtgui/qtwidgets (>= 6.5)`. Önerilen: `qt6-qpa-plugins` (X11 için `xcb`
-eklentisi).
+eklentisi), `qt6-translations-l10n` (dosya kutusu ve Evet/Hayır düğmelerinin Türkçesi).
 
 **Bakımcı betikleri:** `postinst` yalnızca `py3compile` ile bayt kodu derler. `prerm` bayt
 kodu önbelleğini temizler, böylece paket kaldırıldığında dizinde artık dosya kalmaz. Hiçbir

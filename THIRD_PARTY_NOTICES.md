@@ -10,6 +10,8 @@ herhangi bir parça projeye kopyalanmamıştır.
 | Qt for Python (PySide6, QtCore/QtGui/QtWidgets) | Masaüstü arayüzü | LGPLv3 / GPLv3 (ticari seçenek de vardır) | https://doc.qt.io/qtforpython-6/licenses.html |
 | Qt 6 (PySide6 ile gelir) | Arayüz çatısı | LGPLv3 / GPLv3 | https://doc.qt.io/qt-6/licensing.html |
 | pytest (yalnızca geliştirme) | Otomatik testler | MIT | https://github.com/pytest-dev/pytest/blob/main/LICENSE |
+| coverage (yalnızca geliştirme) | Satır kapsamı | Apache-2.0 | https://github.com/nedbat/coveragepy/blob/master/LICENSE.txt |
+| ruff, mypy (yalnızca geliştirme) | Statik denetim | MIT | https://github.com/astral-sh/ruff, https://github.com/python/mypy |
 
 ## LGPLv3 notu (PySide6 / Qt)
 

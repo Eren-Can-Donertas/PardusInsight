@@ -10,8 +10,11 @@ Bu belge Aşama 2 teslimi için test ve ölçüm sonuçlarını özetler. Ayrın
 - **NOT TESTED:** çalıştırılmadı.
 
 Ortamlar ayrı tutulur. "Pardus kapsayıcısı" sonuçları resmî Pardus Docker imajındaki CI'dan
-gelir; "geliştirme makinesi" sonuçları Ubuntu 24.04'ten gelir. **Temiz Pardus 25.1 XFCE VM'de
-test yapılmadı.** Tarih: 27 Kasım 2026 · Dal: `asama2-teslim`.
+gelir; "geliştirme makinesi" sonuçları Ubuntu 24.04'ten gelir. Tarih: 27 Kasım 2026 · Dal: `asama2-teslim`.
+
+> **Güncelleme (1 Aralık 2026, `yusuf/ui-pardus`):** Temiz Pardus 25.1 XFCE VM'de kabul betiği 23 GEÇTİ /
+> 0 KALDI, son kodla 417/417 test. ruff ve mypy temiz. Ayrıntılar: docs/PARDUS_SONUCLARI.md ve
+> docs/TEST_RAPORU.md §7. Aşağıdaki sayılar ve "NOT TESTED" satırları 27 Kasım'a aittir.
 
 ## 1. Otomatik testler
 

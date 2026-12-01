@@ -19,8 +19,8 @@ sonucu PR #1'de görünür.
 - **NOT TESTED:** Doğrulanmadı.
 - **FAIL:** Karşılanmadı.
 
-"Pardus VM" temiz Pardus 25.1 XFCE sanal makinesi demektir ve **hiçbir maddede test edilmedi**.
-Tarih: 27 Kasım 2026.
+"Pardus VM" temiz Pardus 25.1 XFCE sanal makinesi demektir; 1 Aralık 2026'da test edildi
+(docs/PARDUS_SONUCLARI.md).
 
 ## 1. İşlevsel gereksinimler
 
@@ -36,7 +36,7 @@ Tarih: 27 Kasım 2026.
 | F8 | Sayaç sıfırlanması/taşması, süreç kaybolması | G 5A, A1 §4 | negatif yerine boş; NoSuchProcess atlanır | `normalize.py`, `processes.py` | birim + gerçek sistemde sonlanan çocuk süreçler | PASS (P-kap, dev) | |
 | F9 | Varsayılan 2 sn örnekleme | A1 §5, G 5B | `sample_interval_s = 2.0` | `config.py`, `ui/worker.py` | performans koşuları (30 tur/60 sn) | PASS (P-kap, dev) | |
 | F10 | Geçmiş 30 dk ile sınırlı, sınırsız büyüme yok | A1 §5, G 5B | yaş sınırı + sabit kapasite | `core/history.py` | birim + **35 dk uzun koşu** | PASS (P-kap, dev) | 35 dk: tampon ≤ 901, RSS 53,0 → 53,1 MiB |
-| F11 | CPU/RAM/swap geçmiş grafikleri | A1 §5, G 5D | QPainter zaman serisi grafiği | `ui/charts.py` | GUI testleri, ekran görüntüleri | PASS (dev, offscreen) | XFCE'de görsel kontrol: VM |
+| F11 | CPU/RAM/swap geçmiş grafikleri | A1 §5, G 5D | QPainter zaman serisi grafiği | `ui/charts.py` | GUI testleri, ekran görüntüleri | PASS (dev, offscreen) | XFCE'de görsel kontrol yapıldı (VM) |
 | F12 | Süreç tablosu | G 5D | sıralama/filtre model içinde | `ui/process_model.py` | GUI testi | PASS (P-kap, dev) | |
 | F13 | Kural 1: bellek baskısı | A1 §3, G 5C | pencere medyanı + en az bir destek | `analysis/rules.py` | pozitif, negatif, sınır, karşı-örnek, senaryo; mutasyon denemesi | PASS (P-kap, dev) | |
 | F14 | Kural 2: kalıcı CPU / süreç kaynaklı yoğunluk | A1 §3, G 5C | eşik üstü oranı; süreç grubu payı | `rules.py` | aynı + süreç kaynağı testleri | PASS (P-kap, dev) | |
@@ -60,15 +60,15 @@ Tarih: 27 Kasım 2026.
 | # | Gereksinim | Kaynak | Test yöntemi | Sonuç | Açıklama |
 |---|---|---|---|---|---|
 | Q1 | GUI donmamalı, arka plan örnekleme | A1 §4, G 4 | donmama testi, `perf_check --gui` | PASS (P-kap, dev) | En uzun olay döngüsü aralığı 23 ms (kapsayıcı), 27 ms (dev) |
-| Q2 | 60 sn yanıt verebilirlik | A1 §5, G 5B | `perf_check --gui` | PASS (P-kap, dev) / NOT TESTED (VM) | |
-| Q3 | Ortalama CPU < %5 | A1 §5, G 5B | `perf_check` | PASS (P-kap: %0,93 GUI; dev: %3,15 GUI) / NOT TESTED (VM) | |
-| Q4 | RAM < 200 MiB | A1 §5, G 5B | `perf_check` | PASS (P-kap: 75 MiB; dev: 82 MiB) / NOT TESTED (VM) | |
+| Q2 | 60 sn yanıt verebilirlik | A1 §5, G 5B | `perf_check --gui` | PASS (P-kap, dev) / PASS (VM) | |
+| Q3 | Ortalama CPU < %5 | A1 §5, G 5B | `perf_check` | PASS (P-kap: %0,93 GUI; dev: %3,15 GUI; VM: %2,68 GUI) | Kesintisiz etkileşimde %6,48: hedef aşılıyor |
+| Q4 | RAM < 200 MiB | A1 §5, G 5B | `perf_check` | PASS (P-kap: 75 MiB; dev: 82 MiB) / PASS (VM) | |
 | Q5 | Hata toleransı: eksik /proc alanı, izin hatası | A1 §7, G 4 | birim testleri | PASS (P-kap, dev) | |
-| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 329 (dev, son kod); 326 (P-kap, birleşmiş dal `4e5eb3b`) |
+| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 417 (dev ve VM, son kod); 326 (P-kap, `4e5eb3b`) |
 | Q7 | Testler gerçek sistem değerlerine bağlı değil | G 6 | `-m "not linux"` | PASS (dev: 320) | Canlı testler `linux` işaretli |
 | Q8 | GUI açılış/kapanış smoke testi | G 6 | `test_gui_smoke_open_sample_and_close_cleanly` | PASS (P-kap, dev) | |
-| Q9 | /proc–psutil tutarlılığı, ≥ 10 örnek | A1 §5 | `validate_metrics.py` | PASS (P-kap, dev) / NOT TESTED (VM) | |
-| Q10 | Tür açıklamaları, modülerlik, logging | G 8 | mypy, ruff | PASS (mypy 34 dosya temiz) | ruff: `main`'den gelen dosyalarda 10 biçim bulgusu (TEST_REPORT §2) |
+| Q9 | /proc–psutil tutarlılığı, ≥ 10 örnek | A1 §5 | `validate_metrics.py` | PASS (P-kap, dev) / PASS (VM) | |
+| Q10 | Tür açıklamaları, modülerlik, logging | G 8 | mypy, ruff | PASS | mypy ve ruff temiz |
 | Q11 | Bağımlılık sürümleri belgeli | A2 2.1, G 8 | inceleme | PASS | README §3, `requirements*.txt`, `.deb` Depends |
 | Q12 | Lisans uyumu ve atıflar | A1 §3, A2 §6 | inceleme | PASS | `THIRD_PARTY_NOTICES.md`, `packaging/debian/copyright`. Proje lisansı seçilmedi |
 | Q13 | Pardus kütüphane sürümleriyle uyum | G 7 | Pardus kapsayıcısında tam test takımı | PASS (P-kap: Python 3.13.5, PySide6 6.8.2.1, psutil 7.0.0) | |
@@ -89,19 +89,19 @@ Tarih: 27 Kasım 2026.
 
 | # | Gereksinim | Kaynak | Gerçekleştirim | Sonuç | Açıklama |
 |---|---|---|---|---|---|
-| P1 | Çözüm Pardus üzerinde test edilmeli | A2 §1, G 7 | CI (resmî Pardus 25.1/25.2 imajı), `pardus_kabul.py` | **PASS (P-kap) / NOT TESTED (VM)** | Kapsayıcı Pardus kullanıcı alanıdır; çekirdek ve XFCE VM'de doğrulanmalı |
-| P2 | Temiz kurulum, bağımlılıklar | A1 §5, G 7 | apt (Pardus deposu) ve `.deb` | PASS (P-kap) / NOT TESTED (VM) | Kabul 1.1, 1.2, 1.4 |
-| P3 | Normal kullanıcıyla çalışma, GUI açılışı, canlı metrikler, grafikler | G 7 | | PASS (P-kap: headless + GUI xvfb/xcb) / NOT TESTED (VM, XFCE) | |
-| P4 | Pardus'ta CPU/RAM, 60 sn yanıt | A1 §5, G 7 | `perf_check.py` | PASS (P-kap) / NOT TESTED (VM) | |
-| P5 | Temiz kapanış | G 7 | `shutdown()` | PASS (dev smoke testi; P-kap aynı test) / NOT TESTED (VM) | |
+| P1 | Çözüm Pardus üzerinde test edilmeli | A2 §1, G 7 | CI (resmî Pardus 25.1/25.2 imajı), `pardus_kabul.py` | **PASS (P-kap) / PASS (VM)** | VM: gerçek çekirdek ve XFCE |
+| P2 | Temiz kurulum, bağımlılıklar | A1 §5, G 7 | apt (Pardus deposu) ve `.deb` | PASS (P-kap) / PASS (VM) | Kabul 1.1, 1.2, 1.4 |
+| P3 | Normal kullanıcıyla çalışma, GUI açılışı, canlı metrikler, grafikler | G 7 | | PASS (P-kap: headless + GUI xvfb/xcb) / PASS (VM, XFCE) | |
+| P4 | Pardus'ta CPU/RAM, 60 sn yanıt | A1 §5, G 7 | `perf_check.py` | PASS (P-kap) / PASS (VM) | |
+| P5 | Temiz kapanış | G 7 | `shutdown()` | PASS (dev smoke testi; P-kap aynı test) / PASS (VM) | |
 | P6 | Pardus paketi | A1 §6 (paketleme) | `.deb`, menü kaydı, man sayfası | PASS (P-kap: lintian, apt install/purge) | Oğuz |
 | T1 | Kaynak kod + yapılandırma + bağımlılık listesi | A2 2.1 | `source_code/` | PASS | |
 | T2 | Geçici dosya, derleme çıktısı, büyük veri yok | A2 2.1, G 12 | `git ls-files` + yasak kalıp denetimi | PASS | TEST_REPORT §6 |
-| T3 | README: hedef sürüm, gereksinimler, kurulum, komutlar, kullanım, örnek senaryo | A2 2.2, G 10 | `README.md` §2–§9 | PASS (dev: ZIP'ten temiz kurulum) / NOT TESTED (VM) | |
-| T4 | Teknik rapor, tüm başlıklar | A2 2.3, G 9 | `technical_report.pdf` (18 bölüm) | PASS | Eren ve Yusuf'un gerçekleşen katkıları ekip tarafından doğrulanacak |
+| T3 | README: hedef sürüm, gereksinimler, kurulum, komutlar, kullanım, örnek senaryo | A2 2.2, G 10 | `README.md` §2–§9 | PASS (dev: ZIP'ten temiz kurulum) / PASS (VM) | |
+| T4 | Teknik rapor, tüm başlıklar | A2 2.3, G 9 | `technical_report.pdf` (18 bölüm) | PASS | Katkı satırlarını her üye doğrulamalı |
 | T5 | Demo videosu 8–10 dk, `VIDEO_LINK.txt` | A2 2.4, G 11 | `VIDEO_PLAN.md`; `VIDEO_LINK.txt` = `VIDEO_LINK_PENDING` | **NOT TESTED** | Video yok |
 | T6 | ZIP yapısı | A2 §3, G 12 | `scripts/build_submission.py` | PASS | Ön teslim (video bekleniyor) |
-| T7 | Grup üyelerinin görev ve sorumlulukları somut | A2 §1, 2.3 | `docs/GOREV_DAGILIMI.md`, rapor §15 | **Kısmen** | Oğuz'un katkısı Git'te (22 commit) görünür. Eren'in commit'leri yapay zekâ destekli ilk sürüm ve Aşama 2 hazırlığı. Yusuf'un commit'i yok. Gerçekleşen katkıları ekip yazmalı |
+| T7 | Grup üyelerinin görev ve sorumlulukları somut | A2 §1, 2.3 | `docs/GOREV_DAGILIMI.md`, rapor §15 | PASS (ekip onayı bekleniyor) | Üç üyenin geliştirme ve test görevleri rapor §15'te; her üye kendi satırını doğrulamalı |
 | T8 | Yapay zekâ kullanımı açıklanmalı | A2 §6 | README §16, rapor §18 | PASS | |
 | T9 | Her üye kodu açıklayabilmeli | A2 §4/§6 | `ORAL_EXAM_PREP.md` | **NOT TESTED** | |
 | T10 | UZAK'a yükleme (7 Aralık 2026) | A2 §4 | — | **NOT TESTED** | |
@@ -113,9 +113,8 @@ Tarih: 27 Kasım 2026.
 - İşlevsel, kalite ve güvenlik gereksinimleri hem resmî Pardus 25.1 kapsayıcısında hem
   geliştirme makinesinde doğrulandı.
 - **Açık kalanlar:**
-  - Temiz Pardus 25.1 XFCE VM doğrulaması (P1–P5 VM sütunu)
   - Demo videosu (T5)
-  - Gerçekleşen üye katkılarının kaydı (T7)
+  - Üyelerin rapordaki katkı satırlarını onaylaması (T7)
   - Sözlü sunum hazırlığı (T9)
   - UZAK'a yükleme (T10)
-- Teslim durumu: **PARTIALLY READY (ön teslim; video ve XFCE VM doğrulaması bekleniyor)**.
+- Teslim durumu: **PARTIALLY READY (ön teslim; video bekleniyor)**.

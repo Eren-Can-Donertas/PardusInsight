@@ -1,30 +1,29 @@
 # Nihai Teslim Kontrol Listesi (7 Aralık 2026, UZAK)
 
-**Genel durum: PARTIALLY READY (ön teslim).** Video ve temiz Pardus 25.1 XFCE VM doğrulaması
-tamamlanmadan nihai teslim hazır sayılmaz.
+**Genel durum: PARTIALLY READY (ön teslim).** Video tamamlanmadan nihai teslim hazır sayılmaz.
 
 ## A. Yazılım
 
 - [x] Temel işlevler çalışıyor: canlı metrikler, 2 sn örnekleme, 30 dk tampon, grafikler,
       süreç tablosu, 3 kural, açıklamalı uyarılar, CSV/JSON, demo modu, metodoloji
-- [x] Geliştirme makinesinde 329 test geçiyor. mypy temiz. ruff: `main` dosyalarında 10 biçim bulgusu (isteğe bağlı düzeltme)
+- [x] Geliştirme makinesinde ve Pardus VM'de 417 test geçiyor. mypy ve ruff temiz
 - [x] Resmî Pardus 25.1/25.2 kapsayıcısında CI (`main`: 316/316; birleşmiş dal: TEST_REPORT §1.1)
 - [x] `.deb` paketi Pardus kapsayıcısında kurulup kaldırılıyor. Kabul betiğinde KALDI yok. 35 dk uzun koşu geçti
 - [x] Güvenlik sınırları otomatik denetleniyor (AST + kabul betiği)
-- [ ] **Temiz Pardus 25.1 XFCE VM'de doğrulama:** PARDUS_VALIDATION.md §3
+- [x] **Temiz Pardus 25.1 XFCE VM'de doğrulama:** PARDUS_VALIDATION.md §3
       (`python3 scripts/pardus_kabul.py --gui --kalibrasyon-suresi 1800 ...`)
-- [ ] VM'de 30 dk olağan kullanımla eşik kalibrasyonu ve yanlış pozitif kaydı
-- [ ] VM sonuçlarını `docs/PARDUS_SONUCLARI.md`, docs/TEST_RAPORU.md ve teknik raporun 12. ve 13. bölümlerine ekleme
-- [ ] (İsteğe bağlı) ruff biçim bulgularının düzeltilmesi (`scripts/build_deb.py` kullanılmayan import vb.)
+- [x] (betikle canlandırılan kullanım) VM'de 30 dk olağan kullanımla eşik kalibrasyonu ve yanlış pozitif kaydı
+- [x] VM sonuçlarını `docs/PARDUS_SONUCLARI.md`, docs/TEST_RAPORU.md ve teknik raporun 12. ve 13. bölümlerine ekleme
+- [x] (İsteğe bağlı) ruff biçim bulgularının düzeltilmesi (`scripts/build_deb.py` kullanılmayan import vb.)
 
 ## B. Teslim dosyaları (A2 §2–§3)
 
 - [x] `source_code/`: kaynak kod, yapılandırma, bağımlılık listesi, testler, senaryolar, paketleme, CI
 - [x] `README.md`: hedef sürüm, gereksinimler, kurulum, komutlar, kullanım, örnek senaryo
 - [x] `technical_report.pdf`: A2'nin istediği tüm başlıklar (18 bölüm)
-- [ ] Teknik rapor §15: **Eren ve Yusuf gerçekleşen katkılarını yazmalı, Oğuz kendi satırını
-      doğrulamalı** (`report/technical_report.html` → `sh report/build_pdf.sh`)
-- [ ] Teknik rapor: VM sonuçları ve mümkünse Pardus XFCE ekran görüntüleri
+- [ ] Teknik rapor §15: **her üye kendi katkı satırını doğrulamalı**
+      (`report/technical_report.html` → `sh report/build_pdf.sh`)
+- [x] Teknik rapor: VM sonuçları ve mümkünse Pardus XFCE ekran görüntüleri
       (`python3 scripts/capture_screenshots.py ekran/`)
 - [ ] (İsteğe bağlı) projenin kendi lisansı: `LICENSE` (ör. MIT veya GPL-3.0)
 - [x] `VIDEO_LINK.txt` var (şu an `VIDEO_LINK_PENDING`)

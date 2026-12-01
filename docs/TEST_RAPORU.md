@@ -8,6 +8,11 @@
 > [PARDUS_DOGRULAMA.md](PARDUS_DOGRULAMA.md)'de, VM'de tek komutla çalışacak biçimde
 > listelenmiştir.
 
+> **Güncelleme (1 Aralık 2026):** Temiz Pardus 25.1 XFCE VM doğrulaması tamamlandı: kabul betiği
+> **23 GEÇTİ, 0 KALDI**, son kodla **417/417 test**. Ayrıntılar: bölüm 7 ve
+> [PARDUS_SONUCLARI.md](PARDUS_SONUCLARI.md). Bölüm 1–6, 26 Kasım'daki CI kaydıdır; oradaki test
+> sayıları (316) o güne aittir.
+
 Tarih: 2026-11-26 · Sürüm: 0.1.0 · CI: `.github/workflows/ci.yml`, `uzun-kosu.yml`
 
 ## 0. Test planı ve izlenebilirlik (PDF bölüm 5)
@@ -18,7 +23,7 @@ Tarih: 2026-11-26 · Sürüm: 0.1.0 · CI: `.github/workflows/ci.yml`, `uzun-kos
 | 3 açıklanabilir uyarı kuralı; "her kural için en az 1 pozitif + 1 negatif sentetik test" | `test_rules.py` (40), `test_engine.py` (18), `test_windows.py` (19), `test_scenarios_service.py` (31), mutasyon denemesi (bölüm 1.3) | ✅ her kural için 4+ pozitif, 6+ negatif |
 | Zaman pencereli grafik ve CSV/JSON; "örnek sayısı/alanlar, dosyanın tekrar okunabilmesi" | `test_export.py`, `test_gui.py`, `test_cli_safety.py` (uzun kayıtların eksiksiz yazılması dahil) | ✅ |
 | Root gerektirmeyen salt-okunur çalışma; "tehlikeli yazma/sonlandırma API yokluğu kod incelemesi" | `test_cli_safety.py`: AST taraması (bölüm 1.4), Pardus kapsayıcısında tüm takım `ogrenci` kullanıcısıyla | ✅ |
-| Pardus 25.1 XFCE kurulum ve demo; "temiz VM'de yönergelerle başlatma" | `.deb` paketi Pardus kapsayıcısında apt ile kurulup çalıştırılıyor, GUI xvfb/xcb altında açılıyor (bölüm 4); XFCE VM: `scripts/pardus_kabul.py` | Kapsayıcıda ✅, VM'de ☐ |
+| Pardus 25.1 XFCE kurulum ve demo; "temiz VM'de yönergelerle başlatma" | `.deb` paketi Pardus kapsayıcısında apt ile kurulup çalıştırılıyor, GUI xvfb/xcb altında açılıyor (bölüm 4); XFCE VM: `scripts/pardus_kabul.py` | ✅ kapsayıcıda ve VM'de |
 | Performans: 2 sn periyot, CPU < %5, RAM < 200 MiB, 60 sn yanıt veren arayüz | `scripts/perf_check.py` (bölüm 3), `test_gui.py::test_background_sampling_keeps_gui_responsive` | ✅ Pardus 25.1 kapsayıcısında |
 | 30 dk geçmiş, sınırsız bellek büyümesi olmaması | `test_normalize_history.py`, `test_scenarios_service.py`; gerçek zamanlı 35 dk: `uzun-kosu.yml` | ✅ birim; uzun koşu: bölüm 3 |
 | En az 20 otomatik test; 3 kural için yanlış tetiklenme karşı-örnekleri | 316 test (bölüm 1) | ✅ |
@@ -199,8 +204,35 @@ inceleyiciye verildi; bulunan 9 sorunun (1 orta, 8 düşük) hepsi düzeltildi.
 
 | Konu | Durum |
 |---|---|
-| Pardus çekirdeğinde PSI | Kapsayıcı GitHub çekirdeğini kullanır. Debian çekirdeklerinde PSI varsayılan olarak kapalı olabilir; kural swap ve major fault ile çalışır. VM'de betik ortam tablosuna yazar |
-| XFCE oturumunda görünüm, menü, koyu tema, yüksek DPI | VM'de elle (PARDUS_DOGRULAMA 1.5, 4.3, 5.7) |
-| Gerçek kullanım verisiyle eşik kalibrasyonu | Araç hazır; 30 dk VM kaydı gerekir (`--kalibrasyon-suresi 1800`) |
-| Düşük kaynaklı VM'de (2 vCPU) performans | VM'de `pardus_kabul.py --gui` |
-| GNOME/Wayland uyumluluğu | Ölçülmedi (ek hedef) |
+| Bellek kuralının gerçek baskı altında pozitif örneği | Alınmadı (sentetik ve birim testleri var) |
+| Gerçek kullanıcı kaydıyla kalibrasyon | Yapılmadı; VM kaydı betikle canlandırıldı |
+| Gerçek donanım, yüksek DPI, GNOME/Wayland | Denenmedi |
+
+## 7. Pardus 25.1 XFCE VM ve arayüz/dışa aktarma incelemesi (1 Aralık 2026)
+
+| Kontrol | Sonuç |
+|---|---|
+| Kabul betiği (`--gui --uzun --kalibrasyon-suresi 1800`) | 23 GEÇTİ, 0 KALDI, 0 atlandı, 6 elle (hepsi denendi), 2 bilgi |
+| Test takımı (son kod, sudo'suz kullanıcı) | 417/417 |
+| Performans, temiz oturum | GUI'siz %1,05 / 22,5 MiB; GUI %2,68 / 99,6 MiB; kesintisiz etkileşimde %6,48 (hedef aşılıyor) |
+| 35 dk uzun koşu | tampon ≤ 901, RSS 54,9 → 55,0 MiB |
+| Gerçek yük | CPU uyarısı (xz, %98) ve disk gözlemi doğru üretildi ve çözüldü |
+
+`ui/` ve `export/` incelemesinde her bulgu önce çalıştırılarak yeniden üretildi, sonra düzeltildi.
+Regresyon testleri: `tests/test_ui_export_regressions.py` (88 test). Düzeltmelerin 36'sı tek tek
+geri alındı: ilk koşuda 3'ü yakalanmadı, testler tamamlanınca **36'sı da yakalandı**. Kapsam %90'dan
+%95'e çıktı.
+
+| Bulgu | Etki | Düzeltme |
+|---|---|---|
+| Kayıtta inf/NaN değer | `paintEvent` istisnası: **segfault** | Okurken ret + çizimde boşluk |
+| UTF-8 olmayan, çok derin, yanlış türde JSON | Yakalanmayan istisnalar | Hepsi `ReportError` |
+| `_uyarilar.csv` sormadan siliniyordu | Veri kaybı | Ayrı onay |
+| Süreç adı CSV'de formül olabiliyordu | CSV injection | `'` ile etkisizleştirme |
+| Seçili süreç varken tablo geri sıçrıyordu | Kullanılamaz tablo | Seçim ve kaydırma korunuyor |
+| Kayıt ekranında canlı süreç listesi | Yanıltıcı veri | Ertelenen liste temizleniyor |
+| Açılamayan kayıttan sonra izleme duruyordu | Sessiz durma | Önceki duruma dönülüyor |
+| Ayar kutusu dokunulmayan değeri yuvarlıyordu | 7,25 → 7,3 | Gerçek değer korunuyor |
+| Eksen etiketi 2,5 dk yerine "-2 dk" | Yanlış bilgi | Basamak sayısı hesaplanıyor |
+| XFCE'de taşan pencere ve dosya kutusu, kırpılan uyarı satırı, koyu temada görünmeyen öğeler, İngilizce düğmeler, çakışan lejant | Okunabilirlik | VM'de bulundu ve düzeltildi |
+| Makine adı `pardus` iken gizlilik testi düşüyordu | Pardus'ta kırmızı test | Test yeniden yazıldı |
