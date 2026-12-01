@@ -229,7 +229,7 @@ def test_context_says_so_when_no_process_information(settings):
     assert cpu.draft.context == (NO_PROCESS_INFO,) == disk.draft.context
 
 
-# ----------------------------------------------------------------------------- sınırlar ve karşı-örnekler
+# ---------------------------------------------------------------------- sınırlar ve karşı-örnekler
 # (Mutasyon denemesi: aşağıdaki testler olmadan "her pencerede" -> "herhangi bir pencerede",
 #  medyan -> ortalama, < -> <= gibi değişiklikler hiçbir testi düşürmüyordu.)
 @pytest.mark.parametrize("value, fires", [(10.0, False), (9.99, True)])

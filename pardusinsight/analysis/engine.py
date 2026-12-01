@@ -36,7 +36,8 @@ class RuleEngine:
         self.max_log = max_log
         self._active: Dict[str, Alert] = {}
         self._last_true: Dict[str, float] = {}
-        self._unknown_since: Dict[str, float] = {}  # aktif uyarının verisi yetersiz kalmaya başladığı an
+        # aktif uyarının verisi yetersiz kalmaya başladığı an
+        self._unknown_since: Dict[str, float] = {}
         self._log: "OrderedDict[str, Alert]" = OrderedDict()
         self._statuses: Dict[str, RuleStatus] = {}
         self._seq = 0

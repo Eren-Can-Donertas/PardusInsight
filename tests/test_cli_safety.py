@@ -117,7 +117,7 @@ def test_no_privilege_escalation_strings():
             assert word not in text, f"{path.relative_to(PACKAGE)}: {word}"
 
 
-# ----------------------------------------------------------------------------- genişletilmiş denetim
+# --------------------------------------------------------------------------- genişletilmiş denetim
 # Yukarıdaki denetimler yalnızca çıplak open() kipine ve öznitelik çağrılarına bakıyordu;
 # Path.write_text(), io.open(..., "w"), "from os import kill; kill(...)", getattr ile
 # çağrı veya PySide6.QtNetwork gibi yollar fark edilmiyordu.
@@ -274,7 +274,7 @@ def test_replay_with_different_interval_still_finds_alerts(capsys):
         assert title in out
 
 
-# ----------------------------------------------------------------------------- dışa aktarma ve ayarlar
+# ------------------------------------------------------------------------- dışa aktarma ve ayarlar
 def test_missing_export_folder_is_reported_before_monitoring(tmp_path, capsys):
     target = tmp_path / "yok" / "o.csv"
     code = cli.main(["--headless", "--synthetic", "normal", "--speed", "0", "--ticks", "5",

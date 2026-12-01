@@ -205,7 +205,7 @@ def test_effective_interval_ignores_single_gap():
     assert RuleEngine().effective_settings(samples).sample_interval_s == 2.0
 
 
-# ----------------------------------------------------------------------------- yaşam döngüsü ayrıntıları
+# ----------------------------------------------------------------------- yaşam döngüsü ayrıntıları
 def _feed(engine, samples):
     keep = engine.settings.lookback_s + engine.settings.window_s
     buffer = []
@@ -263,7 +263,8 @@ def test_log_bound_keeps_every_active_alert():
 
         def evaluate(self, samples, settings):
             on = len(samples) > 3
-            return RuleOutcome(on, "ok" if on else "yok", draft(self.title, samples) if on else None)
+            return RuleOutcome(on, "ok" if on else "yok",
+                               draft(self.title, samples) if on else None)
 
     engine = RuleEngine(rules=[Always(), Later()], max_log=1)
     samples = build_series(10)
