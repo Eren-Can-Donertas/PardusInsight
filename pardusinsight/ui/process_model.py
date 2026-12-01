@@ -5,7 +5,7 @@ from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt
 
-from ..core.formatting import NA, fmt_bytes, fmt_rate, tr_num
+from ..core.formatting import NA, fmt_bytes, fmt_rate, fold_tr, tr_num
 from ..core.models import ProcessInfo
 
 Index = Union[QModelIndex, QPersistentModelIndex]
@@ -75,7 +75,7 @@ class ProcessTableModel(QAbstractTableModel):
         self._rebuild()
 
     def set_filter(self, text: str) -> None:
-        self._needle = text.strip().lower()
+        self._needle = fold_tr(text.strip())
         self._rebuild()
 
     def sort(self, column: int, order: Qt.SortOrder = Qt.SortOrder.AscendingOrder) -> None:
@@ -85,8 +85,8 @@ class ProcessTableModel(QAbstractTableModel):
 
     def _accept(self, proc: ProcessInfo) -> bool:
         needle = self._needle
-        return (not needle or needle in proc.name.lower()
-                or needle in (proc.username or "").lower() or needle == str(proc.pid))
+        return (not needle or needle in fold_tr(proc.name)
+                or needle in fold_tr(proc.username or "") or needle == str(proc.pid))
 
     def _rebuild(self) -> None:
         _title, getter, _fmt, numeric, _tip = COLUMNS[self._sort_column]

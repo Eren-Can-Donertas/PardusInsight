@@ -12,6 +12,15 @@ def tr_num(value: float, digits: int = 1) -> str:
     return f"{value:.{digits}f}".replace(".", ",")
 
 
+def fold_tr(text: str) -> str:
+    """Büyük/küçük harf ve İ/I/ı/i ayrımı gözetmeyen arama anahtarı.
+
+    str.lower() 'İ' harfini iki karaktere çevirir, 'I' harfini 'ı' saymaz; bu yüzden
+    "izle" araması "İzleyici" adını bulamıyordu.
+    """
+    return text.replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
+
+
 def fmt_pct(value: Optional[float], digits: int = 1) -> str:
     return NA if value is None else f"%{tr_num(value, digits)}"
 

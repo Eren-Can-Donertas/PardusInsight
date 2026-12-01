@@ -5,12 +5,12 @@ import os
 import time
 from typing import Dict, List, Optional, Tuple
 
-from PySide6.QtCore import QMetaObject, QThread, Qt, Signal, Slot
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtCore import QEvent, QMetaObject, QModelIndex, QThread, Qt, Signal, Slot
+from PySide6.QtGui import QAction, QCloseEvent, QColor, QKeySequence, QPalette
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QHeaderView, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                               QPlainTextEdit, QTableView, QTabWidget, QTextBrowser, QToolBar,
-                               QVBoxLayout, QWidget)
+                               QPlainTextEdit, QSizePolicy, QTabWidget, QTableView, QTextBrowser,
+                               QToolBar, QVBoxLayout, QWidget)
 
 from .. import APP_NAME, __version__
 from ..analysis.methodology import methodology_html
@@ -22,13 +22,16 @@ from ..export import (ReportError, build_report, load_json_report, write_alerts_
                       write_json_report, write_samples_csv)
 from .alerts_view import SEVERITY_ICON, AlertsPanel
 from .charts import SeriesSpec, Span, TimeSeriesChart
-from .process_model import PID_ROLE, ProcessTableModel
+from .process_model import ProcessTableModel
 from .settings_dialog import SettingsDialog
 from .worker import SamplerWorker
 
 MIB = 1024.0 * 1024.0
 RANGES: List[Tuple[str, float]] = [("Son 1 dk", 60.0), ("Son 5 dk", 300.0),
                                    ("Son 15 dk", 900.0), ("Son 30 dk", 1800.0)]
+#: GTK'nin yerel kutusu 1280×800 XFCE'de ekrandan taşıyor, "Aç/Kaydet" düğmeleri panelin
+#: altında kalıyordu. Qt'nin kendi kutusu ekrana sığar ve Türkçe çeviriyle gelir.
+FILE_DIALOG_OPTIONS = QFileDialog.Option.DontUseNativeDialog
 RULE_CHARTS = {"sustained_cpu": ("cpu",), "memory_pressure": ("memory", "paging"),
                "disk_io_anomaly": ("disk",)}
 
@@ -57,7 +60,10 @@ class SummaryTile(QFrame):
         self.title = QLabel(title)
         self.value = QLabel("—")
         font = self.value.font()
-        font.setPointSizeF(font.pointSizeF() * 1.7)
+        if font.pointSizeF() > 0:
+            font.setPointSizeF(font.pointSizeF() * 1.7)
+        else:  # tema yazı tipini piksel olarak verdiyse pointSizeF() -1 döner
+            font.setPixelSize(round(font.pixelSize() * 1.7))
         font.setBold(True)
         self.value.setFont(font)
         self.detail = QLabel("")
@@ -96,8 +102,9 @@ class MainWindow(QMainWindow):
         self._last_errors: Tuple[str, ...] = ()
         self._self_usage = SelfUsageMonitor()
         self.setWindowTitle(f"{APP_NAME} — {mode_label}")
-        self.resize(1180, 780)
         self._build_ui()
+        self.resize(*initial_size(self.screen().availableGeometry().width(),
+                                  self.screen().availableGeometry().height()))
 
         self.worker = SamplerWorker(service, self._interval_ms())
         self.worker.tick_ready.connect(self.apply_tick)
@@ -215,6 +222,9 @@ class MainWindow(QMainWindow):
             tile = SummaryTile(title)
             self.tiles[key] = tile
             tiles.addWidget(tile, 0, i)
+            tiles.setColumnStretch(i, 1)
+            tile.setMinimumWidth(0)
+            tile.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         layout.addLayout(tiles)
 
         controls = QHBoxLayout()
@@ -265,6 +275,7 @@ class MainWindow(QMainWindow):
         self.process_filter = QLineEdit()
         self.process_filter.setPlaceholderText("Ad, kullanıcı veya PID")
         self.process_filter.setClearButtonEnabled(True)
+        self._style_placeholder()
         top.addWidget(self.process_filter, 1)
         layout.addLayout(top)
         self.process_model = ProcessTableModel(self)
@@ -279,6 +290,9 @@ class MainWindow(QMainWindow):
         self.process_view.verticalHeader().setVisible(False)
         self.process_view.horizontalHeader().setSectionResizeMode(
             1, QHeaderView.ResizeMode.Stretch)
+        self._selected_process: Optional[Tuple[int, str]] = None
+        self.process_view.selectionModel().currentRowChanged.connect(self._remember_process)
+        self.process_model.modelReset.connect(self._restore_process)
         layout.addWidget(self.process_view, 1)
         self.process_info = QLabel("Süreç verisi bekleniyor…")
         self.process_info.setWordWrap(True)
@@ -382,15 +396,7 @@ class MainWindow(QMainWindow):
     def _update_processes(self, result: TickResult) -> None:
         snap = result.processes
         assert snap is not None
-        selected_pid = None
-        current = self.process_view.currentIndex()
-        if current.isValid():
-            selected_pid = current.data(PID_ROLE)
         self.process_model.set_processes(snap.processes)
-        if selected_pid is not None:
-            row = self.process_model.row_of_pid(selected_pid)
-            if row is not None:
-                self.process_view.selectRow(row)
         parts = [f"{len(snap.processes)} süreç listeleniyor"]
         if snap.partial_access:
             parts.append(f"{snap.partial_access} sürecin bazı alanları (ör. G/Ç) izin nedeniyle "
@@ -403,6 +409,26 @@ class MainWindow(QMainWindow):
             parts.append(f"hata: {snap.error}")
         self.process_info.setText(" · ".join(parts) + ". Süreçler üzerinde hiçbir işlem "
                                                       "yapılmaz (salt-okunur).")
+
+    def _remember_process(self, current: QModelIndex, _previous: QModelIndex) -> None:
+        proc = self.process_model.process_at(current.row()) if current.isValid() else None
+        if proc is not None:
+            self._selected_process = (proc.pid, proc.name)
+
+    def _restore_process(self) -> None:
+        """Model yenilenince (örnek, sıralama, filtre) seçimi ve kaydırma konumunu korur."""
+        if self._selected_process is None:
+            return
+        pid, name = self._selected_process
+        row = self.process_model.row_of_pid(pid)
+        proc = self.process_model.process_at(row) if row is not None else None
+        if row is None or proc is None or proc.name != name:
+            return  # sonlanmış, filtrelenmiş veya PID başka bir sürece verilmiş
+        bars = (self.process_view.verticalScrollBar(), self.process_view.horizontalScrollBar())
+        positions = [bar.value() for bar in bars]
+        self.process_view.selectRow(row)  # Qt seçili satıra kaydırır; konum geri alınır
+        for bar, position in zip(bars, positions):
+            bar.setValue(position)
 
     def _chart_span(self) -> float:
         span = float(self.range_combo.currentData() or 300.0)
@@ -476,21 +502,50 @@ class MainWindow(QMainWindow):
         base = os.path.expanduser("~")
         return os.path.join(base, time.strftime(f"pardusinsight_%Y%m%d_%H%M%S{suffix}"))
 
+    def _ask_save_path(self, title: str, suffix: str, file_filter: str) -> Optional[str]:
+        """Kayıt yolunu sorar; iletişim kutusunun onay sormadığı üzerine yazmaları da sorar.
+
+        Dosya kutusu yalnızca kullanıcının yazdığı adı denetler. Eksik uzantı sonradan
+        eklendiğinde veya CSV ile birlikte uyarı dosyası yazıldığında var olan başka bir
+        dosya sessizce silinebilirdi.
+        """
+        from ..cli import alerts_csv_path
+
+        chosen, _ = QFileDialog.getSaveFileName(self, title, self._default_path(suffix),
+                                                file_filter, "", FILE_DIALOG_OPTIONS)
+        if not chosen:
+            return None
+        path = chosen if chosen.lower().endswith(suffix) else chosen + suffix
+        targets = [path] if path != chosen else []
+        if suffix == ".csv":
+            targets.append(alerts_csv_path(path))
+        existing = [p for p in targets if os.path.exists(p)]
+        if existing:
+            answer = QMessageBox.question(
+                self, "Üzerine yazılsın mı?",
+                "Bu dosya zaten var ve değiştirilecek:\n" + "\n".join(existing))
+            if answer != QMessageBox.StandardButton.Yes:
+                return None
+        return path
+
     def export_csv(self, path: Optional[str] = None) -> bool:
         if path is None:
-            path, _ = QFileDialog.getSaveFileName(self, "Örnekleri CSV olarak kaydet",
-                                                  self._default_path(".csv"), "CSV (*.csv)")
+            path = self._ask_save_path("Örnekleri CSV olarak kaydet", ".csv", "CSV (*.csv)")
             if not path:
                 return False
         from ..cli import alerts_csv_path
 
         samples = self.service.history.snapshot()
         alerts_path = alerts_csv_path(path)
+        target = path
         try:
             n = write_samples_csv(path, samples, data_source=self.service.data_source)
+            target = alerts_path
             m = write_alerts_csv(alerts_path, self._alert_log)
         except OSError as exc:
-            QMessageBox.warning(self, "Dışa aktarılamadı", f"Dosya yazılamadı: {exc}")
+            saved = "" if target == path else f"\n\nÖrnekler kaydedildi: {path}"
+            QMessageBox.warning(self, "Dışa aktarılamadı",
+                                f"Dosya yazılamadı ({target}): {exc.strerror or exc}{saved}")
             return False
         message = f"CSV kaydedildi: {path} ({n} örnek) ve {alerts_path} ({m} uyarı)"
         self._log(message)
@@ -499,9 +554,7 @@ class MainWindow(QMainWindow):
 
     def export_json(self, path: Optional[str] = None) -> bool:
         if path is None:
-            path, _ = QFileDialog.getSaveFileName(self, "JSON rapor kaydet",
-                                                  self._default_path(".json"),
-                                                  "JSON (*.json)")
+            path = self._ask_save_path("JSON rapor kaydet", ".json", "JSON (*.json)")
             if not path:
                 return False
         samples = self.service.history.snapshot()
@@ -522,7 +575,8 @@ class MainWindow(QMainWindow):
         if path is None:
             start_dir = _scenarios_dir() or os.path.expanduser("~")
             path, _ = QFileDialog.getOpenFileName(self, "Kayıt veya senaryo aç", start_dir,
-                                                  "PardusInsight raporu (*.json)")
+                                                  "PardusInsight raporu (*.json)", "",
+                                                  FILE_DIALOG_OPTIONS)
             if not path:
                 return False
         try:
@@ -544,6 +598,8 @@ class MainWindow(QMainWindow):
         self.live_action.setEnabled(self.can_sample)
         self.mode_status.setText(f"Kayıt analizi: {label}")
         self.setWindowTitle(f"{APP_NAME} — Kayıt analizi: {label}")
+        self._pending_processes = None  # ertelenmiş canlı liste kayıt ekranına sızmasın
+        self._selected_process = None
         self.process_model.set_processes(())
         self.process_info.setText("Kayıt analizinde süreç listesi yoktur; uyarı bağlamındaki "
                                   "süreç özetleri kayıttan gelir.")
@@ -579,9 +635,30 @@ class MainWindow(QMainWindow):
             self.sampler_thread.quit()
             self.sampler_thread.wait(5000)
 
+    def _style_placeholder(self) -> None:
+        """İpucu rengini metin renginden türetir: GTK koyu temasında koyu zeminde koyu kalıyordu."""
+        palette = QPalette(self.palette())
+        color = QColor(palette.color(QPalette.ColorRole.Text))
+        color.setAlpha(150)
+        palette.setColor(QPalette.ColorRole.PlaceholderText, color)
+        self.process_filter.setPalette(palette)
+
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange and hasattr(self, "process_filter"):
+            self._style_placeholder()
+
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
         self.shutdown()
         super().closeEvent(event)
+
+
+def initial_size(available_w: int, available_h: int) -> Tuple[int, int]:
+    """Açılış boyutu: panel ve başlık çubuğu düşüldükten sonra ekrana sığar.
+
+    Sabit 1180×780, 1280×800 Pardus XFCE'de durum çubuğunu panelin altında bırakıyordu.
+    """
+    return min(1180, available_w - 20), min(780, available_h - 60)
 
 
 def _num(value: Optional[float]) -> str:

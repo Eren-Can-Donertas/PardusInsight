@@ -57,11 +57,14 @@ class SamplerWorker(QObject):
 
     @Slot(object, str, str)
     def load_recording(self, samples: List[SystemSample], label: str, source: str) -> None:
+        was_sampling = self._timer is not None and self._timer.isActive()
         self.stop()
         try:
             result = self.service.load_recording(samples, source)
         except Exception as exc:
             self.failed.emit(f"Kayıt analiz edilemedi: {type(exc).__name__}: {exc}")
+            if was_sampling and self._timer is not None:
+                self._timer.start(self._interval_ms)  # canlı izleme sessizce durmasın
             return
         self.recording_loaded.emit(result, label)
 
