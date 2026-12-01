@@ -1,6 +1,7 @@
 """CSV/JSON dışa aktarma, geri okuma ve gizlilik testleri."""
 import getpass
 import json
+import platform
 import socket
 
 import pytest
@@ -98,15 +99,29 @@ def test_empty_history_can_be_exported(tmp_path):
     assert load_json_report(str(tmp_path / "bos.json")).samples == []
 
 
-def test_report_does_not_contain_user_or_host_name(tmp_path, recorded):
+def test_report_does_not_contain_user_or_host_name(tmp_path, recorded, monkeypatch):
     samples, alerts, _ = recorded
+    # Ayırt edici sahte kimlik: gerçek makine adı raporda meşru olarak geçen bir kelime olabilir
+    # (Pardus'un varsayılan makine adı "pardus", "pardusinsight" içinde geçer).
+    fakes = {"gizli-makine-461", "gizli-kullanici-461"}
+    for target, name, value in ((socket, "gethostname", "gizli-makine-461"),
+                                (platform, "node", "gizli-makine-461"),
+                                (getpass, "getuser", "gizli-kullanici-461")):
+        monkeypatch.setattr(target, name, lambda value=value: value)
+    for variable in ("USER", "LOGNAME", "USERNAME"):
+        monkeypatch.setenv(variable, "gizli-kullanici-461")
     path = tmp_path / "rapor.json"
     write_json_report(str(path), build_report(samples[:5], alerts))
     text = path.read_text(encoding="utf-8")
     system = json.loads(text)["system"]
     assert set(system) == {"os", "kernel", "machine", "python"}
+    for secret in fakes:
+        assert secret not in text
+    monkeypatch.undo()
+    # Sahte kimliği atlayan bir okuma olsaydı gerçek adlar görünürdü
+    legitimate = " ".join(str(v) for v in system.values()).lower() + " pardusinsight synthetic"
     for secret in {socket.gethostname(), getpass.getuser()}:
-        if secret and len(secret) > 3:
+        if len(secret) > 3 and secret.lower() not in legitimate:
             assert secret not in text
 
 
