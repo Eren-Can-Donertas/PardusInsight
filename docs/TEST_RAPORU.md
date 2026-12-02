@@ -104,7 +104,7 @@ sürümde "her pencerede → herhangi bir pencerede", "medyan → ortalama", "or
 `from os import kill`, `getattr(p, "kill")()`), ağ (socket, urllib, PySide6.QtNetwork),
 dosya yazma (`open(..., "w")`, `Path.write_text`, `io.open`, `os.open`, geçici dosyalar),
 kalıcı ayar (`QSettings`) ve yetki yükseltme dizgileri yasaktır. Tek istisna, kullanıcının seçtiği
-yola rapor yazan `export/atomic.py`'dir. Denetleyicinin kendisi 15 ihlal ve 7 izinli örnekle
+yola rapor yazan `export/atomic.py`'dir. Denetleyicinin kendisi 15 ihlal ve 6 izinli örnekle
 sınanır.
 
 ## 2. /proc – psutil doğrulama tablosu (10 örnek)
