@@ -16,7 +16,9 @@ kabul betiği 19 GEÇTİ / 0 KALDI.
 **Son kod:** Son entegrasyon düzeltmeleri (teknik rapor §9.5, 37 yeni test, `c1a9128`) CI
 47496360075'te Pardus 25.1/25.2 kapsayıcılarında ve Ubuntu'da 454/454 geçti; Windows'ta bulunan yazı
 taşması `a87d3cd` ile düzeltildi (5 test daha). Son kod geliştirme makinesinde 459/459; CI 47498203642'de
-Pardus 25.1/25.2 ve Ubuntu 459/459, Windows 450 passed + 9 skipped. Aşağıdaki "VM" sonuçları ve aksi belirtilmeyen "P-kap" sonuçları önceki koda aittir.
+Pardus 25.1/25.2 ve Ubuntu 459/459, Windows 450 passed + 9 skipped. **Son kod 5 Aralık'ta Pardus 25.1 XFCE VM'de
+de doğrulandı:** README izlenerek kurulum, 460/460 test, kabul betiği 23 GEÇTİ / 0 KALDI (docs/PARDUS_SONUCLARI.md).
+Aksi belirtilmeyen "P-kap" sonuçları önceki koda aittir.
 
 **Sonuç değerleri:**
 - **PASS (P-kap):** Resmî Pardus 25.1 Docker imajında CI ile doğrulandı. CI iş günlükleri okunarak kontrol edildi.
@@ -24,8 +26,8 @@ Pardus 25.1/25.2 ve Ubuntu 459/459, Windows 450 passed + 9 skipped. Aşağıdaki
 - **NOT TESTED:** Doğrulanmadı.
 - **FAIL:** Karşılanmadı.
 
-"Pardus VM" temiz Pardus 25.1 XFCE sanal makinesi demektir; 1 Aralık 2026'da test edildi
-(docs/PARDUS_SONUCLARI.md).
+"Pardus VM" temiz Pardus 25.1 XFCE sanal makinesi demektir; 1 Aralık'ta önceki kodla, 5 Aralık 2026'da
+son kodla test edildi (docs/PARDUS_SONUCLARI.md).
 
 ## 1. İşlevsel gereksinimler
 
@@ -64,12 +66,12 @@ Pardus 25.1/25.2 ve Ubuntu 459/459, Windows 450 passed + 9 skipped. Aşağıdaki
 
 | # | Gereksinim | Kaynak | Test yöntemi | Sonuç | Açıklama |
 |---|---|---|---|---|---|
-| Q1 | GUI donmamalı, arka plan örnekleme | A1 §4, G 4 | donmama testi, `perf_check --gui` | PASS (P-kap, dev) / PASS (VM) | En uzun olay döngüsü aralığı 21 ms (kapsayıcı, `41bab49`), 24 ms (dev, son kod), 35 ms (VM normal), 45 ms (VM etkileşim) |
+| Q1 | GUI donmamalı, arka plan örnekleme | A1 §4, G 4 | donmama testi, `perf_check --gui` | PASS (P-kap, dev) / PASS (VM) | En uzun olay döngüsü aralığı 21 ms (kapsayıcı, `41bab49`), 24 ms (dev, son kod), 23 ms (VM normal, son kod), 47 ms (VM etkileşim, son kod) |
 | Q2 | 60 sn yanıt verebilirlik | A1 §5, G 5B | `perf_check --gui` | PASS (P-kap, dev) / PASS (VM) | |
-| Q3 | Ortalama CPU < %5 | A1 §5, G 5B | `perf_check` | PASS (normal izleme: P-kap %0,84 GUI; dev %2,55 GUI son kod, %3,15 GUI 27 Kas; VM %2,68 GUI) | VM'de kesintisiz etkileşimde %6,48: hedef bu senaryoda **aşılıyor** |
-| Q4 | RAM < 200 MiB | A1 §5, G 5B | `perf_check` | PASS (P-kap: 75 MiB; dev: 82 MiB) / PASS (VM: 100 MiB) | |
+| Q3 | Ortalama CPU < %5 | A1 §5, G 5B | `perf_check` | PASS (normal izleme: P-kap %0,84 GUI; dev %2,55 GUI son kod; VM son kod %2,43 GUI, %0,87 GUI'siz) | VM'de kesintisiz etkileşimde son kodla üç ölçüm %4,04 / %4,37 / %6,33 (önceki kod %6,48): hedef bu senaryoda **her zaman sağlanmıyor** |
+| Q4 | RAM < 200 MiB | A1 §5, G 5B | `perf_check` | PASS (P-kap: 75 MiB; dev: 82 MiB) / PASS (VM son kod: en çok 100,0 MiB) | |
 | Q5 | Hata toleransı: eksik /proc alanı, izin hatası | A1 §7, G 4 | birim testleri | PASS (P-kap, dev) | |
-| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 459 (dev, ZIP'ten temiz kurulum ve P-kap `a87d3cd`); 417 (VM 1 Ara) |
+| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 460 (dev ve VM, son kod); 459 (P-kap `a87d3cd`); 417 (VM 1 Ara) |
 | Q7 | Testler gerçek sistem değerlerine bağlı değil | G 6 | `-m "not linux"` | PASS (dev) | Canlı testler `linux` işaretli; sayı TEST_REPORT §1 |
 | Q8 | GUI açılış/kapanış smoke testi | G 6 | `test_gui_smoke_open_sample_and_close_cleanly` | PASS (P-kap, dev) | |
 | Q9 | /proc–psutil tutarlılığı, ≥ 10 örnek | A1 §5 | `validate_metrics.py` | PASS (P-kap, dev) / PASS (VM) | |
@@ -122,6 +124,6 @@ Pardus 25.1/25.2 ve Ubuntu 459/459, Windows 450 passed + 9 skipped. Aşağıdaki
   - Üyelerin rapordaki katkı satırlarını onaylaması (T7)
   - Sözlü sunum hazırlığı (T9)
   - UZAK'a yükleme (T10)
-- **Son kod Pardus VM'de yeniden çalıştırılmadı** (PARDUS_VALIDATION.md §4); CI'da Pardus 25.1/25.2
+- Son kod Pardus 25.1 XFCE VM'de doğrulandı (5 Aralık; PARDUS_VALIDATION.md §4); CI'da Pardus 25.1/25.2
   kapsayıcıları, Ubuntu ve Windows işlerinin hepsi geçti.
 - Teslim durumu: **PARTIALLY READY (ön teslim; video bekleniyor)**.

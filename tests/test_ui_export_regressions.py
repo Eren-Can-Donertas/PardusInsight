@@ -54,6 +54,8 @@ BROKEN = {
     "zaman_cok_buyuk": lambda s: _with_sample(s, timestamp=1e30),
     "zaman_negatif": lambda s: _with_sample(s, timestamp=-5.0),
     "cpu_sonsuz": lambda s: _with_sample(s, cpu_percent=math.inf),
+    # NaN, |x| > üst sınır denetimini geçer (karşılaştırma False döner); ayrıca reddedilmeli
+    "cpu_nan": lambda s: _with_sample(s, cpu_percent=math.nan),
     "tam_sayi_sonsuz": lambda s: _with_sample(s, mem_total_bytes=math.inf),
     "surec_nan": lambda s: _with_sample(s, top_cpu=[{"pid": 1, "cpu_percent": math.nan}]),
     "uyari_zamani_nan": lambda s: dict(s, alerts=[dict(s["alerts"][0], last_seen=math.nan)]),
@@ -512,6 +514,9 @@ def test_chart_survives_non_finite_values(qapp):
     chart.resize(400, 200)
     chart.set_data(samples, 60.0)
     assert math.isfinite(chart._y_max()) and not chart.grab().isNull()
+    # Eksen sonlu değerlere göre ölçeklenir; sonsuz değer ekseni 1e300'e taşıyıp gerçek
+    # değerleri sıfırda düz bir çizgiye çevirmemeli
+    assert 20.0 <= chart._y_max() <= 40.0
     path = chart._build_path(chart.series[0].getter, chart._plot_rect(), 100.0)
     points = [path.elementAt(i) for i in range(path.elementCount())]
     assert len(points) == 4  # sonlu olmayan üç değer çizilmez, çizgi orada kesilir

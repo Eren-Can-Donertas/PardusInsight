@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import posixpath
 import re
 import stat
 import subprocess  # yalnızca bu geliştirici betiğinde: `git ls-files` (uygulama kodunda yok)
@@ -73,8 +74,30 @@ def rewrite_readme(text: str, included: Set[str]) -> str:
         clean = target.lstrip("./")
         if clean in ROOT_FILES:
             return match.group(0)
-        if clean in included or any(f.startswith(clean.rstrip("/") + "/") for f in included):
+        if _in_archive(clean, included):
             return f"[{label}](source_code/{clean}{anchor})"
+        return f"{label} (yalnızca Git deposunda)"
+
+    return _LINK.sub(repl, text)
+
+
+def _in_archive(path: str, included: Set[str]) -> bool:
+    return path in included or any(f.startswith(path.rstrip("/") + "/") for f in included)
+
+
+def delink_missing(text: str, doc: str, included: Set[str]) -> str:
+    """source_code/ altındaki bir Markdown belgesinde ZIP'te olmayan dosyalara giden bağlantıları
+    (ör. yalnızca Git deposunda tutulan TEST_REPORT.md) düz metne çevirir.
+
+    Depodaki dosya değişmez; bağlantılar orada geçerlidir. Değişiklik yalnızca ZIP'teki kopyadadır.
+    """
+    def repl(match: "re.Match[str]") -> str:
+        label, target = match.group(1), match.group(2)
+        if re.match(r"^[a-z]+://", target) or target.startswith("mailto:"):
+            return match.group(0)
+        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(doc), target))
+        if _in_archive(resolved, included):
+            return match.group(0)
         return f"{label} (yalnızca Git deposunda)"
 
     return _LINK.sub(repl, text)
@@ -125,7 +148,13 @@ def build(output: str) -> str:
 
     with zipfile.ZipFile(tmp, "w") as zf:
         for rel in included:
-            add_file(rel, f"source_code/{rel}")
+            if rel.endswith(".md"):
+                with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as handle:
+                    text = delink_missing(handle.read(), rel, set(included))
+                _add(zf, f"source_code/{rel}", text.encode("utf-8"),
+                     os.stat(os.path.join(ROOT, rel)).st_mode, stamp)
+            else:
+                add_file(rel, f"source_code/{rel}")
         with open(os.path.join(ROOT, "README.md"), "r", encoding="utf-8") as handle:
             readme = rewrite_readme(handle.read(), set(included))
         _add(zf, "README.md", readme.encode("utf-8"), 0o644, stamp)
@@ -163,13 +192,17 @@ def verify(path: str) -> List[str]:
                     problems.append(f"çok büyük dosya: {name}")
                 if name.lower().endswith(".pdf") and name != "technical_report.pdf":
                     problems.append(f"beklenmeyen PDF: {name}")
-            with open(os.path.join(tmpdir, "README.md"), "r", encoding="utf-8") as handle:
-                for match in _LINK.finditer(handle.read()):
-                    target = match.group(2)
-                    if re.match(r"^[a-z]+://", target):
-                        continue
-                    if not os.path.exists(os.path.join(tmpdir, target)):
-                        problems.append(f"README'de kırık bağlantı: {target}")
+            for name in names:  # kökteki README ve source_code/ altındaki bütün belgeler
+                if not name.endswith(".md"):
+                    continue
+                with open(os.path.join(tmpdir, name), "r", encoding="utf-8") as handle:
+                    for match in _LINK.finditer(handle.read()):
+                        target = match.group(2)
+                        if re.match(r"^[a-z]+://", target) or target.startswith("mailto:"):
+                            continue
+                        local = os.path.join(tmpdir, os.path.dirname(name), target)
+                        if not os.path.exists(local):
+                            problems.append(f"{name} içinde kırık bağlantı: {target}")
             with open(os.path.join(tmpdir, "VIDEO_LINK.txt"), "r", encoding="utf-8") as handle:
                 first = handle.readline().strip()
             if not (first == "VIDEO_LINK_PENDING" or first.startswith("https://")):
@@ -198,7 +231,7 @@ def main() -> int:
         for problem in problems:
             print("  -", problem)
         return 1
-    print("Denetim: yapı, yasaklı dosyalar, README bağlantıları ve VIDEO_LINK.txt uygun.")
+    print("Denetim: yapı, yasaklı dosyalar, belge bağlantıları ve VIDEO_LINK.txt uygun.")
     if pending:
         print("DURUM: ÖN TESLİM — video bağlantısı bekleniyor (VIDEO_LINK_PENDING). "
               "Video eklenmeden nihai teslim tamamlanmış sayılmaz.")

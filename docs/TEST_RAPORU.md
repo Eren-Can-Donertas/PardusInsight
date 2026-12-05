@@ -251,4 +251,47 @@ Bu kod (`c1a9128`) 5 Aralık'ta CI 47496360075'te resmî Pardus 25.1/25.2 kapsay
 taşıyordu). Düzeltmesi `a87d3cd`: değer normal boyutta da sığmazsa "…" ile kısaltılır; 5 test daha
 eklendi (toplam **459**). Düzeltmenin CI koşusunda (47498203642) bütün işler geçti: Pardus 25.1/25.2
 ve Ubuntu 459/459, Windows 450 passed + 9 skipped; Pardus kabul betiği 19 GEÇTİ / 0 KALDI.
-Yukarıdaki VM sonuçları bu düzeltmelerden önceki koda aittir.
+Yukarıdaki §7 VM sonuçları bu düzeltmelerden önceki koda aittir; son kodun VM sonuçları §9'dadır.
+
+## 9. Son kodun Pardus 25.1 XFCE VM'de doğrulanması (5 Aralık 2026)
+
+`main`'e birleştirilen son kod (`191965f`; uygulama kodu `a87d3cd` ile aynı) 1 Aralık'taki temiz
+Pardus 25.1 XFCE VM'de yeniden denendi. Uygulama ve test paketleri (`pardusinsight`, `python3-pyside6.*`,
+`python3-pytest`, `python3-venv`) önce **kaldırıldı**, teslim ZIP'i boş bir klasöre açıldı ve README
+adım adım izlendi. VM'nin ekranı, klavyesi ve faresi Claude Code tarafından sürüldü; sonuçlar ekran
+görüntüleriyle kontrol edildi.
+
+| Madde | Sonuç |
+|---|---|
+| README 4.1 (apt) + §10 testleri | **459/459** (Python 3.13.5, PySide6 6.8.2.1, psutil 7.0.0, pytest 8.3.5); `-m "not linux"` 453, `-m linux` 6; `validate_metrics --rounds 10` en büyük CPU farkı 0,5 puan, MemAvailable farkı 0 |
+| README §5 komutları | Hepsi çalıştı: canlı GUI, `--synthetic demo`, `--replay`, `--headless` + CSV/JSON, `--interval/--window`, `--config`, `--list-scenarios`, `--log-level`, kaydın yeniden analizi |
+| README 4.2 (sanal ortam) | **459/459** (PySide6-Essentials 6.12.1, psutil 7.2.2, pytest 9.2.0); arayüz 12 sn açık kaldı. Qt 6.12 zararsız `portal` uyarısı yazar |
+| README 4.3 (`.deb`) | ZIP'ten derlendi (50 dosya, 196,6 KiB), apt ile kuruldu; `desktop-file-validate` ve `man` tamam; arayüz açıldı |
+| README 4.4 (`install_user.sh`) | Kısayol oluşturuldu, doğrulandı, kaldırıldı |
+| XFCE menüsü → Sistem → PardusInsight | Parola istemeden açıldı; Genel Bakış, Süreçler, Metodoloji okunaklı |
+| Performans, temiz oturum (60 sn) | GUI'siz %0,87 CPU / 19,3 MiB; GUI %2,43 / 98,3 MiB, en uzun olay döngüsü aralığı 23 ms (0/3023 > 100 ms) |
+| Kesintisiz etkileşim (~52 sn sürükleme, sekme, sıralama; 3 ölçüm) | %4,04 / %4,37 / %6,33 CPU; en uzun 43 / 47 / 44 ms, hiçbir aralık 100 ms'yi aşmadı. **< %5 hedefi bu senaryoda her zaman sağlanmıyor** |
+| htop ile karşılaştırma | CPU %1,5 ↔ htop iki çekirdeğin ortalaması ≈ %2,0. Swap 313 MiB ↔ 280 MiB: fark `SwapCached` (33 MiB), htop swap önbelleğini düşer. RAM farkı tanımdan (MemTotal − MemAvailable) |
+| LibreOffice Calc (Türkçe yerel) | 76 metin hücresinin tamamı başlık (34), `time_iso` (21) ve `data_source` (21); hiçbir sayı metin olarak okunmadı |
+| Koyu tema (`pardus-xfce-dark`) | Menüden açıldığında koyu ve okunaklı (rapor Şekil 5 yenilendi; kayıt analizinde kaynak artık doğru: `replay:synthetic:demo`) |
+| Gerçek yük (`tar \| xz -T2`, büyük klasör kopyalama; 281 örnek) | CPU uyarısı arşiv başladıktan 57 sn sonra, "yükün ~%99,2'si xz"; iş bitince 16 sn sonra çözüldü. Kopyalamada disk gözlemi (824 MiB/sn, meşguliyet %38,5) 47 sn sonra. Arşiv okuma (12 MiB/sn) da düşük güvenli disk gözlemi üretti; disk bağlamında `sh` `cp`'nin önünde göründü (bilinen kısıtlar) |
+| Kabul betiği (`--gui --uzun --kalibrasyon-suresi 1800`) | **23 GEÇTİ, 0 KALDI**, 0 ATLANDI, 6 MANUEL (yukarıdaki elle denenen maddeler, hepsi başarılı), 2 BİLGİ; 1 sa 9 dk. 35 dk uzun koşu: tampon ≤ 901, RSS 54,5 → 54,6 MiB (31. → 35. dk). 30 dk olağan kullanım: uyarı yok, eşik değişikliği önerilmedi. Tam çıktı: docs/PARDUS_SONUCLARI.md |
+
+**Koyu tema notu:** Uygulama SSH üzerinden oturumun ortam değişkenleri eksik başlatıldığında açık
+renkli açıldı. Aynı oturumda 1 Aralık kodu da aynı davrandı; çıplak bir `QApplication` koyu paleti
+alıyor ama masaüstü portalı renk şemasını "açık" bildiriyordu. Menüden açılışta sorun yoktur.
+
+**Mutasyon denemesi, son kod:** 1 Aralık'taki 36 arayüz/dışa aktarma mutantı son koda uygulandı
+(36'sı da eşleşti) ve bütün test takımıyla çalıştırıldı: **34'ü yakalandı, 2'si kaçtı**.
+1. Grafik ekseninde `finite()` kaldırılınca sonsuz bir değer ekseni 1e300'e taşıyordu; test yalnızca
+   çökmemeyi denetliyordu. Test, eksenin sonlu değerlere göre ölçeklendiğini de denetleyecek biçimde güçlendirildi.
+2. Kayıt okuyucuda NaN denetimi kaldırılınca NaN bir metrik değeri geçiyordu (sonradan eklenen
+   `|x| > 1e18` denetimi NaN için False döner). Bozuk kayıt testlerine `cpu_nan` durumu eklendi (459 → **460**).
+
+Güçlendirilmiş testlerle yeniden koşuda **36/36** yakalandı. İki test değişikliği de düzeltmesiz
+kodda başarısız, düzeltmeli kodda başarılı oldu.
+
+**Teslim betiği:** `source_code/README.md` içindeki 7 bağlantı yalnızca Git deposunda tutulan
+belgelere gidiyordu ve ZIP'te kırıktı; betiğin denetimi yalnızca kökteki README'ye baktığı için
+yakalanmamıştı. Betik artık `source_code/` altındaki her Markdown belgesinde ZIP'te olmayan hedefleri
+düz metne çevirir ve bütün belgelerin bağlantılarını denetler (eski ZIP'te 7 kırık bağlantıyı buldu).

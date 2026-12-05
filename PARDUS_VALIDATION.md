@@ -14,9 +14,10 @@ listesi ve sonuçlar ekibin kayıt belgelerindedir:
 | **Resmî Pardus 25.1 Docker imajı** (`pardus/yirmibes:1`, kullanıcı alanı) | **PASS** | GitHub Actions `ci.yml`, "Pardus 25.1 kapsayıcısı" işi; aşağıdaki doğrulanmış koşular |
 | **Resmî Pardus 25.2 Docker imajı** (`pardus/yirmibes:latest`) | **PASS** | Aynı iş akışı, "Pardus 25 (son) kapsayıcısı" işi |
 | **35 dk uzun koşu** (Pardus 25.1 imajı) | **PASS** | `uzun-kosu.yml` |
-| **Temiz Pardus 25.1 XFCE VM** (gerçek çekirdek + masaüstü) | **PASS** (23 GEÇTİ, 0 KALDI; 417/417 test) | docs/PARDUS_SONUCLARI.md (1.12.2026) |
+| **Temiz Pardus 25.1 XFCE VM, son kod** (gerçek çekirdek + masaüstü) | **PASS** (23 GEÇTİ, 0 KALDI; 460/460 test; 6 elle denenen madde başarılı) | docs/PARDUS_SONUCLARI.md (5.12.2026); bkz. §4 |
+| Temiz Pardus 25.1 XFCE VM, önceki kod | **PASS** (23 GEÇTİ, 0 KALDI; 417/417 test) | Git geçmişi `365b7fa` (1.12.2026) |
 | **Son entegrasyon kodu** (`c1a9128`, 5.12.2026; 454 test) | **PASS** (Pardus 25.1/25.2 kapsayıcıları: 454 passed; kabul 19 GEÇTİ, 0 KALDI) | CI 47496360075; bkz. §4 |
-| **Son kod** (`a87d3cd`, Windows düzeltmesi; 459 test) | **PASS** (Pardus 25.1/25.2 kapsayıcıları: 459 passed; kabul 19 GEÇTİ, 0 KALDI); VM'de **NOT RE-RUN** | CI 47498203642; bkz. §4 |
+| **Son kod** (`a87d3cd`, Windows düzeltmesi; 459 test) | **PASS** (Pardus 25.1/25.2 kapsayıcıları: 459 passed; kabul 19 GEÇTİ, 0 KALDI); VM'de **PASS** (5.12.2026) | CI 47498203642; bkz. §4 |
 
 **Konteyner neyi kanıtlar:**
 - Paket adları ve kurulumun (seçenek A ve `.deb`) Pardus deposuyla çalıştığını.
@@ -81,18 +82,16 @@ düzeltildi ve 5 test daha eklendi (toplam 459). Durum:
 | Geliştirme makinesi (Ubuntu 24.04, Python 3.12.3, PySide6 6.12.0, psutil 7.2.2) | **PASS**: 459/459 test (`a87d3cd`), ruff ve mypy temiz, 60 sn performans, kabul betiğinin yerel koşusu (Pardus'a özgü maddeler bu makinede anlamlı değildir) |
 | Teslim ZIP'inden temiz kurulum (aynı makine, yeni sanal ortam, PySide6 6.12.1) | **PASS**: 459/459 |
 | Resmî Pardus 25.1/25.2 kapsayıcıları (CI) | `c1a9128`: **PASS** (454 passed). `a87d3cd`: **PASS** (459 passed); ikisinde de kabul 19 GEÇTİ / 0 KALDI |
-| Temiz Pardus 25.1 XFCE VM | **NOT RE-RUN** |
+| Temiz Pardus 25.1 XFCE VM (5.12.2026; ZIP'ten, paketler kaldırılıp README izlenerek) | **PASS**: 459/459, test güçlendirmesinden sonra 460/460; kabul betiği (`--gui --uzun --kalibrasyon-suresi 1800`) 23 GEÇTİ / 0 KALDI; 6 elle denenen madde başarılı; gerçek yük denemesi doğru (docs/TEST_RAPORU.md §9) |
 
 `a87d3cd` yalnızca arayüzdeki özet kutucuğunun metin sığdırmasını değiştirir; ölçüm ve analiz koduna
 dokunmaz.
 
 Değişiklikler yeni bağımlılık eklemez. `/proc` okumasına etkileri yalnızca zaman kaynağı
-(`CLOCK_BOOTTIME`) ve süreç adı temizliğidir. Pardus'ta davranış farkı beklenmez, ancak bu bir
-ölçüm değildir.
+(`CLOCK_BOOTTIME`) ve süreç adı temizliğidir. 5 Aralık'taki VM koşusu bunu ölçümle doğruladı.
 
 **Teslimden önce önerilen (kullanıcı onayıyla):**
 1. ~~Son kod için CI'ın bütün işlerinin yeşil olduğunu kontrol edin~~ (yapıldı: CI 47498203642, Windows
    dahil). Belge commit'leri gönderildikten sonra PR #3'ü birleştirin.
-2. Mümkünse Pardus 25.1 XFCE VM'de son kodla `python3 -m pytest -q` ve
-   `python3 scripts/pardus_kabul.py --gui --cikti /tmp/kabul.md` çalıştırın; sonuç
-   `docs/PARDUS_SONUCLARI.md`'den farklıysa bu belgeyi ve teknik rapor §13.6'yı güncelleyin.
+2. ~~Pardus 25.1 XFCE VM'de son kodla `pytest` ve `pardus_kabul.py --gui`~~ (yapıldı, 5 Aralık:
+   docs/PARDUS_SONUCLARI.md ve teknik rapor §13 güncellendi).

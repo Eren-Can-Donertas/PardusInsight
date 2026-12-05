@@ -220,6 +220,18 @@ boşluklarından hesaplanıyor. Windows'ta doğrudan denenemediği için hata Li
 düzeltmeden sonra Windows'ta 450 test geçti, 9 Linux'a özgü test atlandı.
 → `ui/main_window.py::SummaryTile`
 
+**S36. Mutasyon denemesi nedir, son kodda ne buldu?** Bir düzeltmeyi bilerek geri alıp ("mutant")
+testlerin bunu yakalayıp yakalamadığına bakılır; yakalamıyorsa o davranış aslında test edilmiyordur.
+Arayüz/dışa aktarmadaki 36 mutant son koda uygulanınca 34'ü yakalandı. Kaçan ikisi: (1) grafikte
+`finite()` kaldırılınca sonsuz bir değer ekseni 10³⁰⁰'e taşıyordu, test yalnızca çökmemeye bakıyordu;
+(2) kayıt okuyucuda NaN denetimi kaldırılınca NaN metrik geçiyordu, çünkü `abs(nan) > 1e18` False
+döner. Testler güçlendirildi (459 → 460), yeniden koşuda 36/36. → `tests/test_ui_export_regressions.py`
+
+**S37. CPU < %5 hedefi sağlandı mı?** Normal izlemede evet: son kodla Pardus VM'de %2,43 (tek çekirdek =
+%100). Pencereyi kesintisiz sürükleyip sekme değiştirirken aynı otomatik betikle üç ölçüm %4,04, %4,37
+ve %6,33 verdi; yani o senaryoda hedef her zaman sağlanmıyor. Bu süre boyunca olay döngüsünde 100 ms'yi
+aşan bir aralık olmadı, arayüz donmadı. Raporda kısıt olarak yazılı (Bölüm 14.1, 16).
+
 ## 4. Üye bazında odak (öneri PDF'indeki sorumluluklara göre)
 
 Her üye kendi alanını kodu açıp anlatabilmelidir. Kodun büyük kısmı Claude Code ile üretildiği için
@@ -232,11 +244,12 @@ Her üye kendi alanını kodu açıp anlatabilmelidir. Kodun büyük kısmı Cla
   doğrulaması (TEST_REPORT §1.1), teslim ZIP'inin temiz kurulum denemesi.
   *Hazırlık:* `python3 -m pardusinsight --headless --duration 10` çıktısındaki her sayıyı `/proc`
   dosyasıyla ilişkilendirin.
-- **Yusuf (arayüz, grafikler, raporlama; Pardus VM):** S17, S21, S29–S31, S33. `ui/` paketi
+- **Yusuf (arayüz, grafikler, raporlama; Pardus VM):** S17, S21, S29–S31, S33, S36, S37. `ui/` paketi
   (`main_window.py`, `charts.py`, `worker.py`, `process_model.py`), `export/` (CSV formül koruması,
   atomik yazım, üzerine yazma onayı), Türkçe arayüz ve koyu tema düzeltmeleri. Pardus 25.1 XFCE
   VM'deki kabul koşusu, elle denenen maddeler (menü, htop, LibreOffice, koyu tema) ve gerçek yük
-  denemesi (xz ile CPU uyarısı, kopyalama ile disk gözlemi).
+  denemesi (xz ile CPU uyarısı, kopyalama ile disk gözlemi); 5 Aralık'ta son kodun aynı VM'de README
+  izlenerek yeniden doğrulanması.
   *Hazırlık:* `docs/PARDUS_SONUCLARI.md` ve `tests/test_ui_export_regressions.py`'den birer örnek
   anlatın.
 - **Oğuz (analiz motoru, test, paketleme):** S19, S20, S22–S28. `rules.py`, `engine.py`,

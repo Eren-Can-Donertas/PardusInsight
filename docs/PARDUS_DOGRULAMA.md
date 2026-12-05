@@ -74,7 +74,7 @@ Simgeler: ✅ geçti · ❌ kaldı · ☐ VM'de yapılacak · — uygulanamaz.
 |---|---|---|---|---|
 | 4.1 | `python3 scripts/perf_check.py [--gui] --duration 60` | Ortalama CPU < %5, RSS < 200 MiB, "YANIT VERİYOR" | ✅ GUI'siz %0,08 CPU / 18,2 MiB; GUI (offscreen) %0,53 CPU / 74,9 MiB, en uzun olay döngüsü aralığı 21 ms | ✅ %1,05 / 22,5 MiB; GUI %2,68 / 99,6 MiB |
 | 4.2 | 35 dk sürekli çalışma | Tampon 30 dk'da durur, RAM sabit | ✅ `uzun-kosu.yml`: tampon 900 örnekte sabit (kapasite 1801), RSS son 5 dk'da 52,5 → 52,6 MiB | ✅ 54,9 → 55,0 MiB |
-| 4.3 | 60 sn boyunca pencereyi taşı, sekme değiştir, sırala | Takılma yok | — | ✅ takılma yok (45 ms); CPU %6,48 |
+| 4.3 | 60 sn boyunca pencereyi taşı, sekme değiştir, sırala | Takılma yok | — | ✅ takılma yok (45 ms); CPU %6,48. Son kod (5 Ara), 3 ölçüm: %4,04 / %4,37 / %6,33, en uzun 47 ms |
 
 ## 5. İşlevler
 
