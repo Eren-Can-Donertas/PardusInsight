@@ -13,9 +13,10 @@ varmış gibi davranılmadı.
 başlangıcı `e79c4cf` ile aynı) CI 46545655258'de Pardus 25.1/25.2 kapsayıcılarında 417/417 geçti,
 kabul betiği 19 GEÇTİ / 0 KALDI.
 
-**Son kod (`final-integration`, son entegrasyon commit'i):** Son entegrasyon incelemesinin
-düzeltmeleri (teknik rapor §9.5, 37 yeni test) yalnızca **geliştirme makinesinde** doğrulandı:
-454/454. Aşağıdaki "P-kap" ve "VM" sonuçları bu düzeltmelerden önceki koda aittir.
+**Son kod:** Son entegrasyon düzeltmeleri (teknik rapor §9.5, 37 yeni test, `c1a9128`) CI
+47496360075'te Pardus 25.1/25.2 kapsayıcılarında ve Ubuntu'da 454/454 geçti; Windows'ta bulunan yazı
+taşması `a87d3cd` ile düzeltildi (5 test daha). Son kod geliştirme makinesinde 459/459; CI 47498203642'de
+Pardus 25.1/25.2 ve Ubuntu 459/459, Windows 450 passed + 9 skipped. Aşağıdaki "VM" sonuçları ve aksi belirtilmeyen "P-kap" sonuçları önceki koda aittir.
 
 **Sonuç değerleri:**
 - **PASS (P-kap):** Resmî Pardus 25.1 Docker imajında CI ile doğrulandı. CI iş günlükleri okunarak kontrol edildi.
@@ -68,7 +69,7 @@ düzeltmeleri (teknik rapor §9.5, 37 yeni test) yalnızca **geliştirme makines
 | Q3 | Ortalama CPU < %5 | A1 §5, G 5B | `perf_check` | PASS (normal izleme: P-kap %0,84 GUI; dev %2,55 GUI son kod, %3,15 GUI 27 Kas; VM %2,68 GUI) | VM'de kesintisiz etkileşimde %6,48: hedef bu senaryoda **aşılıyor** |
 | Q4 | RAM < 200 MiB | A1 §5, G 5B | `perf_check` | PASS (P-kap: 75 MiB; dev: 82 MiB) / PASS (VM: 100 MiB) | |
 | Q5 | Hata toleransı: eksik /proc alanı, izin hatası | A1 §7, G 4 | birim testleri | PASS (P-kap, dev) | |
-| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 454 (dev ve ZIP'ten temiz kurulum, son kod); 417 (P-kap `41bab49`, VM 1 Ara) |
+| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 459 (dev, ZIP'ten temiz kurulum ve P-kap `a87d3cd`); 417 (VM 1 Ara) |
 | Q7 | Testler gerçek sistem değerlerine bağlı değil | G 6 | `-m "not linux"` | PASS (dev) | Canlı testler `linux` işaretli; sayı TEST_REPORT §1 |
 | Q8 | GUI açılış/kapanış smoke testi | G 6 | `test_gui_smoke_open_sample_and_close_cleanly` | PASS (P-kap, dev) | |
 | Q9 | /proc–psutil tutarlılığı, ≥ 10 örnek | A1 §5 | `validate_metrics.py` | PASS (P-kap, dev) / PASS (VM) | |
@@ -121,5 +122,6 @@ düzeltmeleri (teknik rapor §9.5, 37 yeni test) yalnızca **geliştirme makines
   - Üyelerin rapordaki katkı satırlarını onaylaması (T7)
   - Sözlü sunum hazırlığı (T9)
   - UZAK'a yükleme (T10)
-- **Son kod Pardus'ta yeniden çalıştırılmadı** (PARDUS_VALIDATION.md §4).
+- **Son kod Pardus VM'de yeniden çalıştırılmadı** (PARDUS_VALIDATION.md §4); CI'da Pardus 25.1/25.2
+  kapsayıcıları, Ubuntu ve Windows işlerinin hepsi geçti.
 - Teslim durumu: **PARTIALLY READY (ön teslim; video bekleniyor)**.

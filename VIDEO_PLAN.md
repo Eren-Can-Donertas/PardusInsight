@@ -16,7 +16,7 @@ Aşama 2 yönergesinin video için şartları:
 - [ ] Pardus 25.1 XFCE VM, **standart kullanıcı** oturumu (sudo grubunda olmayan hesap).
 - [ ] **Son kod** VM'de: `final-integration` main'e birleştirildikten sonra `git pull`. Kurulum tamam:
       `.deb` paketi (`python3 scripts/build_deb.py && sudo apt install ./dist/pardusinsight_0.1.0_all.deb`)
-      veya [docs/KURULUM.md](docs/KURULUM.md) seçenek A. `python3 -m pytest -q` → **454 passed**.
+      veya [docs/KURULUM.md](docs/KURULUM.md) seçenek A. `python3 -m pytest -q` → **459 passed**.
       (Bu, son kodun Pardus'taki ilk koşusu olacaksa sonucu PARDUS_VALIDATION.md §4'e de işleyin.)
 - [ ] Ekran çözünürlüğü en az 1280×800; yazı tipi ölçeği okunaklı. Bildirimler kapalı.
 - [ ] Terminal yazı tipi büyütülmüş, komut geçmişi temizlenmiş.
@@ -40,7 +40,7 @@ Aşama 2 yönergesinin video için şartları:
 | 3:50–4:30 | Eren | Mimari şema (teknik rapordan tek görsel) | 5 katman, arka plan QThread, ardışık pencereler, kural motoru |
 | 4:30–6:00 | Oğuz | Kayıt/senaryo aç → `scenarios/demo.json`. **Sarı "DEMO / SENTETİK VERİ" şeridini göster** | Bellek baskısı uyarısı: ana koşul ve destekleyici göstergeler, eşikler, zaman aralığı, güven, belirsizlik. CPU uyarısı: "cc1plus (3 süreç) kaynaklı". Disk: yalnızca "Gözlem" |
 | 6:00–6:40 | Oğuz | `scenarios/cpu_spikes.json` → Kural durumu | Yanlış alarm karşı-örneği: kısa sıçramalar uyarı üretmez ve nedeni tabloda yazar |
-| 6:40–7:20 | Oğuz | Terminal: `python3 -m pytest -q` (454 test); tarayıcıda GitHub Actions (Pardus 25.1/25.2 kapsayıcısı işleri) | Test sayısı. Pozitif, negatif, eşik sınırı ve mutasyon denemesi. AST ile güvenlik denetimi. Kapsayıcı testinin neyi kanıtladığı ve neyi kanıtlamadığı (XFCE ve gerçek çekirdek VM'de) |
+| 6:40–7:20 | Oğuz | Terminal: `python3 -m pytest -q` (459 test); tarayıcıda GitHub Actions (Pardus 25.1/25.2 kapsayıcısı işleri) | Test sayısı. Pozitif, negatif, eşik sınırı ve mutasyon denemesi. AST ile güvenlik denetimi. Kapsayıcı testinin neyi kanıtladığı ve neyi kanıtlamadığı (XFCE ve gerçek çekirdek VM'de) |
 | 7:20–8:20 | Yusuf | Süreçler sekmesi (sırala/filtrele), Ayarlar (CPU eşiği değişince Metodoloji güncellenir), CSV ve JSON dışa aktarma, dosyanın metin editöründe açılması | Dışa aktarma yalnızca kullanıcı isteğiyle yapılır. `data_source` sütunu, birimler, eksik değerlerin gösterimi |
 | 8:20–9:00 | Eren | Hakkında penceresi, `scripts/perf_check.py --gui` çıktısı | Güvenlik yaklaşımı (sinyal yok, ağ yok, sistem ayarı yok). Pardus üzerinde ölçülen CPU/RAM değerleri ve yanıt verebilirlik: normal izlemede %2,68, kesintisiz etkileşimde %6,48 (hedefin aşıldığı senaryo; ikisini karıştırmayın). Son entegrasyonda bulunan bir hatanın örneği (ör. eşiğe yakın değerin yuvarlanması) |
 | 9:00–9:30 | Üçü birlikte | Kapanış slaytı | Özgün katkı (açıklanabilir, pencereli kurallar). Bilinen kısıtlar. Her üyenin bir cümleyle kendi gerçek katkısı |

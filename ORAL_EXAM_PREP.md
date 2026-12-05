@@ -210,13 +210,23 @@ yuvarlanınca eşiğin üstüne çıktı; kullanıcı koşulun neden sağlandı�
 eşikten ayırt edilene kadar ek basamakla yazılıyor ("%9,97 (eşik < %10,0)"); ondalıklı eşikler de
 ondalığıyla gösteriliyor (%82,5). → `core/formatting.py::fmt_value_near`, `fmt_compact`
 
+**S35. Bir arayüz testi neden yalnızca Windows CI'da düştü?** Yazı tipi ölçüleri platforma bağlıdır.
+Qt'nin ekransız (offscreen) eklentisi Windows'ta yazı tipi dosyası bulamayınca her karakteri yazı boyutu
+genişliğinde çizen yedek motoru kullanır: "109,1 MiB/sn" normal boyutta bile 144 piksel tuttu, alan 103
+pikseldi. Kutucuk yazıyı yalnızca normal boyuta kadar küçültüyordu. Artık normal boyutta da sığmayan değer
+"…" ile kısaltılıyor ve tamamı ipucunda kalıyor; genişlik sabit piksel yerine yerleşimin gerçek kenar
+boşluklarından hesaplanıyor. Windows'ta doğrudan denenemediği için hata Linux'ta aynı yedek motoru kullanan
+`QT_QPA_PLATFORM=minimal` ile yeniden üretildi; bu bir benzetimdir. Asıl kanıt Windows CI sonucudur:
+düzeltmeden sonra Windows'ta 450 test geçti, 9 Linux'a özgü test atlandı.
+→ `ui/main_window.py::SummaryTile`
+
 ## 4. Üye bazında odak (öneri PDF'indeki sorumluluklara göre)
 
 Her üye kendi alanını kodu açıp anlatabilmelidir. Kodun büyük kısmı Claude Code ile üretildiği için
 (README §16) "kim yazdı" değil "nasıl çalışıyor ve neden böyle" sorusuna hazırlanın.
 
 - **Eren (toplama, normalizasyon, tampon; ilk sürüm ve son entegrasyon):** S1–S11, S15–S18,
-  S32–S34. `procfs.py`, `normalize.py`, `history.py`, `service.py`, `collectors/system.py`
+  S32–S35. `procfs.py`, `normalize.py`, `history.py`, `service.py`, `collectors/system.py`
   (`boot_clock`). `/proc` doğrulama tablosu ve performans ölçümü. Son entegrasyon: üç dalın
   birleştirilmesi, kod incelemesindeki bulgular ve regresyon testlerinin "eski kodda başarısız"
   doğrulaması (TEST_REPORT §1.1), teslim ZIP'inin temiz kurulum denemesi.

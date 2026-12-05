@@ -245,5 +245,10 @@ analiz ve arayüz/dışa aktarma bölümlerinde yeniden incelendi. Her bulgu ça
 düzeltmesi geri alınmış kodda başarısız oldu. Bulgu listesi: teknik rapor §9.5; test ayrıntıları,
 ölçümler ve ZIP denetimi: Git deposundaki `TEST_REPORT.md` (geliştirici belgesi, teslim ZIP'inde yoktur).
 
-Bu düzeltmeler yalnızca geliştirme makinesinde doğrulandı (454/454, ruff ve mypy temiz, kapsam
-%95). Yukarıdaki Pardus kapsayıcısı ve VM sonuçları bu düzeltmelerden önceki koda aittir.
+Bu kod (`c1a9128`) 5 Aralık'ta CI 47496360075'te resmî Pardus 25.1/25.2 kapsayıcılarında ve Ubuntu'da
+454/454 geçti; Pardus kabul betiği 19 GEÇTİ / 0 KALDI. Aynı koşuda Windows'ta bir arayüz testi düştü
+(özet kutucuğu değeri, yazı tipi dosyası olmayan Windows offscreen ortamında normal boyutta bile
+taşıyordu). Düzeltmesi `a87d3cd`: değer normal boyutta da sığmazsa "…" ile kısaltılır; 5 test daha
+eklendi (toplam **459**). Düzeltmenin CI koşusunda (47498203642) bütün işler geçti: Pardus 25.1/25.2
+ve Ubuntu 459/459, Windows 450 passed + 9 skipped; Pardus kabul betiği 19 GEÇTİ / 0 KALDI.
+Yukarıdaki VM sonuçları bu düzeltmelerden önceki koda aittir.

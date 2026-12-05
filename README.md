@@ -17,8 +17,11 @@ BİL461 İşletim Sistemleri · 2026–2027 Güz · TOBB ETÜ · Aşama 2 teslim
 > sudo yetkisi olmayan kullanıcı) kabul listesi **23 GEÇTİ, 0 KALDI** ve **417/417 test** geçti
 > (1 Aralık 2026). Ayrıntılar: [docs/PARDUS_SONUCLARI.md](docs/PARDUS_SONUCLARI.md). Testler
 > ayrıca GitHub Actions'ta resmî Pardus 25.1/25.2 imajlarında, Ubuntu'da ve Windows'ta çalışır.
-> 3 Aralık'taki son entegrasyon düzeltmeleriyle test sayısı **454** oldu; bu sürüm geliştirme
-> makinesinde (Ubuntu 24.04) **454/454** geçti, Pardus'ta henüz yeniden çalıştırılmadı.
+> Son entegrasyon kodu (`c1a9128`) 5 Aralık'ta CI'da resmî Pardus 25.1/25.2 kapsayıcılarında ve Ubuntu'da
+> **454/454** geçti. Aynı koşuda Windows'ta bulunan bir arayüz testi hatası düzeltildi; son kod (**459**
+> test) geliştirme makinesinde (Ubuntu 24.04) **459/459** geçti; CI'da Pardus 25.1/25.2 kapsayıcılarında ve
+> Ubuntu'da 459, Windows'ta 450 test geçti (9 Linux'a özgü test atlandı). Son kod Pardus VM'de yeniden
+> çalıştırılmadı.
 
 ---
 
