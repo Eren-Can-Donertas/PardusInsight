@@ -1,26 +1,30 @@
 # Nihai Teslim Kontrol Listesi (7 Aralık 2026, UZAK)
 
 **Genel durum (5 Aralık 2026): PARTIALLY READY.** Yazılım, testler, teknik rapor ve ZIP hazır ve
-`final-integration`'da commit'lendi; video yok, dal gönderilmedi ve son kod Pardus'ta yeniden çalıştırılmadı. Video eklenmeden nihai
-teslim tamamlanmış sayılmaz.
+`final-integration`'da commit'lendi. Eksikler: video; Windows düzeltmesinin CI sonucu; `main`'e birleştirme.
+Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim tamamlanmış sayılmaz.
 
 ## A. Yazılım
 
 - [x] Temel işlevler çalışıyor: canlı metrikler, 2 sn örnekleme, 30 dk tampon, grafikler,
       süreç tablosu, 3 kural, açıklamalı uyarılar, CSV/JSON, demo modu, metodoloji
-- [x] Son kod (`final-integration` son entegrasyon commit'i) geliştirme makinesinde **454/454**; ruff ve mypy temiz; kapsam %95
+- [x] Son kod (`a87d3cd`) geliştirme makinesinde **459/459**; ruff ve mypy temiz; kapsam %95
 - [x] Son entegrasyon kod incelemesi: 14 hata grubu düzeltildi, 37 regresyon testi (TEST_REPORT §1.1, rapor §9.5)
-- [x] Resmî Pardus 25.1/25.2 kapsayıcısında CI: `41bab49` 417/417, kabul 19 GEÇTİ / 0 KALDI
+- [x] Windows CI'da bulunan kutucuk taşması düzeltildi, 5 regresyon testi (TEST_REPORT §1.2)
+- [x] Resmî Pardus 25.1/25.2 kapsayıcısında CI: `c1a9128` 454/454, kabul 19 GEÇTİ / 0 KALDI (önceki: `41bab49` 417/417)
 - [x] Temiz Pardus 25.1 XFCE VM (1 Aralık): 23 GEÇTİ, 0 KALDI; elle maddeler tamam; 35 dk uzun koşu; kalibrasyon
 - [x] Güvenlik sınırları otomatik denetleniyor (AST + kabul betiği)
-- [ ] **Son kodun Pardus'ta doğrulanması:** main'e birleştirdikten sonra CI'ın Pardus işlerinde
-      "454 passed" (PARDUS_VALIDATION.md §4). İsteğe bağlı: VM'de testler + kabul betiği
+- [ ] **Windows düzeltmesinin CI'da doğrulanması:** `a87d3cd` ve sonrası için CI'ın bütün işleri yeşil olmalı
+      (Windows: 1 failed → 0). Linux'taki benzetim yeterli değildir
+- [ ] (İsteğe bağlı) Son kodla Pardus 25.1 XFCE VM'de testler + kabul betiği (PARDUS_VALIDATION.md §4)
 
 ## B. Git (kullanıcı onayıyla)
 
 - [x] `final-integration`'daki değişiklikler tek commit olarak kaydedildi (`tests/test_final_regressions.py`
       dahil; kurs PDF'leri hariç)
-- [ ] `final-integration`'ı uzak depoya gönderin ve `main`'e PR açın; CI yeşil olduktan sonra birleştirin
+- [x] `final-integration` gönderildi (`a87d3cd`) ve `main`'e PR #3 açıldı
+- [x] Windows düzeltmesi ve belge güncellemesi ayrı commit'ler olarak kaydedildi
+- [ ] Belge commit'ini gönderin; CI bütün işlerde yeşil olduktan sonra PR #3'ü birleştirin
 - [ ] PR #1 (`asama2-teslim` → `main`) ve PR #2 (`yusuf/ui-pardus` → `asama2-teslim`): içerikleri
       `final-integration`'da zaten var. Yeni PR birleşince ikisini "birleştirildi/yerine geçti" notuyla kapatın
 
