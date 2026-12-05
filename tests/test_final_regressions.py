@@ -99,7 +99,8 @@ pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtGui import QFontMetrics  # noqa: E402
-from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PySide6.QtWidgets import (QApplication, QGridLayout, QMessageBox,  # noqa: E402
+                               QSizePolicy, QWidget)
 
 from pardusinsight.ui.charts import SeriesSpec, TimeSeriesChart, axis_labels  # noqa: E402
 from pardusinsight.ui.main_window import MainWindow, SummaryTile  # noqa: E402
@@ -249,3 +250,71 @@ def test_tile_value_shrinks_to_fit(qapp):
     assert tile.value.font().pointSizeF() == pytest.approx(
         SummaryTile("x").value.font().pointSizeF(), abs=0.01)
     tile.close()
+
+
+def _value_fits_label(tile):
+    """Görünen değer, etiketin yerleşimdeki gerçek genişliğine sığıyor mu?"""
+    label = tile.value
+    width = QFontMetrics(label.font()).horizontalAdvance(label.text())
+    return width <= label.contentsRect().width()
+
+
+def _tile_in_grid(max_width):
+    """Kutucuğu Genel Bakış'taki gibi yerleştirir: ızgarada, yatayda genişleyemez (Ignored).
+
+    Üst düzey pencere olarak bırakılsaydı Qt pencereyi yerleşimin en küçük boyutuna büyütür ve
+    taşmayı gizlerdi (en büyük genişlik verilse bile).
+    """
+    host = QWidget()
+    grid = QGridLayout(host)
+    grid.setContentsMargins(0, 0, 0, 0)
+    tile = SummaryTile("Disk G/Ç")
+    tile.setMinimumWidth(0)
+    tile.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+    grid.addWidget(tile, 0, 0)
+    host.setMaximumWidth(max_width)
+    return host, tile
+
+
+@pytest.mark.gui
+def test_tile_value_is_elided_when_even_normal_size_does_not_fit(qapp):
+    """Küçültme normal yazı boyutunda durur; o da sığmazsa değer taşmak yerine "…" ile kısalır.
+
+    Windows CI'da yazı tipi dosyası olmadığından her karakter yazı boyutu genişliğinde çizildi ve
+    normal boyutta bile 144 piksellik değer 103 piksellik alanı taştı.
+    """
+    host, tile = _tile_in_grid(60)  # her platformda normal boyuttaki değerden dar
+    host.show()
+    host.resize(60, 100)
+    qapp.processEvents()
+    tile.set("109,1 MiB/sn", "okuma")
+    qapp.processEvents()
+    label = tile.value
+    assert tile.width() <= 60 and _value_fits_label(tile)
+    assert label.text().endswith("…") and label.text() != "109,1 MiB/sn"
+    assert tile.full_value == label.toolTip() == label.accessibleDescription() == "109,1 MiB/sn"
+    if qapp.font().pointSizeF() > 0:  # küçültme normal boyutun altına inmez
+        assert label.font().pointSizeF() == pytest.approx(
+            qapp.font().pointSizeF() * SummaryTile.MIN_SCALE, abs=0.01)
+    host.setMaximumWidth(16777215)  # QWIDGETSIZE_MAX
+    host.resize(400, 100)  # yer açılınca değerin tamamı ve büyük yazı geri gelir
+    qapp.processEvents()
+    assert label.text() == "109,1 MiB/sn" and label.toolTip() == ""
+    assert _value_fits_label(tile)
+    host.close()
+
+
+@pytest.mark.gui
+@pytest.mark.parametrize("order", ["set-resize-show", "resize-set-show", "show-set-resize",
+                                   "set-show-resize"])
+def test_tile_fit_does_not_depend_on_call_order(qapp, order):
+    host, tile = _tile_in_grid(125)
+    steps = {"set": lambda: tile.set("109,1 MiB/sn", "okuma"),
+             "resize": lambda: host.resize(125, 100), "show": host.show}
+    for step in order.split("-"):
+        steps[step]()
+    qapp.processEvents()
+    assert tile.width() <= 125
+    assert _value_fits_label(tile), (tile.value.text(), tile.value.contentsRect().width())
+    assert tile.full_value == "109,1 MiB/sn"
+    host.close()

@@ -7,7 +7,7 @@ from typing import Dict, List, Optional, Tuple
 
 from PySide6.QtCore import QEvent, QMetaObject, QModelIndex, QThread, Qt, Signal, Slot
 from PySide6.QtGui import (QAction, QCloseEvent, QColor, QFont, QFontMetrics, QKeySequence,
-                           QPalette, QResizeEvent)
+                           QPalette, QResizeEvent, QShowEvent)
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QHeaderView, QLabel, QLineEdit, QMainWindow, QMessageBox,
                                QPlainTextEdit, QScrollArea, QSizePolicy, QTabWidget, QTableView,
@@ -55,7 +55,9 @@ Python (PSF License). Ayrıntılar: THIRD_PARTY_NOTICES.md</p>
 
 
 class SummaryTile(QFrame):
+    #: Değer yazısının normal yazıya göre büyüklüğü ve sığmadığında inilebilecek en küçük oran
     VALUE_SCALE = 1.7
+    MIN_SCALE = 1.0
 
     def __init__(self, title: str, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -63,8 +65,8 @@ class SummaryTile(QFrame):
         self.title = QLabel(title)
         self.value = QLabel("—")
         self._base_font = QFont(self.value.font())
+        self._full_value = "—"
         self._scale = 0.0
-        self._fit_value()
         self.detail = QLabel("")
         self.detail.setWordWrap(True)
         layout = QVBoxLayout(self)
@@ -73,9 +75,15 @@ class SummaryTile(QFrame):
         layout.addWidget(self.value)
         layout.addWidget(self.detail)
         self.setAccessibleName(title)
+        self._fit_value()
+
+    @property
+    def full_value(self) -> str:
+        """Kısaltılmamış değer (etikette yer yoksa "…" ile kısaltılmış hâli görünür)."""
+        return self._full_value
 
     def set(self, value: str, detail: str = "") -> None:
-        self.value.setText(value)
+        self._full_value = value
         self.detail.setText(detail)
         self._fit_value()
 
@@ -83,22 +91,53 @@ class SummaryTile(QFrame):
         super().resizeEvent(event)
         self._fit_value()
 
-    def _fit_value(self) -> None:
-        """Değer yazısı kutucuğa sığmıyorsa küçültülür (en az normal yazı boyutuna kadar).
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
+        super().showEvent(event)
+        self._fit_value()
 
-        900 piksel ve daha dar pencerede "109,1 MiB/sn" gibi değerler "109,1 MiB/" diye
-        kesiliyordu.
+    def _available_width(self) -> int:
+        """Değer etiketine yerleşimde kalan genişlik (piksel).
+
+        Etiketin kendi ``width()`` değeri kullanılmaz: ``set()`` veya ``resizeEvent`` sırasında
+        yerleşim henüz yeniden hesaplanmamış olabilir. Kutucuğun o anki iç alanından yerleşimin ve
+        etiketin kenar boşlukları düşülür; böylece sabit piksel varsayımı yoktur.
         """
+        width = self.contentsRect().width()
+        layout = self.layout()
+        if layout is not None:
+            margins = layout.contentsMargins()
+            width -= margins.left() + margins.right()
+        label = self.value.contentsMargins()
+        return width - label.left() - label.right() - 2 * self.value.margin()
+
+    def _fit_value(self) -> None:
+        """Değeri kutucuğa sığdırır: önce yazı küçültülür (en az normal boyuta kadar), yine de
+        sığmıyorsa değer "…" ile kısaltılır ve tamamı ipucunda gösterilir.
+
+        Yalnızca küçültmek yetmiyordu: yazı tipi ölçüleri platforma ve yazı tipine bağlıdır.
+        Windows CI'da (offscreen, yazı tipi dosyası yok) her karakter yazı boyutu genişliğinde
+        çizildiği için normal boyutta bile "109,1 MiB/sn" 144 piksel tuttu ve 103 piksellik alanı
+        taştı. Dar pencerede ve büyük sistem yazı tipinde de aynı taşma olabilir.
+        """
+        text = self._full_value
+        available = self._available_width()
         scale = self.VALUE_SCALE
-        available = self.contentsRect().width() - 22  # yerleşim kenar boşlukları
-        text = self.value.text()
         # Yazı boyutu tam sayı adımlarla değiştiği için doğrusal oran yetmiyor; adım adım küçült
-        while (available > 0 and scale > 1.0
+        while (available > 0 and scale > self.MIN_SCALE
                and QFontMetrics(self._font_at(scale)).horizontalAdvance(text) > available):
-            scale = max(1.0, scale - 0.05)
-        if abs(scale - self._scale) > 0.01:
+            scale = max(self.MIN_SCALE, round(scale - 0.05, 2))
+        if abs(scale - self._scale) > 0.001:
             self._scale = scale
             self.value.setFont(self._font_at(scale))
+        metrics = QFontMetrics(self.value.font())  # etiketin gerçekte kullandığı yazı tipi
+        shown = text
+        if available > 0 and metrics.horizontalAdvance(text) > available:
+            shown = metrics.elidedText(text, Qt.TextElideMode.ElideRight, available)
+        if self.value.text() != shown:
+            self.value.setText(shown)
+        hint = text if shown != text else ""
+        self.value.setToolTip(hint)
+        self.value.setAccessibleDescription(hint)
 
     def _font_at(self, scale: float) -> QFont:
         font = QFont(self._base_font)
