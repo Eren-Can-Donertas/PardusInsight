@@ -10,8 +10,8 @@ Yazılım, testler, teknik rapor (PDF) ve teslim ZIP'i hazır ve doğrulandı. S
 işlerde geçti: Pardus 25.1/25.2 kapsayıcıları ve Ubuntu 459, Windows 450 (9 Linux'a özgü test atlandı).
 Eksikler:
 1. **Demo videosu yok** (`VIDEO_LINK.txt` = `VIDEO_LINK_PENDING`). Video olmadan nihai teslim tamamlanmış sayılmaz.
-2. Son kod **Pardus VM'de yeniden çalıştırılmadı** (gerçek çekirdek ve XFCE masaüstü; isteğe bağlı).
-3. `main`'e birleştirme yapılmadı (PR #3 açık; birleştirme kullanıcı onayı bekliyor). Belge commit'leri gönderilmedi.
+2. ~~Son kod Pardus VM'de yeniden çalıştırılmadı~~ → 5 Aralık'ta yapıldı: 460/460, kabul 23 GEÇTİ / 0 KALDI (§7).
+3. ~~`main`'e birleştirme yapılmadı~~ → PR #1, #3 ve #4 5 Aralık'ta birleştirildi; PR #2 kapatıldı (içeriği #3 ile girdi).
 
 ## 2. Git
 
@@ -96,3 +96,16 @@ SHA-256 değişir.**
 6. `python3 scripts/build_submission.py` → yeni ZIP; temiz klasörde bir kez daha deneyin; SHA-256'yı not edin.
 7. Her üye rapor §15'teki satırını onaylasın; ORAL_EXAM_PREP.md §4'e göre hazırlansın.
 8. UZAK'a `PardusInsight.zip` yükleme (grup adına bir kişi).
+
+## 7. Son doğrulama (5 Aralık, `yusuf/son-dogrulama`)
+
+- **Pardus 25.1 XFCE VM, son kod (`main` `191965f`):** uygulama ve test paketleri kaldırıldı, teslim ZIP'i README
+  izlenerek kuruldu (4.1–4.4): 459/459; kabul betiği `--gui --uzun --kalibrasyon-suresi 1800` 23 GEÇTİ / 0 KALDI;
+  elle denenen 6 madde başarılı; gerçek yük denemesi (xz → CPU uyarısı, %99,2 xz; kopyalama → disk gözlemi).
+  Performans: normal izleme %2,43 CPU / 98,3 MiB; kesintisiz etkileşim %4,04 / %4,37 / %6,33. Ayrıntı: docs/TEST_RAPORU.md §9.
+- **Mutasyon denemesi:** 36 arayüz/dışa aktarma mutantı son kodda 34/36 yakalandı. İki boşluk kapatıldı (eksen testinde
+  ölçek denetimi, `cpu_nan` bozuk kayıt durumu): 459 → **460** test, yeniden koşuda 36/36. Uygulama kodu değişmedi.
+  460/460 geliştirme makinesinde ve VM'de geçti.
+- **Teslim betiği:** `source_code/` altındaki Markdown belgelerinde ZIP'te olmayan hedeflere giden bağlantılar düz
+  metne çevriliyor; denetim bütün belgelerin bağlantılarına bakıyor (önceki ZIP'te 7 kırık bağlantı vardı).
+- **Rapor:** Bölüm 1, 12–17 ve Şekil 5 son kodun VM sonuçlarıyla güncellendi; PDF yeniden üretildi.

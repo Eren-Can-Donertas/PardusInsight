@@ -1,8 +1,8 @@
 # Nihai Teslim Kontrol Listesi (7 Aralık 2026, UZAK)
 
-**Genel durum (5 Aralık 2026): PARTIALLY READY.** Yazılım, testler, teknik rapor ve ZIP hazır ve
-`final-integration`'da commit'lendi; son kodun CI'ı bütün işlerde (Windows dahil) yeşil. Eksikler: video; `main`'e birleştirme.
-Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim tamamlanmış sayılmaz.
+**Genel durum (5 Aralık 2026): PARTIALLY READY.** Yazılım, testler, teknik rapor ve ZIP hazır; son kod `main`'de,
+CI bütün işlerde (Windows dahil) yeşil ve son kod Pardus 25.1 XFCE VM'de doğrulandı (460/460, kabul 23 GEÇTİ / 0 KALDI).
+Eksik: video. Video eklenmeden nihai teslim tamamlanmış sayılmaz.
 
 ## A. Yazılım
 
@@ -16,7 +16,9 @@ Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim
 - [x] Güvenlik sınırları otomatik denetleniyor (AST + kabul betiği)
 - [x] **Windows düzeltmesi CI'da doğrulandı** (CI 47498203642, `a87d3cd`): Windows 450 passed, 9 skipped;
       Pardus 25.1/25.2 ve Ubuntu 459 passed; kabul 19 GEÇTİ / 0 KALDI
-- [ ] (İsteğe bağlı) Son kodla Pardus 25.1 XFCE VM'de testler + kabul betiği (PARDUS_VALIDATION.md §4)
+- [x] Son kodla Pardus 25.1 XFCE VM'de README'den kurulum, testler (460/460) ve kabul betiği (23 GEÇTİ / 0 KALDI),
+      elle denenen 6 madde, gerçek yük denemesi (5 Aralık; docs/TEST_RAPORU.md §9)
+- [x] Arayüz/dışa aktarma mutasyon denemesi son kodda tekrarlandı: 34/36 → iki test güçlendirildi → 36/36
 
 ## B. Git (kullanıcı onayıyla)
 
@@ -24,9 +26,8 @@ Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim
       dahil; kurs PDF'leri hariç)
 - [x] `final-integration` gönderildi (`a87d3cd`) ve `main`'e PR #3 açıldı
 - [x] Windows düzeltmesi ve belge güncellemesi ayrı commit'ler olarak kaydedildi
-- [ ] Belge commit'lerini gönderin ve PR #3'ü birleştirin (son kodun CI'ı bütün işlerde yeşil)
-- [ ] PR #1 (`asama2-teslim` → `main`) ve PR #2 (`yusuf/ui-pardus` → `asama2-teslim`): içerikleri
-      `final-integration`'da zaten var. Yeni PR birleşince ikisini "birleştirildi/yerine geçti" notuyla kapatın
+- [x] PR #1 ve PR #3/#4 (`final-integration`) `main`'e birleştirildi; PR #2'nin içeriği PR #3 ile girdi, PR #2 kapatıldı (5 Aralık)
+- [x] Son doğrulama (`yusuf/son-dogrulama`: VM sonuçları, iki test güçlendirmesi, teslim betiğinin bağlantı denetimi) PR ile `main`'e
 
 ## C. Teslim dosyaları (A2 §2–§3)
 
@@ -45,7 +46,7 @@ Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim
 
 ## E. Paketleme ve yükleme
 
-- [ ] Commit ve video bağlantısından sonra `python3 scripts/build_submission.py`: "Denetim: … uygun"
+- [ ] Video bağlantısını `main`'deki `VIDEO_LINK.txt`'e commit'ledikten sonra `python3 scripts/build_submission.py`: "Denetim: … uygun"
       ve "DURUM: video bağlantısı mevcut" yazmalı
 - [ ] Yeni ZIP'i başka bir klasöre açıp README §4 adımlarını ve `python3 -m pytest -q`'yu bir kez daha deneyin
 - [ ] SHA-256'yı not edin (`sha256sum dist/PardusInsight.zip`). ZIP yeniden üretilebilirdir: aynı commit'ten

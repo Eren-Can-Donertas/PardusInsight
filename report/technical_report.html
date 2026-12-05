@@ -67,14 +67,12 @@
   <div class="meta">
     <p><b>Hedef platform:</b> Pardus 25.1 XFCE (x86-64), standart kullanıcı yetkisi.</p>
     <p><b>Kaynak kod:</b> https://github.com/Eren-Can-Donertas/PardusInsight · Sürüm 0.1.0</p>
-    <p><b>Rapor tarihi:</b> 3 Aralık 2026 (son güncelleme 5 Aralık) · <b>Nihai teslim:</b> 7 Aralık 2026</p>
-    <p><b>Doğrulama durumu özeti:</b> Uygulama 1 Aralık 2026'da <b>temiz kurulmuş bir Pardus 25.1 XFCE
-      sanal makinesinde</b> (çekirdek 6.12.74, XFCE oturumu, sudo yetkisi olmayan kullanıcı) test edildi:
-      kabul listesinde 23 madde geçti, kalan madde yok. Son entegrasyon kodu (Bölüm 9.5) 5 Aralık'ta GitHub
-      Actions'ta resmî Pardus 25.1/25.2 kapsayıcılarında ve Ubuntu'da 454 testle geçti; Windows'ta bulunan bir
-      arayüz hatası düzeltildi. Son kod (459 test) geliştirme makinesinde ve CI'da geçti: Pardus 25.1/25.2
-      kapsayıcılarında ve Ubuntu'da 459, Windows'ta 450 test (9 Linux'a özgü test atlandı). Son kod Pardus VM'de
-      yeniden çalıştırılmadı (Bölüm 13.6).
+    <p><b>Rapor tarihi:</b> 3 Aralık 2026 (son güncelleme 5 Aralık, son kodun Pardus doğrulamasıyla) · <b>Nihai teslim:</b> 7 Aralık 2026</p>
+    <p><b>Doğrulama durumu özeti:</b> <b>Son kod</b> 5 Aralık 2026'da <b>temiz kurulmuş bir Pardus 25.1 XFCE sanal
+      makinesinde</b> (çekirdek 6.12.74, XFCE oturumu, sudo yetkisi olmayan kullanıcı) teslim ZIP'inden README izlenerek
+      kuruldu ve test edildi: <b>460/460 test</b>, kabul listesinde <b>23 GEÇTİ, 0 KALDI</b>, elle denenen 6 maddenin
+      hepsi başarılı (Bölüm 13). Aynı VM'de 1 Aralık'ta önceki kodla da 23 GEÇTİ / 0 KALDI alınmıştı. Testler ayrıca
+      GitHub Actions'ta resmî Pardus 25.1/25.2 kapsayıcılarında, Ubuntu'da ve Windows'ta çalışır.
       Bu raporda ölçülmemiş hiçbir sonuç ölçülmüş gibi sunulmamıştır.</p>
   </div>
 </section>
@@ -115,9 +113,9 @@ kanıtlarıyla, eşikleriyle, zaman aralığıyla, güven düzeyiyle ve belirsiz
 <table>
   <tr><th>Özet bilgi</th><th>Değer</th></tr>
   <tr><td>Dil ve arayüz</td><td>Python 3 (≥ 3.9), PySide6 (Qt 6), psutil</td></tr>
-  <tr><td>Kod büyüklüğü</td><td><code>pardusinsight/</code> paketinde 34 Python dosyası; 18 test dosyasında 459 otomatik test</td></tr>
-  <tr><td>Pardus doğrulaması</td><td>Pardus 25.1 XFCE VM: kabul listesi 23 GEÇTİ, 0 KALDI (1 Aralık 2026); CI'da Pardus 25.1/25.2 kapsayıcıları</td></tr>
-  <tr><td>Kaynak tüketimi (Pardus VM, normal izleme)</td><td>GUI ile ortalama %2,68 CPU (tek çekirdek = %100), en çok 99,6 MiB RSS</td></tr>
+  <tr><td>Kod büyüklüğü</td><td><code>pardusinsight/</code> paketinde 34 Python dosyası; 18 test dosyasında 460 otomatik test</td></tr>
+  <tr><td>Pardus doğrulaması</td><td>Pardus 25.1 XFCE VM, son kod: 460/460 test, kabul listesi 23 GEÇTİ, 0 KALDI (5 Aralık 2026); CI'da Pardus 25.1/25.2 kapsayıcıları</td></tr>
+  <tr><td>Kaynak tüketimi (Pardus VM, son kod, normal izleme)</td><td>GUI ile ortalama %2,43 CPU (tek çekirdek = %100), en çok 98,3 MiB RSS</td></tr>
   <tr><td>Dağıtım</td><td>Kaynak koddan çalıştırma, sanal ortam veya <code>.deb</code> paketi (bağımlılıklar Pardus deposundan)</td></tr>
 </table>
 
@@ -199,7 +197,7 @@ kullanıcıya kalır. PardusInsight'ın özgün katkısı bu araçların yerine 
   <tr><td>GitHub Actions + resmî Pardus Docker imajı (<code>pardus/yirmibes</code>)</td><td>Pardus 25.1 ve 25.2; Python 3.13.5, PySide6 6.8.2.1, psutil 7.0.0 (Pardus deposu)</td><td>—</td><td>Her push'ta testler, ölçüm doğrulaması, performans, <code>.deb</code> kurulumu, lintian, kabul betiği</td></tr>
   <tr><td>dpkg-deb biçimi, lintian</td><td>Pardus 25.1 kapsayıcısında</td><td>—</td><td><code>.deb</code> paketinin üretimi (<code>scripts/build_deb.py</code>, saf Python) ve denetimi</td></tr>
   <tr><td>QEMU/KVM</td><td>Pardus 25.1 XFCE VM</td><td>GPL-2.0</td><td>Temiz kurulum doğrulaması</td></tr>
-  <tr><td>Google Chrome (başsız)</td><td>149</td><td>—</td><td>Bu raporun HTML kaynağından PDF'e çevrilmesi</td></tr>
+  <tr><td>Google Chrome (başsız)</td><td>158</td><td>—</td><td>Bu raporun HTML kaynağından PDF'e çevrilmesi</td></tr>
   <tr><td>Anthropic Claude (Claude Code)</td><td>—</td><td>—</td><td>Yapay zekâ destekli geliştirme (Bölüm 18.2)</td></tr>
 </table>
 
@@ -384,8 +382,10 @@ asıl kanıt Windows CI sonucudur: düzeltmeden sonra Windows'ta 450 test geçti
 <figcaption>Şekil 4. Uyarılar sekmesi (Pardus 25.1 XFCE): bellek baskısı uyarısının kanıt tablosu (ana koşul, destekleyici göstergeler, bağlam, eşikler ve pencereler). <b>Sentetik demo verisi</b>, üstteki sarı şerit bunu belirtir.</figcaption></figure>
 <figure><img src="img/pardus_koyu_tema.png" alt="Koyu tema">
 <figcaption>Şekil 5. Pardus'un koyu teması (pardus-xfce-dark). Sentetik demo verisi.</figcaption></figure>
-<p class="small">Ekran görüntüleri 1 Aralık 2026'da Pardus 25.1 XFCE VM'de alındı. Bölüm 9.5'teki değişiklikler bu görünümleri
-etkilemez; yalnızca 1024×600 gibi küçük ekranlarda Genel Bakış sayfasına kaydırma çubuğu eklenir.</p>
+<p class="small">Şekil 2–4 1 Aralık 2026'da, Şekil 5 son kodla 5 Aralık'ta Pardus 25.1 XFCE VM'de alındı. Son kod VM'de
+menüden açılarak yeniden denendi; Bölüm 9.5'teki değişiklikler bu görünümleri değiştirmez, yalnızca 1024×600 gibi küçük
+ekranlarda Genel Bakış sayfasına kaydırma çubuğu eklenir. Şekil 5'te kayıt analizinde kaynak artık doğru gösterilir
+(<code>replay:synthetic:demo</code>; eski görüntüde yanlışlıkla "linux" yazıyordu, Bölüm 9.5).</p>
 
 <!-- =============================== 10 =============================== -->
 <h2>10. Açıklanabilir teşhis sistemi</h2>
@@ -424,7 +424,7 @@ salt-okunur sonraki adımlar. Uyarı metni panoya kopyalanabilir ve CSV/JSON'a a
   <li><b>Hata toleransı:</b> Kaybolan süreç, AccessDenied, PermissionError, yarıda kesilen tarama, bozuk/aşırı büyük kayıt ve kodlanamayan süreç adı durumları denenir.</li>
   <li><b>GUI:</b> <code>QT_QPA_PLATFORM=offscreen</code> ile açılış, örnekleme ve temiz kapanış sınanır. Ayrıca dışa aktarma, kayıt açma, demo şeridi, küçük ekran yerleşimi ve <b>donmama testi</b> (her ölçüm turu yapay olarak 300 ms sürerken olay döngüsü ölçülür) vardır. Yazı tipi ölçülerine bağlı testler, Windows CI'daki yedek yazı tipi motorunu taklit eden <code>QT_QPA_PLATFORM=minimal</code> ile de çalıştırıldı (benzetim; Bölüm 9.5).</li>
   <li><b>Güvenlik:</b> Kaynak kodun AST taramasıyla süreç denetimi, ağ, dosya yazma, kalıcı ayar ve yetki yükseltme yasakları denetlenir. Denetleyicinin kendisi de ihlal örnekleriyle sınanır.</li>
-  <li><b>Mutasyon denemeleri (ekip kayıtları):</b> Kural, motor ve pencere kodunda 23 bilinçli hatanın her biri en az bir testi düşürdü. Arayüz ve dışa aktarma modüllerinde 36 düzeltme tek tek geri alındı; eksik testler yazıldıktan sonra 36'sı da yakalandı. Mutant listeleri depoda tutulmadığı için bu sayılar son entegrasyonda yeniden üretilmedi.</li>
+  <li><b>Mutasyon denemeleri (ekip kayıtları):</b> Kural, motor ve pencere kodunda 23 bilinçli hatanın her biri en az bir testi düşürdü. Arayüz ve dışa aktarma modüllerinde 36 düzeltme tek tek geri alındı; eksik testler yazıldıktan sonra 36'sı da yakalandı. Bu 36 mutant 5 Aralık'ta son koda yeniden uygulandı: bütün test takımı 34'ünü yakaladı. Kaçan ikisi (grafik ekseninde sonsuz değer, kayıtta NaN metrik değeri) için testler güçlendirildi (459 → 460); yeniden koşuda <b>36/36</b> yakalandı. Kural, motor ve pencere mutantları (23) son entegrasyonda yeniden üretilmedi.</li>
   <li><b>Regresyon disiplini:</b> Son entegrasyondaki her düzeltmenin testi, düzeltme geri alınmış kodda çalıştırılarak başarısız olduğu doğrulandı.</li>
   <li><b>Gerçek Pardus VM:</b> Kurulum medyasının sağlaması (SHA-512) doğrulandı, temiz kurulum yapıldı, testler ve kabul listesi XFCE oturumunda sudo yetkisi olmayan kullanıcıyla çalıştırıldı.</li>
   <li><b>Paket ve kabul:</b> <code>.deb</code> yapısı test edilir. Pardus kapsayıcısında apt ile kurulum ve kaldırma yapılır, lintian çalıştırılır. Kabul listesi <code>scripts/pardus_kabul.py</code> ile otomatik yürütülür.</li>
@@ -434,12 +434,15 @@ salt-okunur sonraki adımlar. Uyarı metni panoya kopyalanabilir ve CSV/JSON'a a
 
 <!-- =============================== 12 =============================== -->
 <h2>12. Test sonuçları</h2>
-<div class="note">Ortamlar ayrı tutulmuştur. CI sonuçları GitHub Actions kayıtlarından, Pardus VM sonuçları ekibin
-1 Aralık kaydından (<code>docs/PARDUS_SONUCLARI.md</code>), diğerleri 3–5 Aralık'taki yerel koşulardan gelir.
+<div class="note">Ortamlar ayrı tutulmuştur. CI sonuçları GitHub Actions kayıtlarından, Pardus VM sonuçları 1 ve 5 Aralık
+koşularından (son koşu: <code>docs/PARDUS_SONUCLARI.md</code>), diğerleri 3–5 Aralık'taki yerel koşulardan gelir.
 Her satırdaki test sayısı o koşudaki koddaki sayıdır.</div>
 <h3>12.1 Otomatik test koşuları</h3>
 <table>
   <tr><th>Ortam ve kod</th><th>Python / PySide6 / psutil</th><th>Sonuç</th></tr>
+  <tr><td><b>Pardus 25.1 XFCE VM, son kod</b> (5 Aralık; teslim ZIP'inden, README 4.1, sistem paketleri)</td><td>3.13.5 / 6.8.2.1 / 7.0.0</td><td class="ok"><b>460 geçti</b> (iki test güçlendirmesinden önce 459/459). Kabul betiği 23 GEÇTİ, 0 KALDI</td></tr>
+  <tr><td>Pardus 25.1 XFCE VM, son kod, sanal ortam (README 4.2)</td><td>3.13.5 / 6.12.1 / 7.2.2</td><td class="ok">459 geçti (test güçlendirmesinden önce)</td></tr>
+  <tr><td>Geliştirme makinesi, son kod + test güçlendirmesi (5 Aralık)</td><td>3.12.3 / 6.12.0 / 7.2.2</td><td class="ok">460 geçti; satır kapsamı %95; ruff 0.17.6 ve mypy 2.4.1 temiz</td></tr>
   <tr><td><b>Geliştirme makinesi</b> (Ubuntu 24.04.4, çekirdek 7.0, 16 CPU), son kod (<code>a87d3cd</code>, 5 Aralık)</td><td>3.12.3 / 6.12.0 / 7.2.2</td><td class="ok">459 geçti, 0 başarısız, 0 atlandı. Satır kapsamı %95 (3766 satırın 190'ı çalışmadı)</td></tr>
   <tr><td>Aynı makine, Windows yazı tipi benzetimi (<code>QT_QPA_PLATFORM=minimal</code>), üç GUI test dosyası</td><td>3.12.3 / 6.12.0 / 7.2.2</td><td>120 geçti. <b>Benzetimdir, Windows sonucu değildir</b></td></tr>
   <tr><td>Aynı makine, birleştirme commit'i <code>e79c4cf</code> (düzeltmelerden önce)</td><td>3.12.3 / 6.12.0 / 7.2.2</td><td class="ok">417 geçti</td></tr>
@@ -449,8 +452,8 @@ Her satırdaki test sayısı o koşudaki koddaki sayıdır.</div>
   <tr><td><b>CI koşusu 47498203642</b> (<code>a87d3cd</code>, Windows düzeltmesi, 5 Aralık): Pardus 25.1 ve 25.2, Ubuntu (3.9, 3.13), Windows</td><td>Pardus: 3.13.5 / 6.8.2.1 / 7.0.0; Windows: 3.13 / 6.12.1</td><td class="ok">Bütün işler başarılı. Pardus ve Ubuntu: 459 geçti; kabul betiği 19 GEÇTİ, 0 KALDI. Windows: 450 geçti, 9 atlandı (Linux'a özgü)</td></tr>
   <tr><td><b>CI koşusu 46545655258</b> (<code>41bab49</code>, 1 Aralık): resmî Pardus 25.1 ve 25.2 kapsayıcıları</td><td>3.13.5 / 6.8.2.1 / 7.0.0</td><td class="ok">417 geçti. Kabul betiği (Pardus 25.1): 19 GEÇTİ, 0 KALDI (3 atlandı: grafik oturum ve VM gerektirenler). <code>.deb</code> apt ile kuruldu ve kaldırıldı</td></tr>
   <tr><td>Aynı CI koşusu (<code>41bab49</code>): Ubuntu 24.04 (Python 3.9 ve 3.13), Windows</td><td>—</td><td class="ok">Ubuntu: 417 geçti. Windows: 408 geçti, 9 atlandı (Linux'a özgü testler)</td></tr>
-  <tr><td><b>Pardus 25.1 XFCE VM</b> (1 Aralık), sistem paketleriyle</td><td>3.13.5 / 6.8.2.1 / 7.0.0</td><td class="ok">417 geçti (ekip kaydı)</td></tr>
-  <tr><td>Pardus 25.1 XFCE VM, sanal ortam (README 4.2)</td><td>3.13.5 / 6.12.0 / 7.2.2</td><td class="ok">416 geçti (son test eklenmeden önce)</td></tr>
+  <tr><td>Pardus 25.1 XFCE VM (1 Aralık, önceki kod), sistem paketleriyle</td><td>3.13.5 / 6.8.2.1 / 7.0.0</td><td class="ok">417 geçti (ekip kaydı)</td></tr>
+  <tr><td>Pardus 25.1 XFCE VM (1 Aralık, önceki kod), sanal ortam</td><td>3.13.5 / 6.12.0 / 7.2.2</td><td class="ok">416 geçti (son test eklenmeden önce)</td></tr>
   <tr><td>Teslim ZIP'inden temiz kurulum (geliştirme makinesi, sanal ortam)</td><td>3.12.3 / 6.12.0 / 7.2.2</td><td><span class="ok">459 geçti</span>. ZIP yeni klasöre açıldı (Git yok), README 4.2 ile yeni sanal ortam kuruldu (PyPI'den PySide6 6.12.1); <code>.deb</code> derlemesi ve <code>pip install .</code> da çalıştı</td></tr>
 </table>
 <h3>12.2 Test envanteri (son kod)</h3>
@@ -470,11 +473,11 @@ Her satırdaki test sayısı o koşudaki koddaki sayıdır.</div>
   <tr><td><code>test_packaging.py</code></td><td class="num">14</td><td><code>.deb</code> yapısı, izinler, yeniden üretilebilirlik, man sayfası</td></tr>
   <tr><td><code>test_pardus_kabul.py</code></td><td class="num">55</td><td>Kabul betiğinin ayrıştırıcıları, gizlilik temizliği, rapor biçimi</td></tr>
   <tr><td><code>test_gui.py</code></td><td class="num">10</td><td>Pencere, dışa aktarma, kayıt açma, donmama, açılış/kapanış, demo şeridi, ayar kutusu</td></tr>
-  <tr><td><code>test_ui_export_regressions.py</code></td><td class="num">88</td><td>Bozuk kayıtlar, formül koruması, üzerine yazma onayı, süreç seçimi, ayar yuvarlama, tema, eksen etiketleri, başlatıcı</td></tr>
+  <tr><td><code>test_ui_export_regressions.py</code></td><td class="num">89</td><td>Bozuk kayıtlar (NaN/sonsuz değerler dahil), formül koruması, üzerine yazma onayı, süreç seçimi, ayar yuvarlama, tema, eksen etiketleri, başlatıcı</td></tr>
   <tr><td><code>test_final_regressions.py</code></td><td class="num">22</td><td>Son entegrasyon bulguları: kodlanamayan adlar, aşırı değerler, kayıt sınırları, Türkçe sıralama, küçük ekran, başarısız <code>--replay</code>, kutucuk değerinin kısaltılması ve çağrı sırası</td></tr>
   <tr><td><code>test_crosscheck_linux.py</code></td><td class="num">5</td><td>Canlı /proc ile psutil karşılaştırması (10'ar örnek)</td></tr>
   <tr><td><code>test_formatting.py</code></td><td class="num">4</td><td>Türkçe biçimlendirme, sentetik sayaçlar</td></tr>
-  <tr><th>Toplam</th><th class="num">459</th><th></th></tr>
+  <tr><th>Toplam</th><th class="num">460</th><th></th></tr>
 </table>
 <h3>12.3 Uçtan uca senaryo sonuçları</h3>
 <table>
@@ -495,78 +498,78 @@ Her satırdaki test sayısı o koşudaki koddaki sayıdır.</div>
 <h3>13.1 Ortam ve genel sonuç</h3>
 <table>
   <tr><th>Katman</th><th>Durum</th></tr>
-  <tr><td><b>Temiz Pardus 25.1 XFCE sanal makinesi</b> (gerçek çekirdek ve masaüstü), 1 Aralık 2026</td><td class="ok">23 GEÇTİ, 0 KALDI, 0 ATLANDI; 6 elle denenen madde başarılı; 2 bilgi maddesi</td></tr>
+  <tr><td><b>Temiz Pardus 25.1 XFCE sanal makinesi, son kod</b> (gerçek çekirdek ve masaüstü), 5 Aralık 2026</td><td class="ok">460/460 test; 23 GEÇTİ, 0 KALDI, 0 ATLANDI; 6 elle denenen madde başarılı; 2 bilgi maddesi</td></tr>
+  <tr><td>Aynı VM, önceki kod, 1 Aralık 2026</td><td class="ok">23 GEÇTİ, 0 KALDI, 0 ATLANDI; 6 elle denenen madde başarılı; 2 bilgi maddesi</td></tr>
   <tr><td>Resmî Pardus 25.1 ve 25.2 Docker imajları (kullanıcı alanı, Pardus deposu), CI <code>41bab49</code></td><td class="ok">417 test geçti; kabul betiği 19 GEÇTİ, 0 KALDI</td></tr>
-  <tr><td>35 dk uzun koşu: VM ve Pardus 25.1 imajı</td><td class="ok">Geçti (bellek sabit)</td></tr>
+  <tr><td>35 dk uzun koşu: VM (1 ve 5 Aralık) ve Pardus 25.1 imajı</td><td class="ok">Geçti (bellek sabit)</td></tr>
   <tr><td>Son entegrasyon kodu <code>c1a9128</code>, Pardus 25.1/25.2 kapsayıcıları (CI 47496360075, 5 Aralık)</td><td class="ok">454 test geçti; kabul betiği 19 GEÇTİ, 0 KALDI; <code>.deb</code> kuruldu ve kaldırıldı</td></tr>
   <tr><td>Son kod <code>a87d3cd</code>, Pardus 25.1/25.2 kapsayıcıları (CI 47498203642, 5 Aralık)</td><td class="ok">459 test geçti; kabul betiği 19 GEÇTİ, 0 KALDI; <code>.deb</code> kuruldu ve kaldırıldı</td></tr>
-  <tr><td>Son kodla temiz Pardus 25.1 XFCE VM</td><td class="na">Çalıştırılmadı (Bölüm 13.6)</td></tr>
 </table>
 <p><b>VM ortamı:</b> Resmî <code>Pardus-25.1-XFCE-amd64.iso</code> (SHA-512 doğrulandı), QEMU/KVM, 2 vCPU, 4 GiB RAM,
 1,3 GiB swap, çekirdek 6.12.74+deb13+1-amd64, X11 oturumu, PSI açık, sudo grubunda olmayan <code>ogrenci</code> kullanıcısı.</p>
 <h3>13.2 Kabul listesi</h3>
-<p>Kabul betiği VM'de şunları doğruladı (tam çıktı: <code>docs/PARDUS_SONUCLARI.md</code>): paketlerin Pardus
-deposunda bulunması; <code>.deb</code> kurulumu ve menü kaydı; standart kullanıcıyla çalışma; ağ bağlantısı açılmaması ve ev
-dizininde dosya oluşmaması; 93 root sürecinin 93'ünde G/Ç alanlarının boş kalması; <code>free -b</code> ile
-bellek eşitliği; performans; 35 dk uzun koşu; demo ve karşı-örnekler; CSV/JSON gidiş-dönüş; eşik ayarı; Ctrl+C; gerçek
-<code>xcb</code> eklentisiyle açılış.</p>
+<p>5 Aralık'ta uygulama ve test paketleri VM'den kaldırıldı, teslim ZIP'i boş bir klasöre açıldı ve README adım adım
+izlendi (4.1 apt, 4.2 sanal ortam, 4.3 <code>.deb</code>, 4.4 menü kısayolu, §5'teki bütün komutlar). Ardından kabul betiği
+<code>--gui --uzun --kalibrasyon-suresi 1800</code> ile çalıştı (1 sa 9 dk; tam çıktı: <code>docs/PARDUS_SONUCLARI.md</code>) ve
+şunları doğruladı: paketlerin Pardus deposunda bulunması; <code>.deb</code> kurulumu ve menü kaydı; standart kullanıcıyla çalışma;
+ağ bağlantısı açılmaması ve ev dizininde dosya oluşmaması; 90 root sürecinin 90'ında G/Ç alanlarının boş kalması;
+<code>free -b</code> ile bellek eşitliği; performans; 35 dk uzun koşu; demo ve karşı-örnekler; CSV/JSON gidiş-dönüş; eşik
+ayarı; Ctrl+C; gerçek <code>xcb</code> eklentisiyle açılış; 30 dk olağan kullanımda yanlış uyarı olmaması.</p>
 <table>
-  <tr><th>Elle denenen madde</th><th>Sonuç</th></tr>
-  <tr><td>1.3 Sanal ortamla kurulum</td><td class="ok">416/416 test, arayüz 12 sn açık kaldı</td></tr>
-  <tr><td>1.5 XFCE menüsü → Sistem → PardusInsight</td><td class="ok">Simge göründü, parola istemeden açıldı</td></tr>
-  <tr><td>3.3b htop ile karşılaştırma</td><td class="ok">CPU %1,8 ↔ %1,3. RAM 0,93 GiB ↔ 729 MiB (fark tanımdan: MemTotal − MemAvailable)</td></tr>
-  <tr><td>4.3 ~52 sn sürükleme, sekme değiştirme, sıralama</td><td class="ok">Takılma yok: en uzun aralık 45 ms, 2991 aralığın 0'ı 100 ms'yi aştı</td></tr>
-  <tr><td>5.3b LibreOffice Calc (Türkçe yerel)</td><td class="ok">Türkçe karakterler doğru; 7164 sayısal hücrenin tamamı sayı olarak okundu</td></tr>
-  <tr><td>5.7 Koyu tema</td><td class="ok">Okunaklı (bulunan kusurlar düzeltildikten sonra, Şekil 5)</td></tr>
+  <tr><th>Elle denenen madde (5 Aralık, son kod)</th><th>Sonuç</th></tr>
+  <tr><td>1.3 Sanal ortamla kurulum</td><td class="ok">459/459 test (o anki takım), arayüz 12 sn açık kaldı</td></tr>
+  <tr><td>1.5 XFCE menüsü → Sistem → PardusInsight</td><td class="ok">Simge göründü, parola istemeden açıldı, canlı ölçüm aktı</td></tr>
+  <tr><td>3.3b htop ile karşılaştırma</td><td class="ok">CPU %1,5 ↔ ≈ %2,0. Swap 313 ↔ 280 MiB: fark <code>SwapCached</code> (33 MiB). RAM farkı tanımdan (MemTotal − MemAvailable)</td></tr>
+  <tr><td>4.3 ~52 sn sürükleme, sekme değiştirme, sıralama (3 ölçüm)</td><td class="ok">Takılma yok: en uzun aralık 43–47 ms, hiçbiri 100 ms'yi aşmadı (CPU için Bölüm 14.1)</td></tr>
+  <tr><td>5.3b LibreOffice Calc (Türkçe yerel)</td><td class="ok">76 metin hücresinin tamamı başlık, zaman ve veri kaynağı sütunlarında; hiçbir sayı metin olarak okunmadı</td></tr>
+  <tr><td>5.7 Koyu tema</td><td class="ok">Menüden açıldığında okunaklı (Şekil 5)</td></tr>
 </table>
 <p>Bu maddeler VM'nin ekranı, klavyesi ve faresi Claude Code tarafından sürülerek denendi ve ekran görüntüleriyle
-kontrol edildi. 1.3 ile kabul betiği, o günkü son görsel düzeltmeden (odaksız pencere yazıları) ve test
-sıkılaştırmalarından önceki kodla çalıştı; ekip kaydına göre o günün son koduyla test takımının tamamı (417) VM'de yeniden geçti.</p>
-<h3>13.3 /proc – psutil doğrulaması (10 örnek, Pardus 25.1 XFCE VM)</h3>
-<p class="small"><code>scripts/validate_metrics.py --rounds 10</code>. Aşama 1 ölçütü: "en az 10 örnek karşılaştırma". En büyük CPU % farkı 0,5 puan: 2 CPU'da 1 sn içinde tek bir USER_HZ tiki (10 ms) 0,5 puana karşılık gelir. Boştaki sistemde ölçüldüğü için CPU değerleri düşüktür.</p>
-<table>
+kontrol edildi. Koyu tema, uygulama SSH üzerinden masaüstü ortam değişkenleri eksik başlatıldığında açık renkli açıldı;
+1 Aralık kodu da aynı davrandı ve çıplak bir Qt uygulaması da aynı renk şeması bilgisini aldı, yani uygulamadan bağımsızdır.</p>
+<h3>13.3 /proc – psutil doğrulaması (10 örnek, Pardus 25.1 XFCE VM, son kod)</h3>
+<p class="small"><code>scripts/validate_metrics.py --rounds 10</code>. Aşama 1 ölçütü: "en az 10 örnek karşılaştırma". En büyük CPU % farkı 1,0 puan: 2 CPU'da 1 sn içinde tek bir USER_HZ tiki (10 ms) 0,5 puana karşılık gelir, yani fark iki tiktir. Boştaki sistemde ölçüldüğü için CPU değerleri düşüktür.</p>
+<table style="break-inside: avoid">
   <tr><th>#</th><th>MemTotal eşit</th><th class="num">MemAvailable farkı (MiB)</th><th>SwapTotal eşit</th><th class="num">Swap kullanılan farkı (MiB)</th><th class="num">CPU user farkı (sn)</th><th class="num">CPU % (/proc)</th><th class="num">CPU % (psutil)</th><th class="num">Disk okuma farkı (MiB)</th></tr>
   <tr><td>1</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
-  <tr><td>2</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
-  <tr><td>3</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,5</td><td class="num">0,00</td></tr>
-  <tr><td>4</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">1,0</td><td class="num">0,5</td><td class="num">0,00</td></tr>
-  <tr><td>5</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">1,0</td><td class="num">1,0</td><td class="num">0,00</td></tr>
+  <tr><td>2</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">1,0</td><td class="num">0,00</td></tr>
+  <tr><td>3</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">1,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
+  <tr><td>4</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
+  <tr><td>5</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,5</td><td class="num">0,5</td><td class="num">0,00</td></tr>
   <tr><td>6</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
   <tr><td>7</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
   <tr><td>8</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
   <tr><td>9</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
-  <tr><td>10</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,01</td><td class="num">0,5</td><td class="num">0,5</td><td class="num">0,00</td></tr>
+  <tr><td>10</td><td>evet</td><td class="num">0,00</td><td>evet</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,0</td><td class="num">0,0</td><td class="num">0,00</td></tr>
 </table>
 <h3>13.4 Gerçek yükle kural denemesi</h3>
-<p>Sentetik senaryolara ek olarak, VM'de olağan ama ağır iki iş izleme açıkken çalıştırıldı (9 dk 20 sn, 281 örnek). Uygulama hiçbir yük üretmedi; işler ayrı süreçlerdi.</p>
+<p>Sentetik senaryolara ek olarak, VM'de olağan ama ağır iki iş izleme açıkken çalıştırıldı. Deneme son kodla 5 Aralık'ta
+tekrarlandı (9 dk 20 sn, 281 örnek); sonuç 1 Aralık'taki denemeyle aynıdır. Uygulama hiçbir yük üretmedi; işler ayrı süreçlerdi.</p>
 <table style="break-inside: avoid">
-  <tr><th>İş</th><th>Üretilen uyarı</th><th>Değerlendirme</th></tr>
-  <tr><td>03:15:59–03:17:21 <code>tar | xz -T2</code> ile arşiv sıkıştırma</td><td><b>Kalıcı CPU yoğunluğu</b>, 03:16:55'te (başlangıçtan 56 sn sonra). Pencerelerde örneklerin %81 ve %100'ü ≥ %85. "Yükün yaklaşık %98'i xz kaynaklı". 03:17:39'da çözüldü</td><td class="ok">Doğru tespit ve doğru süreç</td></tr>
+  <tr><th>İş (5 Aralık, son kod)</th><th>Üretilen uyarı</th><th>Değerlendirme</th></tr>
+  <tr><td>13:36:28–13:37:49 <code>tar | xz -T2</code> ile arşiv sıkıştırma</td><td><b>Kalıcı CPU yoğunluğu</b>, 13:37:25'te (başlangıçtan 57 sn sonra). Pencerelerde örneklerin %80 ve %100'ü ≥ %85. "Yükün yaklaşık %99,2'si xz kaynaklı". 13:38:05'te çözüldü (1 Aralık: 56 sn, %98)</td><td class="ok">Doğru tespit ve doğru süreç</td></tr>
   <tr><td>Aynı iş (arşivin diskten okunması, 12 MiB/sn)</td><td>Disk G/Ç <i>Gözlemi</i>, güven düşük</td><td>Kurala uygun, ama kullanıcı için önemsiz olabilir: taban 0 iken 5 MiB/sn alt sınırı düşük</td></tr>
-  <tr><td>03:17:46–03:19:12 büyük klasör kopyalama</td><td>Disk G/Ç <i>Gözlemi</i>, 740 MiB/sn, meşguliyet %37. 03:19:41'de çözüldü</td><td class="ok">Doğru tespit. Süreç bağlamı en üstte <code>cp</code> yerine onu başlatan <code>sh</code>'ı gösterdi (Bölüm 16)</td></tr>
+  <tr><td>13:38:14–13:39:41 büyük klasör kopyalama</td><td>Disk G/Ç <i>Gözlemi</i>, 13:39:01'de; 823,9 MiB/sn, meşguliyet %38,5. 13:40:07'de çözüldü (1 Aralık: 740 MiB/sn)</td><td class="ok">Doğru tespit. Süreç bağlamında kopyalama döngüsünü çalıştıran <code>sh</code>, <code>cp</code>'nin önünde göründü (Bölüm 16)</td></tr>
   <tr><td>Bellek baskısı</td><td>—</td><td>Gerçek veriyle pozitif örnek alınmadı; sentetik senaryo ve birim testleriyle sınırlı</td></tr>
 </table>
 <h3>13.5 Eşik kalibrasyonu</h3>
-<p>VM'de 30 dk kayıt alındı (901 örnek). Olağan kullanım bir <b>betikle</b> canlandırıldı: Firefox'ta 25 sayfa, LibreOffice
-Writer ve Calc, dosya yöneticisi, iki klasör kopyalama. <b>Gerçek bir kullanıcının kaydı değildir.</b> Varsayılan eşikler hiç
-uyarı üretmedi ve araç değişiklik önermedi. Ancak 4 GiB RAM'li VM kaydın sonunda gerçekten bellek sınırına dayandı (swap
-etkinliği en çok 6012 sayfa/sn). Bellek eşiği %10'da sessizken <b>%12,5'te 2 uyarı</b> üretiyor: bu eşikte yanlış pozitif payı
-yoktur ve yükseltilmemelidir. Diğer yedi eşikte 2–4 adım pay vardır.</p>
+<p>VM'de 30 dk kayıt iki kez alındı (1 ve 5 Aralık, 901'er örnek). Olağan kullanım bir <b>betikle</b> canlandırıldı: Firefox'ta
+25 sayfa, LibreOffice Writer ve Calc, dosya yöneticisi, iki klasör kopyalama. <b>Gerçek bir kullanıcının kaydı değildir.</b> İki
+kayıtta da varsayılan eşikler hiç uyarı üretmedi ve araç değişiklik önermedi. 1 Aralık'ta 4 GiB RAM'li VM kaydın sonunda gerçekten
+bellek sınırına dayandı (swap etkinliği en çok 6012 sayfa/sn): bellek eşiği %10'da sessizken <b>%12,5'te 2 uyarı</b> üretiyordu, yani
+bu eşikte yanlış pozitif payı yoktur ve yükseltilmemelidir. 5 Aralık kaydında VM bellek sınırına dayanmadı (swap en çok 829 sayfa/sn);
+sekiz eşiğin hepsi 2–4 adım daha duyarlı değerlerde de sessiz kaldı.</p>
 <h3>13.6 Son kodun doğrulama durumu</h3>
-<p>Bölüm 9.5'teki düzeltmeler 5 Aralık'ta commit'lendi (<code>c1a9128</code>). Bu kod GitHub Actions'ta resmî Pardus 25.1 ve 25.2
-kapsayıcılarında çalıştı (CI 47496360075): 454 test geçti, kabul betiği 19 GEÇTİ / 0 KALDI, <code>.deb</code> paketi apt ile kuruldu ve
-kaldırıldı; Pardus 25.1'de GUI'siz %0,10 CPU / 18,7 MiB, GUI %0,77 / 75,6 MiB ölçüldü. Aynı koşuda Ubuntu'da da 454 test geçti;
-Windows'ta bir arayüz testi başarısız oldu (Bölüm 9.5). Düzeltmesi (<code>a87d3cd</code>, 5 test daha; toplam 459) yalnızca özet
-kutucuğu sınıfını değiştirir; geliştirme makinesinde 459 testin tamamı geçti. Düzeltmenin CI koşusunda (47498203642) bütün işler
-başarılı oldu: Pardus 25.1 ve 25.2 kapsayıcılarında 459 test geçti ve kabul betiği 19 GEÇTİ / 0 KALDI verdi; Ubuntu'da 459,
-<b>Windows'ta 450 test geçti</b> (9 Linux'a özgü test atlandı). Son kod Pardus 25.1 XFCE VM'de yeniden çalıştırılmadı.</p>
-<p>Düzeltmeler ayrıca geliştirme makinesinde 60 sn'lik performans ölçümleriyle ve kabul betiğinin yerel koşusuyla denendi.
-Kabul betiği bu makinede 19 madde GEÇTİ (35 dk uzun koşu dahil); KALDI olan iki madde ortamdan
-kaynaklanır: 1.1 (Ubuntu deposunda PySide6 paketi yoktur) ve 5.9 (bu GNOME masaüstünde PyPI'den kurulan Qt, uygulamadan
-bağımsız olarak tek satırlık bir <code>QApplication</code>'da bile çöküyor; Bölüm 16). Bu iki madde 1 Aralık'ta Pardus VM'de geçmişti. Değişiklikler yeni bağımlılık eklemez ve
-<code>/proc</code> okuma kodunu yalnızca zaman kaynağı (<code>CLOCK_BOOTTIME</code>, Linux 2.6.39'dan beri) ve süreç adı
-temizliği açısından etkiler; Pardus kapsayıcılarındaki CI sonucu bununla tutarlıdır. Gerçek çekirdek ve XFCE masaüstündeki davranış
-için son kodla VM koşusu yapılmadı.</p>
+<p>Bölüm 9.5'teki düzeltmeler 5 Aralık'ta commit'lendi (<code>c1a9128</code>, Windows düzeltmesi <code>a87d3cd</code>) ve <code>main</code>'e
+birleştirildi. Bu kod önce GitHub Actions'ta doğrulandı: CI 47498203642'de Pardus 25.1 ve 25.2 kapsayıcılarında 459 test geçti ve
+kabul betiği 19 GEÇTİ / 0 KALDI verdi; Ubuntu'da 459, <b>Windows'ta 450 test geçti</b> (9 Linux'a özgü test atlandı).</p>
+<p>Aynı gün son kod <b>gerçek Pardus 25.1 XFCE VM'de</b> de doğrulandı: teslim ZIP'inden README izlenerek kurulum, 459/459 test,
+kabul betiğinin tam koşusu (23 GEÇTİ, 0 KALDI; 35 dk uzun koşu ve 30 dk olağan kullanım kaydı dahil), elle denenen altı madde,
+performans ve gerçek yük denemesi (Bölüm 13.1–13.5, 14.1). Arayüz/dışa aktarma mutasyon denemesinin son koddaki tekrarı iki test
+boşluğu buldu (grafik ekseninde sonsuz değer, kayıtta NaN metrik değeri); testler güçlendirildi ve takım 460 teste çıktı. Uygulama
+kodu değişmedi; 460 test geliştirme makinesinde ve VM'de geçti.</p>
+<p>Gerçek çekirdek ve masaüstü dışındaki farklar: VM'de çekirdek, masaüstü, yazı tipleri ve ekran (1280×800) gerçektir, ancak donanım sanaldır;
+gerçek donanım, yüksek DPI ve GNOME/Wayland denenmedi (Bölüm 16).</p>
 
 <!-- =============================== 14 =============================== -->
 <h2>14. Performans ve güvenlik</h2>
@@ -577,7 +580,12 @@ Senaryolar ayrı satırlardadır: <b>normal izleme</b> (pencere açık, kullanı
 (pencere sürükleme, sekme değiştirme, sıralama) farklı ölçümlerdir.</p>
 <table>
   <tr><th>Ortam</th><th>Senaryo</th><th class="num">Ortalama CPU</th><th class="num">RSS (en yüksek)</th><th>GUI olay döngüsü</th></tr>
-  <tr><td rowspan="4"><b>Pardus 25.1 XFCE VM</b> (2 vCPU, ~160 süreç, 1 Aralık, temiz oturum)</td><td>GUI'siz</td><td class="num">%1,05</td><td class="num">22,5 MiB</td><td>—</td></tr>
+  <tr><td rowspan="5"><b>Pardus 25.1 XFCE VM, son kod</b> (2 vCPU, ~160 süreç, 5 Aralık, temiz oturum)</td><td>GUI'siz</td><td class="num">%0,87</td><td class="num">19,3 MiB</td><td>— (tur süresi medyanı 16,4 ms)</td></tr>
+  <tr><td>GUI, normal izleme</td><td class="num">%2,43</td><td class="num">98,3 MiB</td><td>En uzun 23 ms; 3023 aralığın 0'ı 100 ms'yi aştı</td></tr>
+  <tr><td>GUI, kesintisiz etkileşim (~52 sn), 1. ölçüm</td><td class="num">%4,04</td><td class="num">99,3 MiB</td><td>En uzun 43 ms; 3004 aralığın 0'ı 100 ms'yi aştı</td></tr>
+  <tr><td>Aynı senaryo, 2. ve 3. ölçüm</td><td class="num">%4,37 / %6,33</td><td class="num">99,2 / 100,0 MiB</td><td>En uzun 47 / 44 ms; 100 ms'yi aşan aralık yok</td></tr>
+  <tr><td>35 dk canlı izleme (kabul betiği, madde 4.2)</td><td class="num">—</td><td class="num">54,5 → 54,6 MiB (31. → 35. dk)</td><td>Tampon en çok 901 örnek (kapasite 1801); son 5 dk'da artış 84 KiB</td></tr>
+  <tr><td rowspan="4">Pardus 25.1 XFCE VM, önceki kod (1 Aralık, temiz oturum)</td><td>GUI'siz</td><td class="num">%1,05</td><td class="num">22,5 MiB</td><td>—</td></tr>
   <tr><td>GUI, normal izleme</td><td class="num">%2,68</td><td class="num">99,6 MiB</td><td>En uzun 35 ms; 3016 aralığın 0'ı 100 ms'yi aştı</td></tr>
   <tr><td>GUI, kesintisiz etkileşim (~52 sn)</td><td class="num">%6,48</td><td class="num">100,3 MiB</td><td>En uzun 45 ms; 2991 aralığın 0'ı 100 ms'yi aştı</td></tr>
   <tr><td>35 dk canlı izleme</td><td class="num">—</td><td class="num">54,9 → 55,0 MiB (31. → 35. dk)</td><td>Tampon en çok 901 örnek (kapasite 1801)</td></tr>
@@ -592,16 +600,17 @@ Senaryolar ayrı satırlardadır: <b>normal izleme</b> (pencere açık, kullanı
   <tr><td>35 dk canlı izleme (kabul betiği, madde 4.2)</td><td class="num">—</td><td class="num">55,1 → 55,3 MiB (31. → 35. dk)</td><td>Tampon en çok 901 örnek (kapasite 1801); son 5 dk'da artış 168 KiB</td></tr>
 </table>
 <table>
-  <tr><th>Aşama 1 hedefi</th><th>Pardus 25.1 XFCE VM (1 Aralık)</th></tr>
+  <tr><th>Aşama 1 hedefi</th><th>Pardus 25.1 XFCE VM, son kod (5 Aralık)</th></tr>
   <tr><td>Varsayılan örnekleme 2 sn</td><td class="ok">Sağlandı</td></tr>
   <tr><td>30 dk sınırlı tampon, sınırsız büyüme yok</td><td class="ok">Sağlandı (35 dk gerçek zamanlı)</td></tr>
   <tr><td>60 sn yanıt veren arayüz</td><td class="ok">Sağlandı (etkileşim altında da)</td></tr>
-  <tr><td>Ortalama CPU &lt; %5</td><td>Normal izlemede <b>sağlandı</b> (%2,68). Kesintisiz pencere sürükleme ve sıralama sırasında <b>aşılıyor (%6,48)</b></td></tr>
-  <tr><td>RAM &lt; 200 MiB</td><td class="ok">Sağlandı (100,3 MiB)</td></tr>
+  <tr><td>Ortalama CPU &lt; %5</td><td>Normal izlemede <b>sağlandı</b> (%2,43). Kesintisiz pencere sürükleme ve sıralama sırasında üç ölçümün ikisinde sağlandı (%4,04, %4,37), birinde <b>aşıldı (%6,33)</b>; 1 Aralık'taki önceki kodla da aşılmıştı (%6,48)</td></tr>
+  <tr><td>RAM &lt; 200 MiB</td><td class="ok">Sağlandı (en çok 100,0 MiB)</td></tr>
 </table>
 <p>Uzun koşuda bellek, tampon dolana kadar (30. dk) dakikada ~0,1 MiB artıp sonra sabitlendi; bu, tampona eklenen
 örneklerin beklenen maliyetidir. Geliştirme makinesindeki ilk GUI ölçümü %5,04 idi; sıralama model içine taşınıp gizli
-sekmeler güncellenmez hâle getirilince %3,15'e indi. Ortamlar arasındaki farklar süreç sayısından (tarama maliyeti),
+sekmeler güncellenmez hâle getirilince %3,15'e indi. Kesintisiz etkileşim ölçümü aynı otomatik fare/klavye betiğiyle
+(11 tur) yapılmasına rağmen %4,0 ile %6,3 arasında değişti; bu senaryoda tek bir ölçüme güvenilmemelidir. Ortamlar arasındaki farklar süreç sayısından (tarama maliyeti),
 CPU hızından ve gerçek/offscreen ekrandan kaynaklanır; satırlar birbirinin yerine kullanılmamalıdır.</p>
 <h3>14.2 Güvenlik ve salt-okunur çalışma</h3>
 <table>
@@ -623,14 +632,14 @@ CPU hızından ve gerçek/offscreen ekrandan kaynaklanır; satırlar birbirinin 
 
 <!-- =============================== 15 =============================== -->
 <h2>15. Grup üyelerinin katkıları</h2>
-<div class="note">Bu bölüm Git geçmişiyle karşılaştırılmıştır (commit yazarları, dallar, PR #1 ve #2). Git yalnızca commit'leri
+<div class="note">Bu bölüm Git geçmişiyle karşılaştırılmıştır (commit yazarları, dallar, PR #1–#4). Git yalnızca commit'leri
 gösterir; kod incelemesi ve sunum hazırlığı gibi commit dışı katkılar ve VM'de elle yapılan işler ekip kayıtlarına
 dayanır. Üç üyenin geliştirmesi de Claude Code desteğiyle yapılmıştır (Bölüm 18.2). Satır sayıları yeniden üretilen
 senaryo dosyaları nedeniyle şişkindir ve katkı büyüklüğü ölçüsü olarak kullanılmamalıdır.</div>
 <table>
   <tr><th style="width:13%">Üye</th><th style="width:19%">Sorumluluk (Aşama 1)</th><th style="width:30%">Gerçekleştirilen geliştirme</th><th style="width:22%">Test ve doğrulama</th><th style="width:16%">Git kanıtı</th></tr>
   <tr><td>Eren Can Dönertaş</td><td>Metrik toplama, normalizasyon ve tampon (<code>collectors/</code>, <code>core/</code>)</td><td>Deponun ve ilk sürümün oluşturulması (bütün katmanlar); minor page fault ve kümülatif disk ölçümü; demo etiketi; metodoloji ekranı; GUI performans iyileştirmesi; rapor ve teslim paketi betikleri. Son entegrasyon: üç dalın birleştirilmesi, son kod incelemesi ve Bölüm 9.5'teki düzeltmeler</td><td>Ayrıştırıcı, normalizasyon ve kolektör testleri; /proc–psutil doğrulaması; performans ölçümü; son entegrasyonun 42 regresyon testi (Windows düzeltmesi dahil); teslim paketinin temiz kurulum denemesi</td><td>29 commit (23–27 Kas; son entegrasyon 5 Ara) + birleştirme commit'leri; <code>asama2-teslim</code> (PR #1), <code>final-integration</code></td></tr>
-  <tr><td>Yusuf Yankı Ütgün</td><td>Masaüstü arayüzü, grafikler ve raporlama (<code>ui/</code>, <code>export/</code>)</td><td><code>yusuf/ui-pardus</code> dalı: kayıt okuyucunun ve grafiklerin bozuk veriye dayanıklılığı; CSV formül koruması; üzerine yazma onayı; süreç seçiminin korunması; ayar yuvarlama hatası; Türkçe arayüz ve arama; koyu tema ve düşük çözünürlük uyumu; uyarı metnini kopyalama; teknik raporun VM sonuçlarıyla güncellenmesi</td><td>88 regresyon testi (<code>test_ui_export_regressions.py</code>); 36 mutantlık deneme (ekip kaydı); Pardus 25.1 XFCE VM kurulumu, kabul koşusu, kalibrasyon kaydı, gerçek yük denemesi ve ekran görüntüleri</td><td>6 commit (1 Ara); <code>yusuf/ui-pardus</code> (PR #2)</td></tr>
+  <tr><td>Yusuf Yankı Ütgün</td><td>Masaüstü arayüzü, grafikler ve raporlama (<code>ui/</code>, <code>export/</code>)</td><td><code>yusuf/ui-pardus</code> dalı: kayıt okuyucunun ve grafiklerin bozuk veriye dayanıklılığı; CSV formül koruması; üzerine yazma onayı; süreç seçiminin korunması; ayar yuvarlama hatası; Türkçe arayüz ve arama; koyu tema ve düşük çözünürlük uyumu; uyarı metnini kopyalama; teknik raporun VM sonuçlarıyla güncellenmesi. 5 Aralık: teslim betiğinin belge bağlantılarını düzeltmesi ve denetlemesi</td><td>89 regresyon testi (<code>test_ui_export_regressions.py</code>); 36 mutantlık deneme (son kodda yeniden, 36/36); Pardus 25.1 XFCE VM kurulumu, kabul koşusu, kalibrasyon kaydı, gerçek yük denemesi ve ekran görüntüleri; son kodun VM'de yeniden doğrulanması (Bölüm 13)</td><td>6 commit (1 Ara; <code>yusuf/ui-pardus</code>, <code>final-integration</code> üzerinden PR #3 ile <code>main</code>'e) + 5 Ara doğrulama commit'i</td></tr>
   <tr><td>Oğuz Giray Bori</td><td>Analiz motoru, test otomasyonu ve paketleme (<code>analysis/</code>, <code>tests/</code>, <code>scripts/</code>)</td><td><code>.deb</code> paketi, menü kaydı, man sayfası; kural ve motor düzeltmeleri (yetersiz veri, gözlenen aralık, önem derecesi); kalibrasyon aracı; <code>pardus_kabul.py</code></td><td>CI (Ubuntu, Windows, Pardus 25.1/25.2) ve 35 dk uzun koşu; pencere, kural ve ayar testleri; 23 mutantlık deneme (ekip kaydı); başka modüllerde üç hatanın bildirilmesi</td><td>23 commit (25 Kas – 2 Ara); <code>main</code></td></tr>
 </table>
 <p class="small">Aşama 1 planına göre: Eren'in gerçekleştirdiği iş plandan geniştir (ilk sürüm bütün katmanları kapsar).
@@ -639,10 +648,9 @@ Yusuf ve Oğuz'un işleri planladıkları alanlarla uyumludur; Yusuf ayrıca Par
 <!-- =============================== 16 =============================== -->
 <h2>16. Bilinen sorunlar ve sınırlamalar</h2>
 <ul>
-  <li><b>Son kodun doğrulama durumu:</b> Son kod CI'da (Pardus 25.1/25.2 kapsayıcıları, Ubuntu, Windows) geçti, ancak gerçek çekirdek ve XFCE masaüstüyle Pardus VM'de yeniden çalıştırılmadı (Bölüm 13.6).</li>
   <li>Bellek baskısı kuralı gerçek baskı altında denenmedi; pozitif örnekleri sentetiktir. Eşiğinde yanlış pozitif payı yoktur (Bölüm 13.5).</li>
-  <li>Kalibrasyon kaydı betikle canlandırılan kullanımdır ve tek bir VM'den gelir; farklı donanımda tekrarlanmalıdır.</li>
-  <li>CPU &lt; %5 hedefi, kesintisiz pencere etkileşimi sırasında aşılır (VM'de %6,48). Normal izlemede sağlanır (%2,68).</li>
+  <li>Kalibrasyon kayıtları betikle canlandırılan kullanımdır ve tek bir VM'den gelir; farklı donanımda tekrarlanmalıdır.</li>
+  <li>CPU &lt; %5 hedefi, kesintisiz pencere etkileşimi sırasında her zaman sağlanmaz (son kodla VM'de üç ölçüm: %4,04, %4,37, %6,33). Normal izlemede sağlanır (%2,43).</li>
   <li>Disk kuralı, önceki dönem boştayken 5 MiB/sn'lik önemsiz bir okumada da "Gözlem" üretir.</li>
   <li>Çekirdek, sonlanan alt sürecin G/Ç sayacını üst sürece ekler. Çok sayıda kısa ömürlü süreçte disk bağlamı, işi yapan süreç yerine onu başlatan kabuğu gösterebilir.</li>
   <li>Süreç CPU yüzdeleri, bir süreç ilk kez görüldüğü taramada 0 gösterilir (psutil ilk çağrıda referans alır); sonraki taramadan itibaren doğrudur. Sistem geneli CPU yüzdesi bundan etkilenmez.</li>
@@ -662,12 +670,13 @@ Yusuf ve Oğuz'un işleri planladıkları alanlarla uyumludur; Yusuf ayrıca Par
 <p>Aşama 1'de hedeflenen asgari ürün tamamlandı ve hedef platformda doğrulandı. PardusInsight, Pardus 25.1 XFCE'de
 standart kullanıcıyla kuruluyor, <code>/proc</code> ölçümlerini 2 saniyede bir okuyor, 30 dakikalık sınırlı geçmişte üç kuralı
 değerlendiriyor ve uyarıları kanıt, eşik, zaman aralığı ve belirsizlikleriyle açıklıyor. Gerçek yükte kalıcı CPU ve disk
-kuralları doğru anda ve CPU'da doğru süreci göstererek tetiklendi, iş bitince kapandı. 30 dakikalık olağan kullanım kaydında
-yanlış uyarı çıkmadı. Performans hedefleri normal izlemede sağlandı. Son entegrasyonda üç dal birleştirildi; kod
+kuralları doğru anda ve CPU'da doğru süreci göstererek tetiklendi, iş bitince kapandı. İki ayrı 30 dakikalık olağan kullanım
+kaydında yanlış uyarı çıkmadı. Performans hedefleri normal izlemede sağlandı; kesintisiz pencere etkileşiminde CPU hedefi her zaman
+sağlanmıyor. Son kod 5 Aralık'ta gerçek Pardus 25.1 XFCE VM'de README izlenerek kuruldu ve kabul listesinin tamamından geçti. Son entegrasyonda üç dal birleştirildi; kod
 incelemesinde bulunan 14 hata grubu ve ardından Windows CI'da bulunan yazı taşması regresyon testleriyle düzeltildi.</p>
 <h3>17.2 Gelecek çalışmalar</h3>
 <ul>
-  <li>Son kodla Pardus 25.1 XFCE VM'de kabul listesinin yeniden çalıştırılması</li>
+  <li>Kesintisiz pencere etkileşiminde CPU kullanımının düşürülmesi (profil çıkarılıp etkileşim sırasındaki yeniden çizimlerin azaltılması)</li>
   <li>Farklı makinelerde gerçek kullanıcı kayıtlarıyla kalibrasyon; disk alt sınırının aygıt hızına göre uyarlanması</li>
   <li>cgroup v2 (<code>memory.pressure</code>, <code>cpu.stat</code>) ile oturum veya uygulama bazında baskı analizi</li>
   <li>Süreç bazında PSS (<code>/proc/&lt;pid&gt;/smaps_rollup</code>) ile daha doğru bellek bağlamı</li>
@@ -708,7 +717,9 @@ ister. Bu projede yapay zekâ şu şekilde kullanılmıştır:</p>
   <li><b>Yusuf'un görevleri (<code>yusuf/ui-pardus</code> dalı):</b> <code>ui/</code> ve <code>export/</code> modüllerinin incelenmesi,
   hataların yeniden üretilmesi ve düzeltilmesi, regresyon ve mutasyon testleri, Pardus VM'nin kurulması ve sürülmesi (ekran,
   klavye, fare), ölçümler, ekran görüntüleri ve raporun güncellenmesi Yusuf'un yönlendirmesiyle <b>Claude Code</b> tarafından
-  yapılmıştır.</li>
+  yapılmıştır. 5 Aralık'taki son doğrulama (son kodun VM'de README izlenerek kurulması, kabul betiği, ölçümler, mutasyon
+  denemesinin tekrarı), iki test güçlendirmesi, teslim betiğinin bağlantı düzeltmesi ve bu raporun Bölüm 12–17
+  güncellemesi de aynı şekilde yapılmıştır.</li>
   <li><b>Oğuz'un görevleri</b> (kendi beyanı, README): Paketleme (<code>.deb</code>), sürekli entegrasyon (resmî
   Pardus 25.1 kapsayıcısı dahil), eşik kalibrasyon aracı, Pardus kabul betiği, zaman penceresi ve kural
   testleri ile kod incelemesinde bulunan hataların düzeltilmesi de <b>Claude Code</b> desteğiyle yapılmıştır.

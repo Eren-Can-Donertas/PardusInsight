@@ -5,8 +5,8 @@ mutasyon denemeleri, önceki kod incelemeleri, Pardus kapsayıcısı tabloları)
 [docs/TEST_RAPORU.md](docs/TEST_RAPORU.md). Pardus doğrulama durumu:
 [PARDUS_VALIDATION.md](PARDUS_VALIDATION.md). Son entegrasyonun bulgu listesi: teknik rapor §9.5.
 
-**Tarih:** 3 Aralık 2026, son güncelleme 5 Aralık · **Dal:** `final-integration` (başlangıç `e79c4cf`;
-son entegrasyon `c1a9128`, Windows düzeltmesi `a87d3cd`).
+**Tarih:** 3 Aralık 2026, son güncelleme 5 Aralık · **Kod:** `main` (`191965f`: son entegrasyon `c1a9128`,
+Windows düzeltmesi `a87d3cd`) + `yusuf/son-dogrulama` (iki test güçlendirmesi, teslim betiği; uygulama kodu aynı).
 
 **Sonuç etiketleri:**
 - **PASS:** gerçekten çalıştırıldı ve geçti.
@@ -17,7 +17,7 @@ Ortamlar ayrı tutulur:
 - **dev** = geliştirme makinesi: Ubuntu 24.04.4, çekirdek 7.0.0-44, Intel i7-13620H (16 mantıksal
   CPU), ~450 süreç.
 - **P-kap** = resmî Pardus Docker imajında CI.
-- **VM** = temiz Pardus 25.1 XFCE sanal makinesi (1 Aralık 2026, ekip kaydı).
+- **VM** = temiz Pardus 25.1 XFCE sanal makinesi (1 Aralık'ta önceki kodla, 5 Aralık'ta son kodla).
 
 ## 1. Otomatik testler
 
@@ -35,10 +35,14 @@ Ortamlar ayrı tutulur:
 | 7b | **Windows** (Python 3.13, PySide6 6.12.1), aynı CI koşusu | — | **FAIL**: 1 failed (`test_tile_value_shrinks_to_fit`), 444 passed, 9 skipped → `a87d3cd` ile düzeltildi |
 | 7c | **Bütün işler, CI 47498203642** (`a87d3cd`, 5 Ara) | Pardus: 3.13.5 / 6.8.2.1 / 7.0.0 | **PASS**: Pardus 25.1 ve 25.2 459 passed, kabul 19 GEÇTİ / 0 KALDI, `.deb` apt ile kuruldu/kaldırıldı; Ubuntu py3.9/3.13 459 passed; **Windows (PySide6 6.12.1) 450 passed, 9 skipped** |
 | 8 | P-kap ve Ubuntu/Windows, CI 46545655258 (`41bab49`, 1 Ara; önceki kod) | 3.13.5 / 6.8.2.1 / 7.0.0 | PASS: 417 passed; Windows 408 passed + 9 skipped |
-| 9 | VM, sistem paketleri (1 Ara) | 3.13.5 / 6.8.2.1 / 7.0.0 | PASS: 417 (ekip kaydı) · **NOT RE-RUN** son kodla |
+| 9 | VM, sistem paketleri (1 Ara, önceki kod) | 3.13.5 / 6.8.2.1 / 7.0.0 | PASS: 417 (ekip kaydı) |
+| 10 | **VM, son kod** (5 Ara; teslim ZIP'inden, paketler kaldırılıp README 4.1 ile yeniden kuruldu) | 3.13.5 / 6.8.2.1 / 7.0.0 | **PASS: 460 passed** (güçlendirmeden önce 459); kabul betiği **23 GEÇTİ, 0 KALDI**, 6 elle denenen madde başarılı (docs/TEST_RAPORU.md §9) |
+| 10b | VM, son kod, sanal ortam (README 4.2) | 3.13.5 / 6.12.1 / 7.2.2 | PASS: 459 passed (güçlendirmeden önce) |
+| 11 | dev, son kod + test güçlendirmesi (5 Ara) | 3.12.3 / 6.12.0 / 7.2.2 | **PASS: 460 passed**; kapsam %95; ruff 0.17.6 ve mypy 2.4.1 temiz |
 
 Test sayısının gelişimi: ilk sürüm 116 → `main` 316 → birleşmiş Aşama 2 dalı 329 → `yusuf/ui-pardus`
-ile 417 → son entegrasyon **454** (+37) → Windows düzeltmesi **459** (+5).
+ile 417 → son entegrasyon **454** (+37) → Windows düzeltmesi **459** (+5) → mutasyon denemesinde bulunan
+test boşluğu **460** (+1; ayrıca bir test güçlendirildi).
 
 ### 1.1 Son entegrasyonda eklenen testler (37 + 5)
 
@@ -117,7 +121,11 @@ açık, etkileşim yok) ile **kesintisiz etkileşim** ayrı senaryolardır.
 | | GUI (offscreen), normal izleme | %0,77 | 75,6 MiB | en uzun 22 ms; 0/2976 > 100 ms | PASS |
 | P-kap 25.1 (`41bab49`, 4 CPU, 1 Ara) | GUI'siz | %0,08 | 18,4 MiB | — | PASS |
 | | GUI (offscreen), normal izleme | %0,84 | 75,2 MiB | en uzun 21 ms; 0/2980 > 100 ms | PASS |
-| VM (2 vCPU, 1 Ara, ekip kaydı) | GUI'siz | %1,05 | 22,5 MiB | — | PASS |
+| **VM, son kod** (2 vCPU, 5 Ara, temiz oturum) | GUI'siz | %0,87 | 19,3 MiB | — (tur medyanı 16,4 ms) | PASS |
+| | GUI, normal izleme | %2,43 | 98,3 MiB | en uzun 23 ms; 0/3023 > 100 ms | PASS |
+| | GUI, **kesintisiz etkileşim** (~52 sn, 3 ölçüm) | **%4,04 / %4,37 / %6,33** | 99,3 / 99,2 / 100,0 MiB | en uzun 43 / 47 / 44 ms; 100 ms'yi aşan yok | CPU hedefi **1 ölçümde aşıldı** |
+| | 35 dk canlı izleme (kabul 4.2) | — | 54,5 → 54,6 MiB (31. → 35. dk; artış 84 KiB) | tampon ≤ 901 örnek | PASS |
+| VM, önceki kod (2 vCPU, 1 Ara, ekip kaydı) | GUI'siz | %1,05 | 22,5 MiB | — | PASS |
 | | GUI, normal izleme | %2,68 | 99,6 MiB | en uzun 35 ms; 0/3016 > 100 ms | PASS |
 | | GUI, **kesintisiz etkileşim** (~52 sn) | **%6,48** | 100,3 MiB | en uzun 45 ms; 0/2991 > 100 ms | CPU hedefi **aşıldı** |
 | | 35 dk canlı izleme | — | 54,9 → 55,0 MiB (31. → 35. dk) | tampon ≤ 901 örnek | PASS |
@@ -151,14 +159,14 @@ teslim notunda verilir.
 
 | Kontrol | Sonuç |
 |---|---|
-| Betiğin kendi denetimi (yapı, yasak dosyalar, geliştirici belgeleri, README bağlantıları, VIDEO_LINK) | PASS |
+| Betiğin kendi denetimi (yapı, yasak dosyalar, geliştirici belgeleri, **bütün Markdown belgelerinin bağlantıları**, VIDEO_LINK) | PASS. 5 Aralık'a kadar yalnızca kökteki README denetleniyordu; `source_code/README.md`'deki 7 kırık bağlantı (yalnızca Git'teki belgeler) bu yüzden kaçmıştı. Betik artık bunları ZIP'teki kopyada düz metne çevirir ve bütün belgeleri denetler |
 | Kök yapı | `source_code/`, `README.md`, `technical_report.pdf`, `VIDEO_LINK.txt` |
 | Dosya sayısı | 101 (98 `source_code/` + 3 kök dosya); 1499,6 KiB sıkıştırılmış, 6482,4 KiB açılmış; `unzip -t`: hata yok |
 | Eksik / fazla dosya (`git ls-files` − geliştirici belgeleri − `report/` ile karşılaştırma) | PASS: eksik yok, fazla yok |
 | `.git`, `.venv`, `__pycache__`, `.pytest_cache`, günlük, anahtar dosyası | PASS: yok |
 | Gizli anahtar / belirteç / kişisel yol taraması (metin dosyaları) | PASS: bulgu yok |
 | `unzip` → yeni klasör (Git yok) → `python3 -m venv .venv` → `pip install -r requirements-dev.txt` (README §4.2) | PASS (PyPI: PySide6 6.12.1, psutil 7.2.2, pytest 9.2.0) |
-| `python -m pytest -q` (ZIP'ten) | **PASS: 459 passed** |
+| `python -m pytest -q` (ZIP'ten) | **PASS: 459 passed** (5 Aralık sabahki ZIP). Son kodun ZIP'i Pardus VM'de README izlenerek kuruldu: 459, test güçlendirmesinden sonra **460 passed** (§1 #10) |
 | `--headless --replay scenarios/demo.json` | PASS: 251 örnek, 3 uyarı, sentetik veri başlığı |
 | `--headless --duration 6 --export-csv … --export-json …` (canlı) | PASS: 4 örnek; JSON `source: linux` |
 | `python scripts/build_deb.py` (ZIP'ten) | PASS: 50 dosya, 196,5 KiB; repodan derlenenle aynı SHA-256; Depends python3 (≥ 3.9), python3-psutil (≥ 5.9), python3-pyside6.* (≥ 6.5) |
@@ -170,8 +178,7 @@ teslim notunda verilir.
 
 | Konu | Durum |
 |---|---|
-| Son kodun Pardus 25.1 XFCE VM'de testleri ve kabul betiği | NOT RE-RUN |
-| Mutasyon denemeleri (23 ve 36 mutant) | Ekip kaydı; mutant listeleri depoda yok, son kodla yeniden üretilmedi |
+| Kural/motor mutasyon denemesi (23 mutant) | Ekip kaydı; son kodla yeniden üretilmedi. Arayüz/dışa aktarma denemesi (36 mutant) son kodda tekrarlandı: 34/36 → testler güçlendirildi → **36/36** |
 | Gerçek bellek baskısı altında bellek kuralı | NOT TESTED (pozitif örnekler sentetik) |
 | Gerçek donanım (VM dışı), yüksek DPI, GNOME/Wayland | NOT TESTED (GNOME'da PyPI Qt'si ortam nedeniyle açılmıyor, §3.1) |
 | Demo videosu | Yok (`VIDEO_LINK_PENDING`) |

@@ -13,15 +13,11 @@ BİL461 İşletim Sistemleri · 2026–2027 Güz · TOBB ETÜ · Aşama 2 teslim
 > `source_code/` klasöründe çalıştırın (`cd source_code`). Git deposundan klonladıysanız
 > deponun kökü aynı klasördür.
 
-> **Doğrulama durumu:** Temiz kurulmuş **Pardus 25.1 XFCE** sanal makinesinde (çekirdek 6.12.74,
-> sudo yetkisi olmayan kullanıcı) kabul listesi **23 GEÇTİ, 0 KALDI** ve **417/417 test** geçti
-> (1 Aralık 2026). Ayrıntılar: [docs/PARDUS_SONUCLARI.md](docs/PARDUS_SONUCLARI.md). Testler
-> ayrıca GitHub Actions'ta resmî Pardus 25.1/25.2 imajlarında, Ubuntu'da ve Windows'ta çalışır.
-> Son entegrasyon kodu (`c1a9128`) 5 Aralık'ta CI'da resmî Pardus 25.1/25.2 kapsayıcılarında ve Ubuntu'da
-> **454/454** geçti. Aynı koşuda Windows'ta bulunan bir arayüz testi hatası düzeltildi; son kod (**459**
-> test) geliştirme makinesinde (Ubuntu 24.04) **459/459** geçti; CI'da Pardus 25.1/25.2 kapsayıcılarında ve
-> Ubuntu'da 459, Windows'ta 450 test geçti (9 Linux'a özgü test atlandı). Son kod Pardus VM'de yeniden
-> çalıştırılmadı.
+> **Doğrulama durumu:** Son kod 5 Aralık 2026'da temiz kurulmuş **Pardus 25.1 XFCE** sanal
+> makinesinde (çekirdek 6.12.74, sudo yetkisi olmayan kullanıcı) teslim ZIP'inden bu README izlenerek
+> kuruldu: **460/460 test** geçti, kabul listesi **23 GEÇTİ, 0 KALDI**, elle denenen altı maddenin hepsi
+> başarılı. Ayrıntılar: [docs/PARDUS_SONUCLARI.md](docs/PARDUS_SONUCLARI.md). Testler ayrıca GitHub
+> Actions'ta resmî Pardus 25.1/25.2 imajlarında, Ubuntu'da ve Windows'ta çalışır.
 
 ---
 
@@ -227,8 +223,9 @@ ve [docs/TEST_RAPORU.md](docs/TEST_RAPORU.md) (ayrıntılı test kaydı).
 - Bellek baskısı kuralı gerçek baskı altında denenmedi (pozitif örnekleri sentetik). %10 eşiğinde
   yanlış pozitif payı yok ([docs/KURALLAR.md](docs/KURALLAR.md)).
 - Eşik kalibrasyonu tek bir VM'de, betikle canlandırılan 30 dk kullanımla yapıldı.
-- CPU < %5 hedefi normal izlemede sağlanır (%2,7); pencereyi kesintisiz sürükleyip sıralarken
-  aşılır (%6,5). Arayüz bu sırada donmaz.
+- CPU < %5 hedefi normal izlemede sağlanır (Pardus VM'de %2,4). Pencereyi kesintisiz sürükleyip
+  sekme değiştirirken son kodla yapılan üç ölçüm %4,0, %4,4 ve %6,3 verdi; yani hedef bu durumda
+  her zaman sağlanmaz. Arayüz bu sırada donmaz.
 - Disk kuralı, disk boştayken başlayan küçük bir okumada (≥ 5 MiB/sn) da "Gözlem" üretir. Süreç
   bağlamı kısa ömürlü alt süreçler yerine onları başlatan kabuğu gösterebilir.
 - Gerçek donanım, yüksek DPI ekran ve GNOME/Wayland denenmedi.
@@ -302,7 +299,8 @@ Teslim paketi `python3 scripts/build_submission.py` ile `dist/PardusInsight.zip`
   commit'ler `Co-Authored-By: Claude` satırı taşır.
 - **Yusuf'un görevleri:** `ui/` ve `export/` incelemesi ve düzeltmeleri, regresyon ve mutasyon
   testleri, Pardus VM'nin kurulması, sürülmesi ve ölçümler, rapor güncellemesi Yusuf'un
-  yönlendirmesiyle **Claude Code** tarafından yapıldı.
+  yönlendirmesiyle **Claude Code** tarafından yapıldı. Son kodun Pardus VM'de yeniden doğrulanması
+  (5 Aralık), teslim betiğinin bağlantı düzeltmesi ve iki test güçlendirmesi de böyle yapıldı.
 - **Son entegrasyon (3 Aralık):** Üç dalın birleştirilmesinden sonraki kod incelemesi, bulguların
   yeniden üretilmesi ve düzeltilmesi, regresyon testleri, ölçümler, teknik raporun son hâli ve
   teslim paketi Eren'in yönlendirmesiyle **Claude Code** ile yapıldı. Her düzeltmenin testi,
