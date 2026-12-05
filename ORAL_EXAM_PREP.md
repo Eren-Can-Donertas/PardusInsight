@@ -91,10 +91,12 @@ belirsizlik notu olarak ekler.
 Fark negatif çıkar. Negatif hız üretmek yerine o örnekte alanı boş bırakıyoruz (`_rate`
 fonksiyonu). CPU'da herhangi bir alan azalırsa (ör. CPU hotplug) yüzde hesaplanmaz.
 
-**S16. Saat değişirse (NTP, elle ayar) zaman pencereleri bozulur mu?**
-Bozulmaz. Farkları `time.monotonic()` ile hesaplıyoruz. Örnek zaman damgası da "ilk duvar
-saati + monotonik fark" olarak üretiliyor. Bu yüzden saat geri alınsa da sıralama korunur
-(testi var).
+**S16. Saat değişirse (NTP, elle ayar) zaman pencereleri bozulur mu? Bilgisayar uykuya geçerse?**
+Bozulmaz. Farkları `CLOCK_BOOTTIME` ile hesaplıyoruz (yoksa `time.monotonic()`). Örnek zaman
+damgası "ilk duvar saati + BOOTTIME farkı" olarak üretiliyor, bu yüzden saat geri alınsa da
+sıralama korunur (testi var). `CLOCK_BOOTTIME`, `monotonic`'ten farklı olarak askıya alma süresini
+de sayar: dizüstü bilgisayar uykudan uyanınca örnekler gerçek zamana göre yerleşir.
+→ `collectors/system.py::boot_clock`
 
 ## 2. Mimari soruları
 
@@ -148,11 +150,15 @@ Ancak veri bir değerlendirme dönemi + bekleme süresi boyunca yetersiz kalırs
 **S26. Kayıt 2 sn aralıkla alındı ama 1 sn ayarıyla açıldı; ne olur?** Kurallar pencere başına
 beklenen örnek sayısını örnekleme aralığından hesaplar. Ayardaki aralık kullanılsaydı her pencere
 "yetersiz" sayılır ve hiç uyarı çıkmazdı. Motor, örneklerin **gözlenen** aralığını (medyan)
-kullanır. → `RuleEngine.effective_settings`
+kullanır; ama yalnızca örnekler ayardan seyrekse. Daha sık örnek hiçbir zaman kapsam eksikliğine
+yol açmaz; tersine uyarlama, canlı izlemede aralık büyütülünce açık uyarıyı yanlışlıkla "yetersiz
+veri"ye düşürüyordu (son entegrasyonda düzeltildi). → `RuleEngine.effective_settings`
 
 **S27. Eşikleri nasıl kalibre edersiniz?** `scripts/kalibrasyon.py`, olağan kullanım
 kayıtlarında yanlış pozitif varsa eşiği yükseltir, bilinen yoğun kayıtta uyarı kaçarsa düşürür.
-Gerçek veriyle kalibrasyon VM'de 30 dk kayıtla yapılır. → `analysis/calibration.py`,
+Yanlış pozitifte bir adım güvenlik payı eklenir, ama yalnızca beklenen yoğun kayıtlar o değerde
+hâlâ yakalanıyorsa; yakalanmıyorsa öneri bunu açıkça yazar. VM'de 30 dk'lık (betikle canlandırılan)
+kayıtta varsayılan eşikler değişiklik gerektirmedi. → `analysis/calibration.py`,
 `docs/KALIBRASYON_SENTETIK.md`
 
 **S28. Testlerinizin gerçekten kural mantığını sınadığını nereden biliyorsunuz?** Mutasyon
@@ -186,18 +192,51 @@ eklenir. → `export/csv_export.py::safe_text`
 pencere odağı ve pencere yöneticisi yoktur. Durum çubuğunun panel altında kalması, koyu temada
 kaybolan ızgara ve odaksız pencerede silikleşen yazılar ancak gerçek XFCE'de görülür.
 
+**S32. Adı UTF-8 olmayan bir süreç dışa aktarmayı neden bozuyordu?** Linux'ta dosya ve süreç adları
+bayt dizisidir; Windows-1254 ile adlandırılmış bir betiğin adı geçerli UTF-8 değildir. psutil
+çözülemeyen baytları tek başına "vekil karakterler" (`\udcff`) olarak döndürür; bunlar UTF-8 dosyaya
+yazılamaz ve `UnicodeEncodeError` (bir `ValueError`) dışa aktarmayı sessizce durduruyordu. Ad
+kolektörde yazdırılabilir yapılıyor, dosya yazıcısı kodlanamayan karakteri `?` yazıyor ve beklenmeyen
+hata kullanıcıya gösteriliyor. → `collectors/processes.py::clean_text`, `export/atomic.py`
+
+**S33. Bir kayıt dosyası uygulamayı nasıl çökertebiliyordu?** `1.7e308` sonlu bir sayıdır, ama
+`× 1,1` sonsuz olur ve eksen hesabı `OverflowError` verir. `paintEvent` içinde istisna olunca
+`QPainter` kapatılmıyor, pencere kapanırken segmentation fault oluşuyordu. Artık |x| > 10¹⁸ değerler,
+256 MiB'tan büyük dosyalar ve 100.000'den fazla örnek okurken reddediliyor; çizim `try/finally` ile
+boyayıcıyı her durumda kapatıyor. → `export/json_export.py`, `ui/charts.py`
+
+**S34. Uyarı metninde "%10,0 (eşik < %10,0)" neden yanlıştı?** Değer 9,97 idi ve tek ondalığa
+yuvarlanınca eşiğin üstüne çıktı; kullanıcı koşulun neden sağlandığını anlayamıyordu. Değer artık
+eşikten ayırt edilene kadar ek basamakla yazılıyor ("%9,97 (eşik < %10,0)"); ondalıklı eşikler de
+ondalığıyla gösteriliyor (%82,5). → `core/formatting.py::fmt_value_near`, `fmt_compact`
+
 ## 4. Üye bazında odak (öneri PDF'indeki sorumluluklara göre)
 
-- **Eren (toplama, normalizasyon, tampon):** S1–S11, S15–S18. `procfs.py`, `normalize.py`,
-  `history.py`, `service.py`. `/proc` doğrulama tablosu ve performans ölçümü.
-- **Yusuf (arayüz, grafikler, raporlama):** S17, S21. `ui/` paketi, worker/QThread,
-  CSV/JSON biçimi, demo şeridi, Metodoloji ekranı.
+Her üye kendi alanını kodu açıp anlatabilmelidir. Kodun büyük kısmı Claude Code ile üretildiği için
+(README §16) "kim yazdı" değil "nasıl çalışıyor ve neden böyle" sorusuna hazırlanın.
+
+- **Eren (toplama, normalizasyon, tampon; ilk sürüm ve son entegrasyon):** S1–S11, S15–S18,
+  S32–S34. `procfs.py`, `normalize.py`, `history.py`, `service.py`, `collectors/system.py`
+  (`boot_clock`). `/proc` doğrulama tablosu ve performans ölçümü. Son entegrasyon: üç dalın
+  birleştirilmesi, kod incelemesindeki bulgular ve regresyon testlerinin "eski kodda başarısız"
+  doğrulaması (TEST_REPORT §1.1), teslim ZIP'inin temiz kurulum denemesi.
+  *Hazırlık:* `python3 -m pardusinsight --headless --duration 10` çıktısındaki her sayıyı `/proc`
+  dosyasıyla ilişkilendirin.
+- **Yusuf (arayüz, grafikler, raporlama; Pardus VM):** S17, S21, S29–S31, S33. `ui/` paketi
+  (`main_window.py`, `charts.py`, `worker.py`, `process_model.py`), `export/` (CSV formül koruması,
+  atomik yazım, üzerine yazma onayı), Türkçe arayüz ve koyu tema düzeltmeleri. Pardus 25.1 XFCE
+  VM'deki kabul koşusu, elle denenen maddeler (menü, htop, LibreOffice, koyu tema) ve gerçek yük
+  denemesi (xz ile CPU uyarısı, kopyalama ile disk gözlemi).
+  *Hazırlık:* `docs/PARDUS_SONUCLARI.md` ve `tests/test_ui_export_regressions.py`'den birer örnek
+  anlatın.
 - **Oğuz (analiz motoru, test, paketleme):** S19, S20, S22–S28. `rules.py`, `engine.py`,
   `calibration.py`, sentetik senaryolar, test stratejisi ve mutasyon denemesi, CI ve Pardus
   kapsayıcısı, `.deb` paketi, `pardus_kabul.py`.
+  *Hazırlık:* `.github/workflows/ci.yml`'deki Pardus işini adım adım ve bir kural testini
+  (pozitif/negatif/sınır) açıklayın.
 
-Bu dağılım öneri planıdır. Sunumda herkes **gerçekte yaptığı** işi anlatmalıdır. Git
-kayıtlarında görünen katkılar teknik raporun 15. bölümündedir.
+Sunumda herkes **gerçekte yaptığı** işi anlatmalıdır. Git kayıtlarıyla karşılaştırılmış katkılar
+teknik raporun 15. bölümündedir.
 
 ## 5. En sık sorulabilecek 10 soru (hızlı tekrar)
 
@@ -205,7 +244,8 @@ kayıtlarında görünen katkılar teknik raporun 15. bölümündedir.
 2. MemAvailable neden MemFree değil? → Önbellek geri kazanılabilir; çekirdeğin tahmini.
 3. Major/minor fault farkı? → Diskten okuma gerekip gerekmemesi.
 4. Swap doluluğu mu, etkinliği mi önemli? → Etkinlik (sayfa/sn).
-5. Uyarı neden "kesin tanı" değil? → Eş zamanlılık nedensellik değildir; eşikler kalibre edilmedi.
+5. Uyarı neden "kesin tanı" değil? → Eş zamanlılık nedensellik değildir; eşikler yalnızca tek bir
+   VM'de, betikle canlandırılan kullanımla kalibre edildi.
 6. Tek sıçrama neden uyarı üretmez? → İki ardışık pencere + oran/medyan.
 7. GUI neden donmaz? → QThread worker + değişmez sonuç nesneleri.
 8. Bellek neden büyümez? → 30 dk yaş sınırı + sabit kapasite.

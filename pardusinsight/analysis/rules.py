@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from ..config import AnalysisSettings
-from ..core.formatting import fmt_bytes, fmt_duration, fmt_pct, fmt_rate, fmt_span, tr_num
+from ..core.formatting import (fmt_bytes, fmt_compact, fmt_duration, fmt_pct, fmt_rate,
+                               fmt_span, fmt_value_near)
 from ..core.models import (SEVERITY_CRITICAL, SEVERITY_INFO, SEVERITY_WARNING, Evidence,
                            SystemSample)
 from .windows import (Window, fraction_at_least, mean, median, min_valid_samples,
@@ -71,15 +72,17 @@ def _insufficient(window: Window, have: int, need: int, what: str) -> RuleOutcom
                        insufficient=True)
 
 
-def _compact(value: float, digits: int = 2) -> str:
-    """Gereksiz sıfırlar olmadan Türkçe sayı: 2.5 -> '2,5', 5.0 -> '5'."""
-    text = tr_num(value, digits)
-    return text.rstrip("0").rstrip(",") if "," in text else text
+_compact = fmt_compact  # gereksiz sıfırlar olmadan: 2.5 -> '2,5', 5.0 -> '5'
+
+
+def _pct_compact(value: float) -> str:
+    """Eşik gösterimi: %85 tam, %82,5 ondalıklı yazılır (eskiden '%82' görünüyordu)."""
+    return f"%{fmt_compact(value)}"
 
 
 def _pct_near(value: float, threshold: float) -> str:
-    """Eşiğe çok yakın değeri iki ondalıkla yazar; %9,97 '%10,0' görünüp eşikle çelişmesin."""
-    return fmt_pct(value, 2 if abs(value - threshold) < 0.05 else 1)
+    """Eşiğe yakın değeri eşikle aynı görünmeyecek kadar ondalıkla yazar (%9,97, %9,996)."""
+    return fmt_value_near(value, threshold, "%")
 
 
 def _window_name(index: int, count: int) -> str:
@@ -251,7 +254,7 @@ class SustainedCpuRule(Rule):
             means.append(avg)
             evidence.append(Evidence(
                 metric="cpu_high_fraction",
-                label=f"CPU ≥ {fmt_pct(s.cpu_high_pct, 0)} olan örneklerin oranı",
+                label=f"CPU ≥ {_pct_compact(s.cpu_high_pct)} olan örneklerin oranı",
                 value=round(frac * 100.0, 1), threshold=round(s.cpu_min_fraction * 100.0, 1),
                 comparison=">=", unit="%", window_start=w.start, window_end=w.end,
                 satisfied=frac >= s.cpu_min_fraction, role="trigger",
@@ -300,7 +303,7 @@ class SustainedCpuRule(Rule):
         summary = (
             f"Son {fmt_duration(end - start)} boyunca her pencerede CPU kullanımı, örneklerin "
             f"en az {fmt_pct(s.cpu_min_fraction * 100, 0)} kadarında "
-            f"{fmt_pct(s.cpu_high_pct, 0)} eşiğinin üzerindeydi (ortalama {fmt_pct(overall)}). "
+            f"{_pct_compact(s.cpu_high_pct)} eşiğinin üzerindeydi (ortalama {fmt_pct(overall)}). "
             f"{source_text}")
         return RuleOutcome(True, "Kalıcı CPU yoğunluğu koşulları sağlandı.", AlertDraft(
             title=self.title, severity=SEVERITY_WARNING, confidence=confidence,
@@ -382,11 +385,13 @@ def _cpu_source_attribution(period: Sequence[SystemSample], overall: float, star
         comparison=">=", unit="%", window_start=start, window_end=end, satisfied=dominant,
         role="context", note="Grubun dönem ortalaması / toplam CPU ortalaması")
     if dominant:
-        text = (f"Yükün yaklaşık {fmt_pct(share * 100, 0)} kadarı {label} kaynaklı; yoğunluk "
+        text = (f"Yükün yaklaşık {_pct_near(share * 100, s.cpu_process_share * 100)} kadarı "
+                f"{label} kaynaklı; yoğunluk "
                 "büyük olasılıkla bu süreç(ler)den geliyor.")
     else:
         text = (f"En yoğun süreç grubu ({label}) yükün yalnızca yaklaşık "
-                f"{fmt_pct(share * 100, 0)} kadarını oluşturuyor; yük birden fazla sürece "
+                f"{_pct_near(share * 100, s.cpu_process_share * 100)} kadarını oluşturuyor; "
+                "yük birden fazla sürece "
                 "dağılmış.")
     return text, evidence
 
@@ -504,12 +509,15 @@ class DiskIoAnomalyRule(Rule):
             else:
                 i = ratio_flags.index(False)
                 parts.append(f"{_window_name(i, len(windows))} okuma+yazma medyanı "
-                             f"{fmt_rate(tps[i])}, eşik {fmt_rate(tp_threshold)}")
+                             f"{fmt_value_near(tps[i], tp_threshold, 'B/sn')}, eşik "
+                             f"{fmt_rate(tp_threshold)}")
             if not all(busy_flags):
                 i = busy_flags.index(False)
-                busy_text = "ölçülemedi" if busies[i] is None else fmt_pct(busies[i])
+                busy_i = busies[i]
+                busy_text = ("ölçülemedi" if busy_i is None
+                             else _pct_near(busy_i, s.disk_busy_pct))
                 parts.append(f"{_window_name(i, len(windows))} meşguliyet medyanı {busy_text} "
-                             f"(eşik {fmt_pct(s.disk_busy_pct, 0)})")
+                             f"(eşik {_pct_compact(s.disk_busy_pct)})")
             else:
                 parts.append("meşguliyet her pencerede yüksek ama önceki dönemde de yüksekti "
                              f"(medyan {fmt_pct(base_busy_med)})")
@@ -521,7 +529,7 @@ class DiskIoAnomalyRule(Rule):
                            f"{_compact(s.disk_ratio)} kat arttı (son pencere "
                            f"{fmt_rate(tps[-1])}, taban {fmt_rate(base_med)})")
         if busy_cond:
-            reasons.append(f"disk meşguliyeti her pencerede {fmt_pct(s.disk_busy_pct, 0)} "
+            reasons.append(f"disk meşguliyeti her pencerede {_pct_compact(s.disk_busy_pct)} "
                            "eşiğini aştı ("
                            + ("önceki dönem medyanı " + fmt_pct(base_busy_med)
                               if base_busy_med is not None else "önceki dönem verisi yok")

@@ -120,7 +120,9 @@ kuralların ayrı bir benzetimini değil, **kuralların kendi kodunu** kullanır
    `python3 scripts/kalibrasyon.py normal.json --yogun derleme.json:sustained_cpu --cikti kalibrasyon.md --oneri-json oneri.json`
 4. **Karar kuralı** (araç otomatik uygular, gerekçesini rapora yazar):
    - Varsayılan değer olağan kullanım kaydında uyarı üretiyorsa (yanlış pozitif), uyarıyı sıfıra
-     indiren en yakın değer **bir adım güvenlik payıyla** önerilir.
+     indiren en yakın değer **bir adım güvenlik payıyla** önerilir. Güvenlik payı, `--yogun` ile
+     bildirilen bir kaydı kaçırtacaksa alınmaz; o değerde bile kaçan kayıt varsa gerekçede
+     belirtilir.
    - Varsayılan sessizse ama beklenen yoğun kaydı kaçırıyorsa, olağan kullanımda sessiz kalıp onu
      yakalayan en yakın daha duyarlı değer önerilir.
    - Aksi hâlde varsayılan korunur ve kaç adım daha duyarlı değerin de sessiz kaldığı (pay)

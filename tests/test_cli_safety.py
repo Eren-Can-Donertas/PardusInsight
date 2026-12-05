@@ -306,6 +306,37 @@ def test_long_headless_export_keeps_whole_run(tmp_path, capsys):
     assert len(load_json_report(str(json_path)).samples) == 1000
 
 
+@pytest.mark.parametrize("option", [["--ticks", "0"], ["--ticks", "-3"], ["--duration", "-1"],
+                                    ["--duration", "0"], ["--duration", "nan"]])
+def test_non_positive_run_length_is_rejected(option, capsys):
+    code = cli.main(["--headless", "--synthetic", "normal", "--speed", "0", "--quiet", *option])
+    captured = capsys.readouterr()
+    assert code == 2 and "pozitif olmalı" in captured.err
+    assert "tur" not in captured.out  # izleme hiç başlamadı
+
+
+def test_alerts_csv_target_is_checked_before_monitoring(tmp_path, capsys):
+    (tmp_path / "kayit_uyarilar.csv").mkdir()
+    code = cli.main(["--headless", "--synthetic", "normal", "--speed", "0", "--ticks", "5",
+                     "--quiet", "--export-csv", str(tmp_path / "kayit.csv")])
+    captured = capsys.readouterr()
+    assert code == 2 and "kayit_uyarilar.csv" in captured.err and "tur" not in captured.out
+
+
+def test_planned_synthetic_run_accounts_for_speed():
+    """--duration duvar saatidir: 60 sn × 100 hız = 100 dk sentetik zaman tampona sığmalı."""
+    def history(*extra):
+        args = cli.build_parser().parse_args(["--headless", "--synthetic", "demo",
+                                              "--export-json", "x.json", *extra])
+        warnings = []
+        return cli.resolve_settings(args, warnings).history_minutes, warnings
+
+    minutes, warnings = history("--speed", "100", "--duration", "60")
+    assert minutes == 101.0 and "Geçmiş tamponu" in warnings[0]
+    assert history("--speed", "0", "--duration", "1")[0] == 240.0  # beklemesiz: üst sınır
+    assert history("--speed", "1", "--duration", "60")[0] == 30.0  # canlı hızda değişmez
+
+
 def test_bad_config_types_exit_cleanly(tmp_path, capsys):
     path = tmp_path / "ayar.json"
     for content in ("[]", '{"analysis": {"cpu_high_pct": "90"}}', '{"top_n": 5.5}'):

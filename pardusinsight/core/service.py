@@ -68,18 +68,32 @@ class MonitorService:
     def source_name(self) -> str:
         return getattr(self.source, "source_name", "unknown")
 
+    @staticmethod
+    def _original_source(label: Optional[str]) -> str:
+        """Kaydın asıl kaynağı: kayıt analizinde yeniden dışa aktarılan dosyalarda biriken
+        "replay:" öneklerini atar (ör. "replay:replay:synthetic:demo" -> "synthetic:demo")."""
+        text = str(label or "unknown")
+        while text.startswith("replay:"):
+            text = text[len("replay:"):]
+        return text or "unknown"
+
     @property
     def data_source(self) -> str:
         """Şu an gösterilen verinin kaynağı (raporlara yazılır)."""
         if self.replay_mode:
-            return f"replay:{self.recording_source or 'unknown'}"
+            return f"replay:{self._original_source(self.recording_source)}"
         return self.source_name
 
     @property
     def is_synthetic(self) -> bool:
-        """Gösterilen veri sentetik mi? Arayüz ve raporlar bunu açıkça belirtir."""
-        origin = self.recording_source if self.replay_mode else self.source_name
-        return bool(origin) and str(origin).startswith("synthetic")
+        """Gösterilen veri sentetik mi? Arayüz ve raporlar bunu açıkça belirtir.
+
+        Sentetik bir kayıt yeniden dışa aktarılıp açıldığında da sentetik sayılmalıdır;
+        bu yüzden önekler atılarak asıl kaynağa bakılır.
+        """
+        origin = (self._original_source(self.recording_source) if self.replay_mode
+                  else self.source_name)
+        return str(origin).startswith("synthetic")
 
     def apply_settings(self, settings: AppSettings) -> Optional[TickResult]:
         """Örnekleme aralığı ve analiz eşiklerini değiştirir (geçmiş korunur).
@@ -88,16 +102,22 @@ class MonitorService:
         çalıştırılır ve güncel sonuç döndürülür (aksi hâlde eşik değişikliği etkisiz kalırdı).
         """
         settings.validate()
+        if hasattr(self.source, "step_s"):  # sentetik kaynakta simülasyon adımı
+            # Kayıt modunda da güncellenir; yoksa canlıya dönünce eski adım kullanılırdı.
+            setattr(self.source, "step_s", settings.sample_interval_s)  # noqa: B010
         if self.replay_mode:
             self.settings = settings
             return self.load_recording(self.history.snapshot(), self.recording_source)
+        old = self.history.snapshot()
         new_history = self._new_history(settings)
+        if len(old) > new_history.capacity:
+            # Aralık büyütülünce yeni kapasite eski örneklere yetmeyebilir; geçmiş korunmalı.
+            new_history = HistoryBuffer(max_age_s=new_history.max_age_s,
+                                        min_interval_s=new_history.max_age_s / len(old))
         if (new_history.capacity != self.history.capacity
                 or new_history.max_age_s != self.history.max_age_s):
-            new_history.extend(self.history.snapshot())
+            new_history.extend(old)
             self.history = new_history
-        if hasattr(self.source, "step_s"):  # sentetik kaynakta simülasyon adımı
-            setattr(self.source, "step_s", settings.sample_interval_s)  # noqa: B010
         self.settings = settings
         self.engine.update_settings(settings.analysis)
         return None
@@ -150,6 +170,7 @@ class MonitorService:
         self.engine = RuleEngine(self.settings.analysis)
         self.normalizer.reset()
         self._last_processes = None
+        self._tick_count = 0  # süreç listesi canlıya dönüşün ilk turunda toplansın
         self.replay_mode = False
         self.recording_source = None
 

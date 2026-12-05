@@ -29,6 +29,23 @@ def load_psutil() -> Optional[Any]:
     return psutil
 
 
+def boot_clock() -> float:
+    """Askıya alma süresini de sayan monotonik saat (Linux CLOCK_BOOTTIME).
+
+    CLOCK_MONOTONIC askıdayken durur; dizüstü bilgisayar uykudan uyanınca örnek zaman
+    damgaları (ekrandaki saat, CSV/JSON, uyarı aralıkları) uyku süresi kadar geride
+    kalıyordu. CLOCK_BOOTTIME da NTP ve elle saat değişikliğinden etkilenmez. CPU yüzdesi
+    sayaç oranı olduğundan etkilenmez; uyanıştan sonraki ilk örnekte hızlar düşük çıkar.
+    """
+    clock_id = getattr(time, "CLOCK_BOOTTIME", None)
+    if clock_id is not None:
+        try:
+            return time.clock_gettime(clock_id)
+        except OSError:
+            pass
+    return time.monotonic()
+
+
 class LinuxSystemCollector:
     """Canlı sistemden RawSnapshot üretir."""
 
@@ -36,12 +53,12 @@ class LinuxSystemCollector:
 
     def __init__(self, reader: Optional[ProcFsReader] = None, psutil_module: Any = "auto",
                  clock: Callable[[], float] = time.time,
-                 monotonic: Callable[[], float] = time.monotonic) -> None:
+                 monotonic: Optional[Callable[[], float]] = None) -> None:
         self.reader = reader or ProcFsReader()
         # Any: psutil isteğe bağlıdır; yedek fonksiyonlar yalnızca modül yüklüyse çağrılır
         self.psutil: Any = load_psutil() if psutil_module == "auto" else psutil_module
         self._clock = clock
-        self._monotonic = monotonic
+        self._monotonic = monotonic or boot_clock
         self._cpu_count = os.cpu_count()
         self._reported: set = set()  # aynı hatayı her turda WARNING olarak tekrarlamamak için
 

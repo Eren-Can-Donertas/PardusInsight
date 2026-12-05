@@ -107,6 +107,7 @@ python -m pytest -q                       # Linux'a özgü testler otomatik atla
 |---|---|
 | `PySide6 yüklenemedi` | PySide6 kurulu değil: seçenek A veya B. GUI'siz kullanım için `--headless`. |
 | `xcb` eklentisi yüklenemiyor | `sudo apt install libxcb-cursor0` (pip ile kurulan PySide6) |
+| GUI açılırken `GLib-GIO-ERROR … Settings schema 'org.gnome.settings-daemon.plugins.xsettings' does not contain a key named 'antialiasing'` ve çekirdek dökümü | PardusInsight'tan bağımsız bir Qt/GNOME uyumsuzluğu: Ubuntu 24.04 GNOME masaüstünde PyPI'den kurulan PySide6 6.12 ile tek satırlık bir `QApplication` bile aynı hatayla kapanıyor (3 Aralık 2026). Pardus 25.1 XFCE'de görülmedi (hem dağıtım paketleri hem sanal ortam). Böyle bir ortamda `--headless` kullanılabilir |
 | Süreçlerin G/Ç sütunları "—" | Normal durum: diğer kullanıcıların süreçlerinin `/proc/<pid>/io` dosyası root olmadan okunamaz |
 | "PSI: yok" | Çekirdekte PSI kapalı (`psi=0`). Bellek kuralı swap ve page-fault göstergeleriyle çalışmaya devam eder |
 | Günlükte "/proc okunamadı; psutil yedeği kullanıldı" | Kapsayıcı veya kısıtlı ortam. Değerler psutil'den gelir, kural sonuçları etkilenebilir |

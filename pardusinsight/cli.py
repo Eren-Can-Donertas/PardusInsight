@@ -95,16 +95,22 @@ def _cover_planned_run(settings: AppSettings, args: argparse.Namespace,
     kaydında ilk kısım sessizce atılır ve rapordaki uyarıların kanıt örnekleri eksik kalırdı.
     """
     planned = args.duration
+    if planned is not None and args.synthetic:
+        # --duration duvar saati süresidir; sentetik zaman --speed kat hızlı ilerler
+        planned = planned * args.speed if args.speed > 0 else math.inf
     if planned is None and args.ticks is not None:
         planned = args.ticks * settings.sample_interval_s
     if planned is None or planned <= settings.history_minutes * 60:
         return settings
-    minutes = min(240.0, float(math.ceil(planned / 60.0)) + 1.0)
+    minutes = 240.0 if planned > 240 * 60 else float(math.ceil(planned / 60.0)) + 1.0
+    minutes = min(240.0, minutes)
     if warnings is not None:
         note = (f"Geçmiş tamponu, dışa aktarılacak kaydın tamamını tutmak için {minutes:g} dk'ya "
                 "çıkarıldı.")
         if planned > 240 * 60:
-            note += " Kayıt 240 dk'dan uzun: raporda yalnızca son 240 dk bulunur."
+            note += (" Kayıt 240 dk'dan uzun olabilir: raporda en fazla son 240 dk bulunur."
+                     if math.isinf(planned) else
+                     " Kayıt 240 dk'dan uzun: raporda yalnızca son 240 dk bulunur.")
         warnings.append(note)
     return replace(settings, history_minutes=minutes).validate()
 
@@ -116,7 +122,10 @@ def export_problems(args: argparse.Namespace) -> List[str]:
     yüzünden kaybolmasın.
     """
     problems = []
-    for path in (p for p in (args.export_csv, args.export_json) if p):
+    targets = [p for p in (args.export_csv, args.export_json) if p]
+    if args.export_csv:
+        targets.append(alerts_csv_path(args.export_csv))  # uyarılar ayrı dosyaya yazılır
+    for path in targets:
         folder = os.path.dirname(os.path.abspath(path))
         if not os.path.isdir(folder):
             problems.append(f"Dışa aktarma klasörü yok: {folder}")
@@ -153,19 +162,21 @@ def export_results(service: MonitorService, csv_path: Optional[str],
         try:
             n = write_samples_csv(csv_path, samples, data_source=service.data_source)
             m = write_alerts_csv(a_path, alerts)
-        except OSError as exc:
+        except (OSError, ValueError, ArithmeticError) as exc:
             ok = False
-            print(f"CSV yazılamadı ({csv_path}): {exc.strerror or exc}", file=sys.stderr)
+            reason = exc.strerror if isinstance(exc, OSError) and exc.strerror else exc
+            print(f"CSV yazılamadı ({csv_path}): {reason}", file=sys.stderr)
         else:
             print(f"CSV yazıldı: {csv_path} ({n} örnek), {a_path} ({m} uyarı)", file=out)
     if json_path:
-        report = build_report(samples, alerts, settings_to_dict(service.settings),
-                              source=service.data_source)
         try:
+            report = build_report(samples, alerts, settings_to_dict(service.settings),
+                                  source=service.data_source)
             write_json_report(json_path, report)
-        except OSError as exc:
+        except (OSError, ValueError, ArithmeticError) as exc:
             ok = False
-            print(f"JSON rapor yazılamadı ({json_path}): {exc.strerror or exc}", file=sys.stderr)
+            reason = exc.strerror if isinstance(exc, OSError) and exc.strerror else exc
+            print(f"JSON rapor yazılamadı ({json_path}): {reason}", file=sys.stderr)
         else:
             print(f"JSON rapor yazıldı: {json_path} ({len(samples)} örnek, {len(alerts)} uyarı)",
                   file=out)
@@ -265,6 +276,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"Bilinmeyen senaryo: {args.synthetic}. Seçenekler: "
               f"{', '.join(scenario_names())}", file=sys.stderr)
         return 2
+    for flag, value in (("--ticks", args.ticks), ("--duration", args.duration)):
+        if value is not None and not value > 0:  # NaN da reddedilir
+            print(f"{flag} pozitif olmalı (verilen: {value:g}).", file=sys.stderr)
+            return 2
     warnings: List[str] = []
     try:
         settings = resolve_settings(args, warnings)

@@ -143,3 +143,32 @@ def test_script_reports_unreadable_recording(tmp_path, capsys):
     bad.write_text("{}", encoding="utf-8")
     assert kalibrasyon.main([str(bad)]) == 2
     assert "Kayıt okunamadı" in capsys.readouterr().err
+
+
+def test_safety_step_is_not_taken_when_it_would_miss_an_expected_heavy_recording():
+    """Olağan %87 CPU varsayılan %85'te yanlış pozitif; beklenen yoğun kayıt %93.
+
+    %90 olağanı susturur ve yoğunu yakalar; bir adım "güvenlik payı" (%95) yoğun kaydı
+    kaçırırdı. Önceden %95 öneriliyor ve yoğun kayıt sessizce düşüyordu.
+    """
+    normal = tuple(build_series(300, lambda i, t: dict(cpu_percent=87.0)))
+    heavy = tuple(build_series(300, lambda i, t: dict(cpu_percent=93.0)))
+    result = calibrate([Recording("normal", normal),
+                        Recording("yogun", heavy, heavy=True, expect=("sustained_cpu",))],
+                       parameters=CPU_HIGH)
+    rec = rec_of(result, "cpu_high_pct")
+    assert rec.recommended == 90.0
+    assert "kaçırttığı" in rec.reason
+
+
+def test_script_checks_output_paths_before_calibrating(tmp_path, capsys, monkeypatch):
+    def must_not_run(*_args, **_kwargs):
+        raise AssertionError("kalibrasyon, yazılamayan çıktı için çalıştırılmamalı")
+
+    monkeypatch.setattr(kalibrasyon, "calibrate", must_not_run)
+    path = tmp_path / "normal.json"
+    write_json_report(str(path), build_report(build_series(30, lambda i, t: {}), [], {},
+                                              source="test"))
+    for option in ("--cikti", "--oneri-json"):
+        assert kalibrasyon.main([str(path), option, str(tmp_path / "yok" / "k.md")]) == 2
+        assert "Çıktı dosyası yazılamaz" in capsys.readouterr().err

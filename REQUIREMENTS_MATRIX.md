@@ -9,9 +9,13 @@
 referans alınmadı. Hocanın Aşama 1 geri bildirimi çalışma ortamında bulunamadı; geri bildirim
 varmış gibi davranılmadı.
 
-**Pardus kapsayıcısı kanıtı:** Bu dalın eklemeleri dahil birleşmiş kod (`4e5eb3b`) CI
-45968920157'de Pardus 25.1/25.2 kapsayıcılarında 326/326 geçti. Son üç hata düzeltmesinin CI
-sonucu PR #1'de görünür.
+**Pardus kapsayıcısı kanıtı:** `41bab49` (`yusuf/ui-pardus`; kodu `final-integration`'ın
+başlangıcı `e79c4cf` ile aynı) CI 46545655258'de Pardus 25.1/25.2 kapsayıcılarında 417/417 geçti,
+kabul betiği 19 GEÇTİ / 0 KALDI.
+
+**Son kod (`final-integration`, son entegrasyon commit'i):** Son entegrasyon incelemesinin
+düzeltmeleri (teknik rapor §9.5, 37 yeni test) yalnızca **geliştirme makinesinde** doğrulandı:
+454/454. Aşağıdaki "P-kap" ve "VM" sonuçları bu düzeltmelerden önceki koda aittir.
 
 **Sonuç değerleri:**
 - **PASS (P-kap):** Resmî Pardus 25.1 Docker imajında CI ile doğrulandı. CI iş günlükleri okunarak kontrol edildi.
@@ -32,10 +36,10 @@ sonucu PR #1'de görünür.
 | F4 | Major/minor page fault | A1 §1, G 5A | pgmajfault; minor = pgfault − pgmajfault | `normalize.py` | `test_minor_faults_and_cumulative_disk_bytes` | PASS (P-kap, dev) | |
 | F5 | Disk okuma/yazma baytları ve hızları | A1 §3, G 5A | diskstats sektör×512; kümülatif + hız; io_ticks | `procfs.py`, `normalize.py` | birim | PASS (P-kap, dev) | Fiziksel diskler; çift sayım önlenir |
 | F6 | Süreç PID, ad, CPU, bellek | A1 §5, G 5A | psutil taraması | `collectors/processes.py` | birim + gerçek tarama | PASS (P-kap, dev) | |
-| F7 | Hız için fark + gerçek geçen süre; ilk ölçümde hız yok | G 5A | monotonik Δt; ilk örnekte boş | `normalize.py` | `test_first_sample_has_gauges_but_no_rates` | PASS (P-kap, dev) | |
+| F7 | Hız için fark + gerçek geçen süre; ilk ölçümde hız yok | G 5A | `CLOCK_BOOTTIME` Δt (askıya alma dahil); ilk örnekte boş | `normalize.py`, `collectors/system.py` | `test_first_sample_has_gauges_but_no_rates` | PASS (P-kap, dev) | BOOTTIME geçişi yalnızca dev'de |
 | F8 | Sayaç sıfırlanması/taşması, süreç kaybolması | G 5A, A1 §4 | negatif yerine boş; NoSuchProcess atlanır | `normalize.py`, `processes.py` | birim + gerçek sistemde sonlanan çocuk süreçler | PASS (P-kap, dev) | |
 | F9 | Varsayılan 2 sn örnekleme | A1 §5, G 5B | `sample_interval_s = 2.0` | `config.py`, `ui/worker.py` | performans koşuları (30 tur/60 sn) | PASS (P-kap, dev) | |
-| F10 | Geçmiş 30 dk ile sınırlı, sınırsız büyüme yok | A1 §5, G 5B | yaş sınırı + sabit kapasite | `core/history.py` | birim + **35 dk uzun koşu** | PASS (P-kap, dev) | 35 dk: tampon ≤ 901, RSS 53,0 → 53,1 MiB |
+| F10 | Geçmiş 30 dk ile sınırlı, sınırsız büyüme yok | A1 §5, G 5B | yaş sınırı + sabit kapasite | `core/history.py` | birim + **35 dk uzun koşu** | PASS (P-kap, dev) / PASS (VM) | 35 dk: tampon ≤ 901; RSS 53,0 → 53,1 MiB (P-kap), 54,9 → 55,0 MiB (VM) |
 | F11 | CPU/RAM/swap geçmiş grafikleri | A1 §5, G 5D | QPainter zaman serisi grafiği | `ui/charts.py` | GUI testleri, ekran görüntüleri | PASS (dev, offscreen) | XFCE'de görsel kontrol yapıldı (VM) |
 | F12 | Süreç tablosu | G 5D | sıralama/filtre model içinde | `ui/process_model.py` | GUI testi | PASS (P-kap, dev) | |
 | F13 | Kural 1: bellek baskısı | A1 §3, G 5C | pencere medyanı + en az bir destek | `analysis/rules.py` | pozitif, negatif, sınır, karşı-örnek, senaryo; mutasyon denemesi | PASS (P-kap, dev) | |
@@ -59,13 +63,13 @@ sonucu PR #1'de görünür.
 
 | # | Gereksinim | Kaynak | Test yöntemi | Sonuç | Açıklama |
 |---|---|---|---|---|---|
-| Q1 | GUI donmamalı, arka plan örnekleme | A1 §4, G 4 | donmama testi, `perf_check --gui` | PASS (P-kap, dev) | En uzun olay döngüsü aralığı 23 ms (kapsayıcı), 27 ms (dev) |
+| Q1 | GUI donmamalı, arka plan örnekleme | A1 §4, G 4 | donmama testi, `perf_check --gui` | PASS (P-kap, dev) / PASS (VM) | En uzun olay döngüsü aralığı 21 ms (kapsayıcı, `41bab49`), 24 ms (dev, son kod), 35 ms (VM normal), 45 ms (VM etkileşim) |
 | Q2 | 60 sn yanıt verebilirlik | A1 §5, G 5B | `perf_check --gui` | PASS (P-kap, dev) / PASS (VM) | |
-| Q3 | Ortalama CPU < %5 | A1 §5, G 5B | `perf_check` | PASS (P-kap: %0,93 GUI; dev: %3,15 GUI; VM: %2,68 GUI) | Kesintisiz etkileşimde %6,48: hedef aşılıyor |
-| Q4 | RAM < 200 MiB | A1 §5, G 5B | `perf_check` | PASS (P-kap: 75 MiB; dev: 82 MiB) / PASS (VM) | |
+| Q3 | Ortalama CPU < %5 | A1 §5, G 5B | `perf_check` | PASS (normal izleme: P-kap %0,84 GUI; dev %2,55 GUI son kod, %3,15 GUI 27 Kas; VM %2,68 GUI) | VM'de kesintisiz etkileşimde %6,48: hedef bu senaryoda **aşılıyor** |
+| Q4 | RAM < 200 MiB | A1 §5, G 5B | `perf_check` | PASS (P-kap: 75 MiB; dev: 82 MiB) / PASS (VM: 100 MiB) | |
 | Q5 | Hata toleransı: eksik /proc alanı, izin hatası | A1 §7, G 4 | birim testleri | PASS (P-kap, dev) | |
-| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 417 (dev ve VM, son kod); 326 (P-kap, `4e5eb3b`) |
-| Q7 | Testler gerçek sistem değerlerine bağlı değil | G 6 | `-m "not linux"` | PASS (dev: 320) | Canlı testler `linux` işaretli |
+| Q6 | En az 20 anlamlı otomatik test | A1 §5, G 6 | pytest | PASS | 454 (dev ve ZIP'ten temiz kurulum, son kod); 417 (P-kap `41bab49`, VM 1 Ara) |
+| Q7 | Testler gerçek sistem değerlerine bağlı değil | G 6 | `-m "not linux"` | PASS (dev) | Canlı testler `linux` işaretli; sayı TEST_REPORT §1 |
 | Q8 | GUI açılış/kapanış smoke testi | G 6 | `test_gui_smoke_open_sample_and_close_cleanly` | PASS (P-kap, dev) | |
 | Q9 | /proc–psutil tutarlılığı, ≥ 10 örnek | A1 §5 | `validate_metrics.py` | PASS (P-kap, dev) / PASS (VM) | |
 | Q10 | Tür açıklamaları, modülerlik, logging | G 8 | mypy, ruff | PASS | mypy ve ruff temiz |
@@ -100,7 +104,7 @@ sonucu PR #1'de görünür.
 | T3 | README: hedef sürüm, gereksinimler, kurulum, komutlar, kullanım, örnek senaryo | A2 2.2, G 10 | `README.md` §2–§9 | PASS (dev: ZIP'ten temiz kurulum) / PASS (VM) | |
 | T4 | Teknik rapor, tüm başlıklar | A2 2.3, G 9 | `technical_report.pdf` (18 bölüm) | PASS | Katkı satırlarını her üye doğrulamalı |
 | T5 | Demo videosu 8–10 dk, `VIDEO_LINK.txt` | A2 2.4, G 11 | `VIDEO_PLAN.md`; `VIDEO_LINK.txt` = `VIDEO_LINK_PENDING` | **NOT TESTED** | Video yok |
-| T6 | ZIP yapısı | A2 §3, G 12 | `scripts/build_submission.py` | PASS | Ön teslim (video bekleniyor) |
+| T6 | ZIP yapısı | A2 §3, G 12 | `scripts/build_submission.py` + yeniden açma + temiz kurulum | PASS | Ön teslim (video bekleniyor); SHA-256 TEST_REPORT §6 |
 | T7 | Grup üyelerinin görev ve sorumlulukları somut | A2 §1, 2.3 | `docs/GOREV_DAGILIMI.md`, rapor §15 | PASS (ekip onayı bekleniyor) | Üç üyenin geliştirme ve test görevleri rapor §15'te; her üye kendi satırını doğrulamalı |
 | T8 | Yapay zekâ kullanımı açıklanmalı | A2 §6 | README §16, rapor §18 | PASS | |
 | T9 | Her üye kodu açıklayabilmeli | A2 §4/§6 | `ORAL_EXAM_PREP.md` | **NOT TESTED** | |
@@ -117,4 +121,5 @@ sonucu PR #1'de görünür.
   - Üyelerin rapordaki katkı satırlarını onaylaması (T7)
   - Sözlü sunum hazırlığı (T9)
   - UZAK'a yükleme (T10)
+- **Son kod Pardus'ta yeniden çalıştırılmadı** (PARDUS_VALIDATION.md §4).
 - Teslim durumu: **PARTIALLY READY (ön teslim; video bekleniyor)**.

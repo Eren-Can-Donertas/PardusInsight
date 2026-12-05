@@ -5,7 +5,7 @@ from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt
 
-from ..core.formatting import NA, fmt_bytes, fmt_rate, fold_tr, tr_num
+from ..core.formatting import NA, fmt_bytes, fmt_rate, fold_tr, tr_num, tr_sort_key
 from ..core.models import ProcessInfo
 
 Index = Union[QModelIndex, QPersistentModelIndex]
@@ -89,14 +89,16 @@ class ProcessTableModel(QAbstractTableModel):
                 or needle in fold_tr(proc.username or "") or needle == str(proc.pid))
 
     def _rebuild(self) -> None:
-        _title, getter, _fmt, numeric, _tip = COLUMNS[self._sort_column]
+        _title, getter, fmt, numeric, _tip = COLUMNS[self._sort_column]
         if numeric:
             def key(p: ProcessInfo) -> Any:
                 value = getter(p)
                 return float("-inf") if value is None else float(value)
         else:
+            # Görünen metne göre ve Türkçe alfabe sırasıyla: "Durum" sütunu psutil kodlarına
+            # (disk-sleep < idle < ...) göre sıralanıyor, Türkçe etiketler karışık görünüyordu
             def key(p: ProcessInfo) -> Any:
-                return (getter(p) or "").lower()
+                return tr_sort_key(fmt(getter(p)))
         rows = [p for p in self._all if self._accept(p)]
         rows.sort(key=key, reverse=self._sort_order == Qt.SortOrder.DescendingOrder)
         self.beginResetModel()

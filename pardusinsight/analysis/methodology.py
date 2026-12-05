@@ -9,7 +9,7 @@ from html import escape
 from typing import List, Tuple
 
 from ..config import AppSettings
-from ..core.formatting import fmt_duration, fmt_pct, tr_num
+from ..core.formatting import fmt_compact, fmt_duration, fmt_pct, tr_num
 from .rules import default_rules
 
 #: (metrik, kaynak, hesaplama)
@@ -45,21 +45,23 @@ def methodology_html(settings: AppSettings) -> str:
         "memory_pressure": [
             f"Kullanılabilir bellek medyanı &lt; {fmt_pct(a.mem_available_warn_pct)} "
             f"(kritik: &lt; {fmt_pct(a.mem_available_crit_pct)})",
-            f"Destek: swap etkinliği ≥ {tr_num(a.swap_activity_pages_s, 0)} sayfa/sn, "
-            f"major fault ≥ {tr_num(a.major_faults_s, 0)}/sn veya PSI bellek ≥ "
+            f"Destek: swap etkinliği ≥ {fmt_compact(a.swap_activity_pages_s)} sayfa/sn, "
+            f"major fault ≥ {fmt_compact(a.major_faults_s)}/sn veya PSI bellek ≥ "
             f"{fmt_pct(a.psi_memory_some_pct)} (en az biri)",
         ],
         "sustained_cpu": [
-            f"Örneklerin ≥ {fmt_pct(a.cpu_min_fraction * 100, 0)}'i CPU ≥ "
-            f"{fmt_pct(a.cpu_high_pct, 0)}",
-            f"Tek süreç grubu toplam yükün ≥ {fmt_pct(a.cpu_process_share * 100, 0)}'ini "
+            f"Örneklerin en az %{fmt_compact(a.cpu_min_fraction * 100)} kadarında CPU ≥ "
+            f"%{fmt_compact(a.cpu_high_pct)}",
+            f"Tek süreç grubu toplam yükün en az %{fmt_compact(a.cpu_process_share * 100)} "
+            "kadarını "
             "oluşturuyorsa 'süreç kaynaklı' olarak açıklanır",
         ],
         "disk_io_anomaly": [
-            f"Okuma+yazma medyanı ≥ max({tr_num(a.disk_ratio, 1)} × önceki "
+            f"Okuma+yazma medyanı ≥ max({fmt_compact(a.disk_ratio)} × önceki "
             f"{fmt_duration(a.disk_baseline_s)} medyanı, "
-            f"{tr_num(a.disk_min_throughput_mib_s, 0)} MiB/sn)",
-            f"veya meşguliyet medyanı ≥ {fmt_pct(a.disk_busy_pct, 0)} (önceki dönemde düşükken)",
+            f"{fmt_compact(a.disk_min_throughput_mib_s)} MiB/sn)",
+            f"veya meşguliyet medyanı ≥ %{fmt_compact(a.disk_busy_pct)} (önceki dönemde "
+            "düşükken)",
         ],
     }
     rules_html = "".join(
@@ -76,18 +78,19 @@ def methodology_html(settings: AppSettings) -> str:
         "<tr><th>Metrik</th><th>Kaynak</th><th>Hesaplama</th></tr>" + rows + "</table>"
         "<p>Hız gerektiren alanlar ilk örnekte <i>bilinmez</i> (—) olarak gösterilir; sayaç "
         "azalırsa (sıfırlanma, taşma) negatif değer üretilmez, o örnek boş bırakılır. Zaman "
-        "damgaları monotonik saate bağlıdır; sistem saatinin değişmesi pencereleri bozmaz.</p>"
+        "damgaları monotonik saate (CLOCK_BOOTTIME) bağlıdır; sistem saatinin değişmesi "
+        "pencereleri bozmaz.</p>"
         "<h3>2. Örnekleme, tampon ve pencereler</h3><ul>"
         f"<li>Örnekleme aralığı: {tr_num(settings.sample_interval_s, 1)} sn "
         "(arka plan iş parçacığında)</li>"
         f"<li>Geçmiş tamponu: en fazla {tr_num(settings.history_minutes, 0)} dk; daha eski "
         "örnekler silinir</li>"
-        f"<li>Analiz: {a.consecutive_windows} ardışık × {tr_num(a.window_s, 0)} sn pencere. Ana "
+        f"<li>Analiz: {a.consecutive_windows} ardışık × {fmt_compact(a.window_s)} sn pencere. Ana "
         "koşul <b>her pencerede ayrı ayrı</b> sağlanmalıdır; tek sıçrama uyarı üretmez.</li>"
         f"<li>Veri yeterliliği: pencerede beklenen örneklerin en az "
-        f"{fmt_pct(a.min_window_coverage * 100, 0)}'i geçerli olmalıdır; değilse sonuç "
+        f"%{fmt_compact(a.min_window_coverage * 100)} kadarı geçerli olmalıdır; değilse sonuç "
         "üretilmez ('Yetersiz veri').</li>"
-        f"<li>Uyarı, koşul {tr_num(a.resolve_grace_s, 0)} sn boyunca sağlanmazsa 'çözüldü' "
+        f"<li>Uyarı, koşul {fmt_compact(a.resolve_grace_s)} sn boyunca sağlanmazsa 'çözüldü' "
         "olarak kapanır.</li></ul>"
         "<h3>3. Kurallar ve geçerli eşikler</h3>" + rules_html +
         "<h3>4. Uyarıların yorumlanması</h3><ul>"

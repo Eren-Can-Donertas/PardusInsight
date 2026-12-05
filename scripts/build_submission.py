@@ -10,8 +10,9 @@ Yapı (BIL461-Proje-Asama2.pdf, bölüm 3):
     └── VIDEO_LINK.txt
 
 Yalnızca `git ls-files` ile izlenen dosyalar alınır; .venv, __pycache__, .pytest_cache,
-kişisel dosyalar ve kurs PDF'leri böylece dışarıda kalır. Geliştirici kalite belgeleri
-(TEST_REPORT.md vb.) görev tanımı gereği ZIP'e eklenmez.
+kişisel dosyalar ve kurs PDF'leri böylece dışarıda kalır. Arşiv yeniden üretilebilirdir: aynı
+commit'ten (aynı içerikle) her derleme bayt bayt aynı ZIP'i ve aynı SHA-256'yı verir.
+Geliştirici kalite belgeleri (TEST_REPORT.md vb.) görev tanımı gereği ZIP'e eklenmez.
 
 Kullanım:
     python3 scripts/build_submission.py                  # dist/PardusInsight.zip
@@ -22,18 +23,20 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import stat
 import subprocess  # yalnızca bu geliştirici betiğinde: `git ls-files` (uygulama kodunda yok)
 import sys
 import tempfile
 import time
 import zipfile
-from typing import Iterable, List, Set
+from typing import Iterable, List, Set, Tuple
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT_FILES = ("README.md", "technical_report.pdf", "VIDEO_LINK.txt")
 #: Geliştirici çalışma klasöründe kalan, teslim ZIP'ine girmeyen belgeler
 DEVELOPER_DOCS = {"TEST_REPORT.md", "REQUIREMENTS_MATRIX.md", "PARDUS_VALIDATION.md",
-                  "VIDEO_PLAN.md", "ORAL_EXAM_PREP.md", "FINAL_CHECKLIST.md"}
+                  "VIDEO_PLAN.md", "ORAL_EXAM_PREP.md", "FINAL_CHECKLIST.md",
+                  "FINAL_RELEASE_REPORT.md", "GROUP_CONTRIBUTIONS_REVIEW.md"}
 #: source_code/ altına konmayan dosya ve klasörler (kök düzeyde ayrıca yer alanlar dahil)
 SOURCE_EXCLUDES = DEVELOPER_DOCS | {"technical_report.pdf", "VIDEO_LINK.txt"}
 SOURCE_EXCLUDE_DIRS = ("report/",)  # teknik rapor kaynakları; PDF kökte yer alır
@@ -77,24 +80,57 @@ def rewrite_readme(text: str, included: Set[str]) -> str:
     return _LINK.sub(repl, text)
 
 
+def archive_time() -> Tuple[int, int, int, int, int, int]:
+    """Bütün arşiv üyelerinin zaman damgası: HEAD commit'inin zamanı (UTC).
+
+    Dosya sistemi zamanları (checkout, düzenleme) ve derleme anı kullanılmaz; böylece aynı
+    commit'ten üretilen ZIP bayt bayt aynı olur ve SHA-256'sı karşılaştırılabilir.
+    ``SOURCE_DATE_EPOCH`` ortam değişkeni verilirse o kullanılır.
+    """
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if epoch is None:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT, check=True,
+                             capture_output=True).stdout.decode("ascii").strip()
+        epoch = out or "315532800"  # commit yoksa ZIP'in en erken tarihi (1980-01-01)
+    stamp = time.gmtime(max(int(epoch), 315532800))
+    return (stamp.tm_year, stamp.tm_mon, stamp.tm_mday, stamp.tm_hour, stamp.tm_min,
+            stamp.tm_sec)
+
+
+def _add(zf: zipfile.ZipFile, arcname: str, data: bytes, mode: int,
+         date_time: Tuple[int, int, int, int, int, int]) -> None:
+    info = zipfile.ZipInfo(arcname, date_time=date_time)
+    # Git yalnızca çalıştırma bitini izler; izinler yerel umask'tan bağımsız olsun
+    perm = 0o755 if mode & 0o111 else 0o644
+    info.external_attr = (stat.S_IFREG | perm) << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.create_system = 3  # Unix: izinler her platformda aynı yorumlansın
+    zf.writestr(info, data, compresslevel=9)
+
+
 def build(output: str) -> str:
     files = tracked_files()
     missing = [f for f in ROOT_FILES if f not in files]
     if missing:
         raise SystemExit(f"Git'te izlenmeyen zorunlu dosya(lar): {', '.join(missing)}")
     included = source_files(files)
+    stamp = archive_time()
     os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
     tmp = output + ".tmp"
-    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+
+    def add_file(rel: str, arcname: str) -> None:
+        path = os.path.join(ROOT, rel)
+        with open(path, "rb") as handle:
+            _add(zf, arcname, handle.read(), os.stat(path).st_mode, stamp)
+
+    with zipfile.ZipFile(tmp, "w") as zf:
         for rel in included:
-            zf.write(os.path.join(ROOT, rel), f"source_code/{rel}")
+            add_file(rel, f"source_code/{rel}")
         with open(os.path.join(ROOT, "README.md"), "r", encoding="utf-8") as handle:
-            readme = zipfile.ZipInfo("README.md", date_time=time.localtime()[:6])
-            readme.external_attr = 0o644 << 16  # writestr varsayılanı 0600 olurdu
-            readme.compress_type = zipfile.ZIP_DEFLATED
-            zf.writestr(readme, rewrite_readme(handle.read(), set(included)))
-        zf.write(os.path.join(ROOT, "technical_report.pdf"), "technical_report.pdf")
-        zf.write(os.path.join(ROOT, "VIDEO_LINK.txt"), "VIDEO_LINK.txt")
+            readme = rewrite_readme(handle.read(), set(included))
+        _add(zf, "README.md", readme.encode("utf-8"), 0o644, stamp)
+        add_file("technical_report.pdf", "technical_report.pdf")
+        add_file("VIDEO_LINK.txt", "VIDEO_LINK.txt")
     os.replace(tmp, output)
     return output
 

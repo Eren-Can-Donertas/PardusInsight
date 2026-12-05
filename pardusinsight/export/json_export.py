@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import platform
 import time
 from dataclasses import dataclass, field
@@ -33,6 +34,14 @@ SUMMARY_METRICS = (
 #: Kabul edilen zaman damgası aralığı (Unix sn, 1970–5138). Dışındaki değerler
 #: time.localtime() ve zaman pencereleri için anlamsızdır.
 MAX_TIMESTAMP = 1e11
+#: Ölçüm değerleri için üst sınır (mutlak değer). En büyük gerçek alan, açılıştan beri
+#: kümülatif disk baytıdır; 1e18 B (~888 PiB) bunun çok üstündedir. 1e308 civarı sonlu
+#: değerler özet hesabında (fsum) ve grafik ekseninde taşma hatasına yol açıyordu.
+MAX_METRIC_VALUE = 1e18
+#: Kayıt dosyası sınırları. Uygulamanın üretebileceği en büyük kayıt 240 dk × 0,2 sn = 72.000
+#: örnektir; çok daha büyük bir dosya arayüzü dakikalarca dondurup GiB'larca bellek tüketiyordu.
+MAX_REPORT_BYTES = 256 * 1024 * 1024
+MAX_REPORT_SAMPLES = 100_000
 
 
 class ReportError(ValueError):
@@ -131,10 +140,13 @@ def _check_sample(sample: SystemSample, number: int) -> None:
         value = getattr(sample, name)
         if value is not None and not math.isfinite(value):
             raise ValueError(f"{number}. örnekte '{name}' sonlu bir sayı değil")
+        if value is not None and abs(value) > MAX_METRIC_VALUE:
+            raise ValueError(f"{number}. örnekte '{name}' gerçekçi olmayan bir değer: {value!r}")
     for proc in (*sample.top_cpu, *sample.top_memory, *sample.top_io):
         for value in (proc.cpu_percent, proc.rss_bytes, proc.io_bytes_per_s):
-            if value is not None and not math.isfinite(value):
-                raise ValueError(f"{number}. örnekteki süreç değeri sonlu bir sayı değil")
+            if value is not None and not (math.isfinite(value)
+                                          and abs(value) <= MAX_METRIC_VALUE):
+                raise ValueError(f"{number}. örnekteki süreç değeri geçersiz: {value!r}")
 
 
 def _check_alert(alert: Alert, number: int) -> None:
@@ -154,6 +166,13 @@ def _object_list(data: Mapping[str, Any], key: str) -> List[Mapping[str, Any]]:
 def load_json_report(path: str) -> ReportData:
     """Raporu okur. Dosya ne kadar bozuk olursa olsun yalnızca ReportError fırlatır."""
     try:
+        size = os.path.getsize(path)
+    except OSError as exc:
+        raise ReportError(f"Dosya okunamadı: {exc.strerror or exc}") from exc
+    if size > MAX_REPORT_BYTES:
+        raise ReportError(f"Dosya çok büyük ({size / 1024 / 1024:.0f} MiB; en çok "
+                          f"{MAX_REPORT_BYTES // 1024 // 1024} MiB).")
+    try:
         with open(path, "r", encoding="utf-8") as handle:
             data = json.load(handle)
     except OSError as exc:
@@ -171,6 +190,10 @@ def load_json_report(path: str) -> ReportData:
     version = data.get("schema_version")
     if not isinstance(version, int) or version > REPORT_SCHEMA_VERSION:
         raise ReportError(f"Desteklenmeyen rapor sürümü: {version!r}")
+    raw_samples = data.get("samples")
+    if isinstance(raw_samples, list) and len(raw_samples) > MAX_REPORT_SAMPLES:
+        raise ReportError(f"Kayıtta çok fazla örnek var ({len(raw_samples)}; en çok "
+                          f"{MAX_REPORT_SAMPLES}).")
     try:
         samples = [sample_from_dict(s) for s in _object_list(data, "samples")]
         alerts = [alert_from_dict(a) for a in _object_list(data, "alerts")]

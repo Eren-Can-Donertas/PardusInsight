@@ -6,11 +6,12 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 from PySide6.QtCore import QEvent, QMetaObject, QModelIndex, QThread, Qt, Signal, Slot
-from PySide6.QtGui import QAction, QCloseEvent, QColor, QKeySequence, QPalette
+from PySide6.QtGui import (QAction, QCloseEvent, QColor, QFont, QFontMetrics, QKeySequence,
+                           QPalette, QResizeEvent)
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QHeaderView, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                               QPlainTextEdit, QSizePolicy, QTabWidget, QTableView, QTextBrowser,
-                               QToolBar, QVBoxLayout, QWidget)
+                               QPlainTextEdit, QScrollArea, QSizePolicy, QTabWidget, QTableView,
+                               QTextBrowser, QToolBar, QVBoxLayout, QWidget)
 
 from .. import APP_NAME, __version__
 from ..analysis.methodology import methodology_html
@@ -54,18 +55,16 @@ Python (PSF License). Ayrıntılar: THIRD_PARTY_NOTICES.md</p>
 
 
 class SummaryTile(QFrame):
+    VALUE_SCALE = 1.7
+
     def __init__(self, title: str, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setFrameShape(QFrame.Shape.StyledPanel)
         self.title = QLabel(title)
         self.value = QLabel("—")
-        font = self.value.font()
-        if font.pointSizeF() > 0:
-            font.setPointSizeF(font.pointSizeF() * 1.7)
-        else:  # tema yazı tipini piksel olarak verdiyse pointSizeF() -1 döner
-            font.setPixelSize(round(font.pixelSize() * 1.7))
-        font.setBold(True)
-        self.value.setFont(font)
+        self._base_font = QFont(self.value.font())
+        self._scale = 0.0
+        self._fit_value()
         self.detail = QLabel("")
         self.detail.setWordWrap(True)
         layout = QVBoxLayout(self)
@@ -78,6 +77,37 @@ class SummaryTile(QFrame):
     def set(self, value: str, detail: str = "") -> None:
         self.value.setText(value)
         self.detail.setText(detail)
+        self._fit_value()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._fit_value()
+
+    def _fit_value(self) -> None:
+        """Değer yazısı kutucuğa sığmıyorsa küçültülür (en az normal yazı boyutuna kadar).
+
+        900 piksel ve daha dar pencerede "109,1 MiB/sn" gibi değerler "109,1 MiB/" diye
+        kesiliyordu.
+        """
+        scale = self.VALUE_SCALE
+        available = self.contentsRect().width() - 22  # yerleşim kenar boşlukları
+        text = self.value.text()
+        # Yazı boyutu tam sayı adımlarla değiştiği için doğrusal oran yetmiyor; adım adım küçült
+        while (available > 0 and scale > 1.0
+               and QFontMetrics(self._font_at(scale)).horizontalAdvance(text) > available):
+            scale = max(1.0, scale - 0.05)
+        if abs(scale - self._scale) > 0.01:
+            self._scale = scale
+            self.value.setFont(self._font_at(scale))
+
+    def _font_at(self, scale: float) -> QFont:
+        font = QFont(self._base_font)
+        if font.pointSizeF() > 0:
+            font.setPointSizeF(font.pointSizeF() * scale)
+        else:  # tema yazı tipini piksel olarak verdiyse pointSizeF() -1 döner
+            font.setPixelSize(max(1, round(font.pixelSize() * scale)))
+        font.setBold(True)
+        return font
 
 
 class MainWindow(QMainWindow):
@@ -95,6 +125,7 @@ class MainWindow(QMainWindow):
         self.mode_label = mode_label
         self.speed = speed if speed > 0 else 1.0
         self.can_sample = can_sample
+        self._initial_replay_pending = False
         self.paused = False
         self.replay_label: Optional[str] = None
         self.last_result: Optional[TickResult] = None
@@ -136,7 +167,13 @@ class MainWindow(QMainWindow):
         self._pending_processes: Optional[TickResult] = None
         self._charts_dirty = False
         self.tabs = QTabWidget()
-        self.tabs.addTab(self._build_overview(), "Genel Bakış")
+        # Kaydırılabilir: kutucuklardaki kaydırılan (word-wrap) açıklamalar pencerenin en küçük
+        # boyutuna yansımıyor, 1024×600 ekranda grafik satırları üst üste biniyordu
+        overview = QScrollArea()
+        overview.setWidget(self._build_overview())
+        overview.setWidgetResizable(True)
+        overview.setFrameShape(QFrame.Shape.NoFrame)
+        self.tabs.addTab(overview, "Genel Bakış")
         self.tabs.addTab(self._build_processes(), "Süreçler")
         self.alerts_panel = AlertsPanel()
         self.tabs.addTab(self.alerts_panel, "Uyarılar")
@@ -255,7 +292,7 @@ class MainWindow(QMainWindow):
                 SeriesSpec("Okuma", lambda s: None if s.disk_read_bytes_per_s is None
                            else s.disk_read_bytes_per_s / MIB),
                 SeriesSpec("Yazma", lambda s: None if s.disk_write_bytes_per_s is None
-                           else s.disk_write_bytes_per_s / MIB)]),
+                           else s.disk_write_bytes_per_s / MIB)], min_max=0.1),
         }
         self.charts["cpu"].set_threshold(a.cpu_high_pct, "CPU eşiği")
         self.charts["memory"].set_threshold(100.0 - a.mem_available_warn_pct, "RAM uyarı eşiği")
@@ -291,7 +328,10 @@ class MainWindow(QMainWindow):
         self.process_view.horizontalHeader().setSectionResizeMode(
             1, QHeaderView.ResizeMode.Stretch)
         self._selected_process: Optional[Tuple[int, str]] = None
+        self._process_resetting = False
         self.process_view.selectionModel().currentRowChanged.connect(self._remember_process)
+        self.process_view.selectionModel().selectionChanged.connect(self._forget_process)
+        self.process_model.modelAboutToBeReset.connect(self._begin_process_reset)
         self.process_model.modelReset.connect(self._restore_process)
         layout.addWidget(self.process_view, 1)
         self.process_info = QLabel("Süreç verisi bekleniyor…")
@@ -358,8 +398,14 @@ class MainWindow(QMainWindow):
                                f"{'—' if s.procs_blocked is None else s.procs_blocked}")
         self.tiles["alerts"].set(str(len(active)),
                                  ", ".join(a.title for a in active) or "Koşul yok")
-        psi = "mevcut" if s.psi_memory_some is not None else "yok (çekirdek desteği kapalı)"
-        self.source_info.setText(f"Kaynak: {self.service.source_name} · PSI: {psi}")
+        if s.psi_memory_some is not None:
+            psi = "mevcut"
+        elif self.replay_label is not None:
+            psi = "kayıtta yok"
+        else:
+            psi = "yok (çekirdek desteği kapalı)"
+        # Kayıt analizinde canlı kaynağın adı değil, kaydın kaynağı gösterilir
+        self.source_info.setText(f"Kaynak: {self.service.data_source} · PSI: {psi}")
 
     def _on_tab_changed(self, index: int) -> None:
         if index == 0 and self._charts_dirty:
@@ -415,8 +461,17 @@ class MainWindow(QMainWindow):
         if proc is not None:
             self._selected_process = (proc.pid, proc.name)
 
+    def _forget_process(self, *_args: object) -> None:
+        """Kullanıcı seçimi kaldırınca (Ctrl+tık) bir sonraki örnekte geri getirilmesin."""
+        if not self._process_resetting and not self.process_view.selectionModel().hasSelection():
+            self._selected_process = None
+
+    def _begin_process_reset(self) -> None:
+        self._process_resetting = True
+
     def _restore_process(self) -> None:
         """Model yenilenince (örnek, sıralama, filtre) seçimi ve kaydırma konumunu korur."""
+        self._process_resetting = False
         if self._selected_process is None:
             return
         pid, name = self._selected_process
@@ -467,6 +522,8 @@ class MainWindow(QMainWindow):
     def _on_worker_failed(self, message: str) -> None:
         self._log(f"! {message}")
         self.statusBar().showMessage(message, 10000)
+        if self._initial_replay_pending:
+            self._initial_replay_failed()
 
     # ------------------------------------------------------------------ eylemler
     def toggle_pause(self) -> None:
@@ -542,10 +599,14 @@ class MainWindow(QMainWindow):
             n = write_samples_csv(path, samples, data_source=self.service.data_source)
             target = alerts_path
             m = write_alerts_csv(alerts_path, self._alert_log)
-        except OSError as exc:
+        except (OSError, ValueError, ArithmeticError) as exc:
+            # ValueError/ArithmeticError: beklenmeyen veri; sessizce yutulup kullanıcıya hiçbir
+            # şey gösterilmiyordu
+            reason = exc.strerror if isinstance(exc, OSError) and exc.strerror else exc
             saved = "" if target == path else f"\n\nÖrnekler kaydedildi: {path}"
             QMessageBox.warning(self, "Dışa aktarılamadı",
-                                f"Dosya yazılamadı ({target}): {exc.strerror or exc}{saved}")
+                                f"Dosya yazılamadı ({target}): {reason}{saved}")
+            self._log(f"! Dışa aktarılamadı ({target}): {reason}")
             return False
         message = f"CSV kaydedildi: {path} ({n} örnek) ve {alerts_path} ({m} uyarı)"
         self._log(message)
@@ -558,12 +619,14 @@ class MainWindow(QMainWindow):
             if not path:
                 return False
         samples = self.service.history.snapshot()
-        report = build_report(samples, self._alert_log, settings_to_dict(self.service.settings),
-                              source=self.service.data_source)
         try:
+            report = build_report(samples, self._alert_log,
+                                  settings_to_dict(self.service.settings),
+                                  source=self.service.data_source)
             write_json_report(path, report)
-        except OSError as exc:
+        except (OSError, ValueError, ArithmeticError) as exc:
             QMessageBox.warning(self, "Dışa aktarılamadı", f"Dosya yazılamadı: {exc}")
+            self._log(f"! JSON rapor yazılamadı ({path}): {exc}")
             return False
         message = (f"JSON rapor kaydedildi: {path} ({len(samples)} örnek, "
                    f"{len(self._alert_log)} uyarı)")
@@ -591,8 +654,30 @@ class MainWindow(QMainWindow):
                                     str(data.meta.get("source", "unknown")))
         return True
 
+    def open_initial_recording(self, path: str) -> None:
+        """--replay ile açılış: kayıt açılamazsa pencere ölü kalmasın, canlı izlemeye geçilir.
+
+        Pencere örneklemesiz kurulur; yükleme başarısız olunca (bozuk/boş dosya, analiz
+        hatası) Duraklat ve Canlı izlemeye dön kapalı kalıyor, hiçbir örnek alınmıyordu.
+        """
+        self._initial_replay_pending = True
+        if not self.open_recording(path):
+            self._initial_replay_failed()
+
+    def _initial_replay_failed(self) -> None:
+        self._initial_replay_pending = False
+        if not self.can_sample or self.replay_label is not None:
+            return
+        self.paused = False
+        self.pause_action.setText("Duraklat")
+        self.pause_action.setEnabled(True)
+        self.mode_status.setText(self.mode_label)
+        self.request_start.emit()
+        self._log("Kayıt açılamadığı için canlı izleme başlatıldı.")
+
     @Slot(object, str)
     def on_recording_loaded(self, result: TickResult, label: str) -> None:
+        self._initial_replay_pending = False
         self.replay_label = label
         self.pause_action.setEnabled(False)
         self.live_action.setEnabled(self.can_sample)

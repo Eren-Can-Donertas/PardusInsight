@@ -259,11 +259,20 @@ def recommend(sweep: Sweep, recordings: Sequence[Recording]) -> Recommendation:
                        "en az duyarlı değer bile sessiz kalmadı; kayıtlar elle incelenmeli.")
         closest = max(quiet)
         chosen = max(closest - 1, 0)  # bir adım güvenlik payı
-        margin = "bir adım güvenlik payıyla" if chosen < closest else "güvenlik payı bırakılamadı"
+        if chosen < closest and not _detects(cells[chosen], expected):
+            # Güvenlik payı, beklenen yoğun kaydı kaçırtıyorsa alınmaz (bildirilen yoğun
+            # kayıtlar sessiz bırakılmamalı).
+            chosen = closest
+            margin = "güvenlik payı beklenen yoğun kaydı kaçırttığı için alınmadan"
+        else:
+            margin = ("bir adım güvenlik payıyla" if chosen < closest
+                      else "güvenlik payı bırakılamadı,")
+        lost = "" if _detects(cells[chosen], expected) else (
+            " Dikkat: bu değerde beklenen yoğun kayıtlardan en az biri uyarı üretmiyor.")
         return rec(cells[chosen].value,
                    f"Varsayılan değer olağan kullanımda {base_fp} uyarı (yanlış pozitif) üretti; "
                    f"{_num(cells[closest].value, p.unit)} değerinde sıfıra iniyor, {margin} "
-                   "önerildi.")
+                   f"önerildi.{lost}")
     missed = [r for r in expected if cells[base_i].alerts[r.label] == 0]
     if missed:
         ok = [i for i in range(base_i + 1, len(cells))

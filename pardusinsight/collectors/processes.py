@@ -22,6 +22,20 @@ _ATTRS = ["name", "uids", "status", "cpu_percent", "memory_info",
 _SENSITIVE = ("io_counters", "memory_info", "cpu_percent")
 
 
+
+def clean_text(text: str) -> str:
+    """UTF-8 olmayan süreç/kullanıcı adlarını yazdırılabilir yapar.
+
+    psutil, çözülemeyen baytları tek başına vekil karakterler (ör. '\\udcff') olarak döndürür;
+    bunlar UTF-8 dosyaya yazılamaz ve dışa aktarmayı UnicodeEncodeError ile durduruyordu
+    (ör. cp1254 ile adlandırılmış bir betik). Çözülemeyen baytlar '\\ufffd' olur.
+    """
+    try:
+        raw = text.encode("utf-8", "surrogateescape")
+    except UnicodeEncodeError:  # kaçış aralığı dışındaki vekiller
+        raw = text.encode("utf-8", "replace")
+    return raw.decode("utf-8", "replace")
+
 class ProcessCollector:
     """Her çağrıda tüm süreçleri tarar ve G/Ç hızlarını önceki taramaya göre hesaplar."""
 
@@ -45,7 +59,7 @@ class ProcessCollector:
             try:
                 import pwd  # yalnızca Unix; okuma amaçlı kullanıcı veritabanı sorgusu
 
-                name = pwd.getpwuid(uid).pw_name
+                name = clean_text(pwd.getpwuid(uid).pw_name)
             except (ImportError, KeyError):
                 name = str(uid)
             self._user_cache[uid] = name
@@ -126,7 +140,7 @@ class ProcessCollector:
         mem_pct = info.get("memory_percent")
         return ProcessInfo(
             pid=pid,
-            name=str(info.get("name") or f"pid {pid}"),
+            name=clean_text(str(info.get("name") or f"pid {pid}")),
             username=self._username(info.get("uids")),
             status=info.get("status"),
             cpu_percent=cpu,

@@ -236,3 +236,14 @@ geri alındı: ilk koşuda 3'ü yakalanmadı, testler tamamlanınca **36'sı da 
 | Eksen etiketi 2,5 dk yerine "-2 dk" | Yanlış bilgi | Basamak sayısı hesaplanıyor |
 | XFCE'de taşan pencere ve dosya kutusu, kırpılan uyarı satırı, koyu temada görünmeyen öğeler, İngilizce düğmeler, çakışan lejant | Okunabilirlik | VM'de bulundu ve düzeltildi |
 | Makine adı `pardus` iken gizlilik testi düşüyordu | Pardus'ta kırmızı test | Test yeniden yazıldı |
+
+## 8. Son entegrasyon (`final-integration`, 3 Aralık 2026)
+
+Üç dal (`asama2-teslim`, `yusuf/ui-pardus`, `main`) birleştirildikten sonra kod kolektör/çekirdek,
+analiz ve arayüz/dışa aktarma bölümlerinde yeniden incelendi. Her bulgu çalıştırılarak yeniden
+üretildi; 14 hata grubu düzeltildi ve **37 regresyon testi** eklendi (417 → **454**). Her yeni test,
+düzeltmesi geri alınmış kodda başarısız oldu. Bulgu listesi: teknik rapor §9.5; test ayrıntıları,
+ölçümler ve ZIP denetimi: Git deposundaki `TEST_REPORT.md` (geliştirici belgesi, teslim ZIP'inde yoktur).
+
+Bu düzeltmeler yalnızca geliştirme makinesinde doğrulandı (454/454, ruff ve mypy temiz, kapsam
+%95). Yukarıdaki Pardus kapsayıcısı ve VM sonuçları bu düzeltmelerden önceki koda aittir.

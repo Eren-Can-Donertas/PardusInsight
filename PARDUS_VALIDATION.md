@@ -15,6 +15,7 @@ listesi ve sonuçlar ekibin kayıt belgelerindedir:
 | **Resmî Pardus 25.2 Docker imajı** (`pardus/yirmibes:latest`) | **PASS** | Aynı iş akışı, "Pardus 25 (son) kapsayıcısı" işi |
 | **35 dk uzun koşu** (Pardus 25.1 imajı) | **PASS** | `uzun-kosu.yml` |
 | **Temiz Pardus 25.1 XFCE VM** (gerçek çekirdek + masaüstü) | **PASS** (23 GEÇTİ, 0 KALDI; 417/417 test) | docs/PARDUS_SONUCLARI.md (1.12.2026) |
+| **Son kod** (`final-integration`, 3.12.2026; 454 test) | **NOT RE-RUN** Pardus'ta (ne VM ne kapsayıcı) | Yalnızca geliştirme makinesinde 454/454; bkz. §4 |
 
 **Konteyner neyi kanıtlar:**
 - Paket adları ve kurulumun (seçenek A ve `.deb`) Pardus deposuyla çalıştığını.
@@ -37,6 +38,10 @@ Aşağıdaki değerler GitHub Actions iş günlüklerinden okunarak doğrulandı
 | CI 45783157502 | `a718982` | Pardus 25 (son), Ubuntu py3.9/3.13, Windows | Hepsi başarılı |
 | Uzun koşu 45781589969 | `6001693` (`main`) | Pardus 25.1, 35 dk canlı izleme | Tampon en çok 901 örnek (kapasite 1801), RSS 31. dk 53,0 MiB → 35. dk 53,1 MiB |
 | CI 45968920157 | `4e5eb3b` (`asama2-teslim`, birleşmiş) | Pardus 25.1 ve 25 (son) kapsayıcıları, Ubuntu, Windows | Hepsi başarılı. Pardus 25.1: **326 passed**, kabul **19 GEÇTİ, 0 KALDI**. GUI'siz %0,10 CPU / 18,6 MiB; GUI %0,93 / 75,1 MiB, en uzun aralık 25 ms |
+| CI 46545655258 | `41bab49` (`yusuf/ui-pardus`, 1.12.2026) | Pardus 25.1 ve 25 (son) kapsayıcıları, Ubuntu py3.9/3.13, Windows | Hepsi başarılı (3.12.2026'da iş günlüklerinden okundu). Pardus 25.1 ve 25 (son): **417 passed**; kabul **19 GEÇTİ, 0 KALDI** (3 atlandı, 8 manuel, 1 bilgi); `.deb` apt ile kuruldu ve kaldırıldı. GUI'siz %0,08 CPU / 18,4 MiB; GUI %0,84 / 75,2 MiB, en uzun aralık 21 ms (0/2980 > 100 ms). Ubuntu: 417 passed. Windows: 408 passed, 9 skipped |
+
+`41bab49` ile `final-integration`'ın başlangıç commit'i `e79c4cf` arasında kodda fark yoktur
+(`e79c4cf` yalnızca `main`'deki bir belge düzeltmesini ekler).
 
 ## 3. VM doğrulamasını yinelemek için adımlar (1.12.2026'da yapıldı)
 
@@ -60,3 +65,26 @@ Aşağıdaki değerler GitHub Actions iş günlüklerinden okunarak doğrulandı
 5. Sonuçları `docs/PARDUS_SONUCLARI.md` olarak commit'leyin. Teknik raporun 12. ve 13.
    bölümlerine VM sonuçlarını ekleyin; mümkünse
    `python3 scripts/capture_screenshots.py ekran/` ile XFCE ekran görüntülerini alın.
+
+## 4. Son kodun (`final-integration`) Pardus durumu
+
+3 Aralık 2026'daki son entegrasyon incelemesinde 14 hata grubu düzeltildi ve 37 regresyon testi
+eklendi (teknik rapor §9.5). Bu değişiklikler:
+
+| Ortam | Durum |
+|---|---|
+| Geliştirme makinesi (Ubuntu 24.04, Python 3.12.3, PySide6 6.12.0, psutil 7.2.2) | **PASS**: 454/454 test, ruff ve mypy temiz, 60 sn performans, kabul betiğinin yerel koşusu (Pardus'a özgü maddeler bu makinede anlamlı değildir) |
+| Teslim ZIP'inden temiz kurulum (aynı makine, yeni sanal ortam, PySide6 6.12.1) | **PASS**: 454/454 |
+| Resmî Pardus 25.1/25.2 kapsayıcıları (CI) | **NOT RE-RUN**: dal uzak depoya gönderilmedi |
+| Temiz Pardus 25.1 XFCE VM | **NOT RE-RUN** |
+
+Değişiklikler yeni bağımlılık eklemez. `/proc` okumasına etkileri yalnızca zaman kaynağı
+(`CLOCK_BOOTTIME`) ve süreç adı temizliğidir. Pardus'ta davranış farkı beklenmez, ancak bu bir
+ölçüm değildir.
+
+**Teslimden önce önerilen (kullanıcı onayıyla):**
+1. `final-integration` commit'lenip `main`'e birleştirildiğinde CI'ın Pardus 25.1/25.2 işlerinin
+   yeşil olduğunu ve iş günlüğünde **454 passed** yazdığını kontrol edin.
+2. Mümkünse Pardus 25.1 XFCE VM'de son kodla `python3 -m pytest -q` ve
+   `python3 scripts/pardus_kabul.py --gui --cikti /tmp/kabul.md` çalıştırın; sonuç
+   `docs/PARDUS_SONUCLARI.md`'den farklıysa bu belgeyi ve teknik rapor §13.6'yı güncelleyin.

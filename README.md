@@ -17,6 +17,8 @@ BİL461 İşletim Sistemleri · 2026–2027 Güz · TOBB ETÜ · Aşama 2 teslim
 > sudo yetkisi olmayan kullanıcı) kabul listesi **23 GEÇTİ, 0 KALDI** ve **417/417 test** geçti
 > (1 Aralık 2026). Ayrıntılar: [docs/PARDUS_SONUCLARI.md](docs/PARDUS_SONUCLARI.md). Testler
 > ayrıca GitHub Actions'ta resmî Pardus 25.1/25.2 imajlarında, Ubuntu'da ve Windows'ta çalışır.
+> 3 Aralık'taki son entegrasyon düzeltmeleriyle test sayısı **454** oldu; bu sürüm geliştirme
+> makinesinde (Ubuntu 24.04) **454/454** geçti, Pardus'ta henüz yeniden çalıştırılmadı.
 
 ---
 
@@ -68,7 +70,8 @@ Ayrıntılı lisans bilgisi: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 ```bash
 sudo apt update
 sudo apt install -y python3 python3-psutil \
-     python3-pyside6.qtcore python3-pyside6.qtgui python3-pyside6.qtwidgets python3-pytest
+     python3-pyside6.qtcore python3-pyside6.qtgui python3-pyside6.qtwidgets \
+     qt6-qpa-plugins python3-pytest
 cd source_code            # ZIP'ten açtıysanız; git clone ile aldıysanız: cd PardusInsight
 python3 -m pardusinsight --version
 ```
@@ -297,6 +300,10 @@ Teslim paketi `python3 scripts/build_submission.py` ile `dist/PardusInsight.zip`
 - **Yusuf'un görevleri:** `ui/` ve `export/` incelemesi ve düzeltmeleri, regresyon ve mutasyon
   testleri, Pardus VM'nin kurulması, sürülmesi ve ölçümler, rapor güncellemesi Yusuf'un
   yönlendirmesiyle **Claude Code** tarafından yapıldı.
+- **Son entegrasyon (3 Aralık):** Üç dalın birleştirilmesinden sonraki kod incelemesi, bulguların
+  yeniden üretilmesi ve düzeltilmesi, regresyon testleri, ölçümler, teknik raporun son hâli ve
+  teslim paketi Eren'in yönlendirmesiyle **Claude Code** ile yapıldı. Her düzeltmenin testi,
+  düzeltmesi geri alınmış kodda çalıştırılarak başarısız olduğu doğrulandı.
 - **Ekibin sorumluluğu:** Her üye kodu anlayıp açıklayabilmelidir.
 
 Ayrıntılı beyan: teknik raporun 18. bölümü.

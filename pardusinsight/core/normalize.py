@@ -136,30 +136,31 @@ def _round(value: Optional[float], digits: int = 2) -> Optional[float]:
 
 
 def _disk_rates(cur: Dict[str, DiskCounters], prev: Dict[str, DiskCounters],
-                dt: float) -> Optional[Dict[str, float]]:
+                dt: float) -> Optional[Dict[str, Optional[float]]]:
     """Ortak aygıtlar üzerinden toplam okuma/yazma hızı ve en yüksek meşguliyet."""
     common = [name for name in cur if name in prev]
     if not common:
         return None
     read = write = 0.0
-    busy_max = 0.0
+    busy_max: Optional[float] = None  # hiçbir aygıtta geçerli io_ticks farkı yoksa bilinmez
     valid = False
     for name in common:
         c, p = cur[name], prev[name]
         r = _rate(c.read_bytes, p.read_bytes, dt)
         w = _rate(c.write_bytes, p.write_bytes, dt)
-        b = _rate(c.busy_ms, p.busy_ms, dt)
+        b = _rate(c.busy_ms, p.busy_ms, dt)  # io_ticks 32 bit'tir; taşarsa None
         if r is None or w is None:
             continue  # bu aygıtta sayaç sıfırlanmış
         valid = True
         read += r
         write += w
         if b is not None:
-            busy_max = max(busy_max, _clamp_pct(b / 1000.0 * 100.0))
+            busy = _clamp_pct(b / 1000.0 * 100.0)
+            busy_max = busy if busy_max is None else max(busy_max, busy)
     if not valid:
         return None
     return {
         "disk_read_bytes_per_s": round(read, 1),
         "disk_write_bytes_per_s": round(write, 1),
-        "disk_busy_percent": round(busy_max, 2),
+        "disk_busy_percent": None if busy_max is None else round(busy_max, 2),
     }

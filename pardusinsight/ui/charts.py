@@ -93,12 +93,15 @@ def minutes_label(minutes: float) -> str:
 class TimeSeriesChart(QWidget):
     def __init__(self, title: str, unit: str, series: Sequence[SeriesSpec],
                  fixed_max: Optional[float] = None, value_digits: int = 1,
-                 parent: Optional[QWidget] = None) -> None:
+                 min_max: float = 0.0, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.title = title
         self.unit = unit
         self.series = list(series)[:2]
         self.fixed_max = fixed_max
+        #: Otomatik ölçekte eksenin en küçük üst sınırı: neredeyse boş bir diskte (ör. 256 B/sn)
+        #: MiB/sn ekseninin bütün etiketleri "0,000" görünüyordu
+        self.min_max = min_max
         self.value_digits = value_digits
         self.threshold: Optional[Tuple[float, str]] = None
         self._samples: List[SystemSample] = []
@@ -108,7 +111,9 @@ class TimeSeriesChart(QWidget):
         self._spans: List[Span] = []
         self._hover_x: Optional[float] = None
         self.setMouseTracking(True)
-        self.setMinimumSize(320, 180)
+        # 1024×600 ekranda iki satır grafik + kutucuklar sığsın (180 piksel en küçük yükseklik
+        # pencereyi 625 piksele zorlayıp grafikleri üst üste bindiriyordu)
+        self.setMinimumSize(320, 140)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setAccessibleName(title)
 
@@ -149,8 +154,12 @@ class TimeSeriesChart(QWidget):
                     peak = v
         if self.threshold is not None:
             peak = max(peak, self.threshold[0])
+        # Kayıttan gelen aşırı büyük bir değer (ör. 1,7e308) peak * 1,1'i sonsuza taşırıp
+        # nice_ceiling() içinde OverflowError'a yol açıyordu
+        peak = min(peak, 1e300)
         # Dört eşit ve yuvarlak ızgara aralığı (ör. 0-1-2-3-4, 0-250-...-1000)
-        return nice_ceiling((peak * 1.1 if peak > 0 else 1.0) / 4.0) * 4.0
+        y_max = nice_ceiling((peak * 1.1 if peak > 0 else 1.0) / 4.0) * 4.0
+        return max(y_max, self.min_max)
 
     def _plot_rect(self) -> QRectF:
         top = 30.0 + (ROW_HEIGHT if self.legend_below_title() else 0.0)
@@ -194,12 +203,21 @@ class TimeSeriesChart(QWidget):
 
     # -- çizim ----------------------------------------------------------------
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt API adı)
+        p = QPainter(self)
+        try:
+            self._paint(p)
+        finally:
+            # Çizimde bir istisna olsa da boyayıcı kapatılmalı; açık kalan boyayıcı pencere
+            # kapanırken uygulamayı segmentation fault ile düşürüyordu
+            if p.isActive():
+                p.end()
+
+    def _paint(self, p: QPainter) -> None:
         mode = self._mode()
         pal = self.palette()
         # Pencere odakta değilken de okunaklı: GTK temaları Inactive rengini silikleştiriyor
         text = pal.color(QPalette.ColorGroup.Active, QPalette.ColorRole.WindowText)
         muted = with_alpha(text, 150)
-        p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.fillRect(self.rect(), pal.base())
         rect = self._plot_rect()
@@ -273,7 +291,10 @@ class TimeSeriesChart(QWidget):
             pen = QPen(muted, 1, Qt.PenStyle.DashLine)
             p.setPen(pen)
             p.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
-            p.drawText(QRectF(rect.left() + 4, y - 16, 200, 14), Qt.AlignmentFlag.AlignLeft,
+            # Eşik grafiğin üst kenarına yakınsa etiket çizginin altına yazılır; üstte
+            # kırpılıp okunmaz oluyordu (ör. CPU eşiği %97-100)
+            label_y = y - 16 if y - 16 >= rect.top() else y + 2
+            p.drawText(QRectF(rect.left() + 4, label_y, 200, 14), Qt.AlignmentFlag.AlignLeft,
                        f"{self.threshold[1]} {self._fmt(self.threshold[0])}")
 
         # Seriler
@@ -304,7 +325,6 @@ class TimeSeriesChart(QWidget):
             p.setPen(QPen(muted, 1))
             p.drawLine(QPointF(self._hover_x, rect.top()), QPointF(self._hover_x, rect.bottom()))
         p.restore()
-        p.end()
 
     def _build_path(self, getter: Getter, rect: QRectF, y_max: float) -> QPainterPath:
         """Veri boşluklarında çizgiyi keser; piksel başına min/maks tutarak seyreltir."""

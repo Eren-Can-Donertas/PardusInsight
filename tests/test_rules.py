@@ -352,3 +352,28 @@ def test_cpu_source_unknown_without_process_data(settings):
     draft = SustainedCpuRule().evaluate(samples, settings).draft
     assert "belirlenemedi" in draft.summary
     assert not any(e.metric == "top_process_share" for e in draft.evidence)
+
+
+# ----------------------------------------------------------------------------- açıklama sayıları
+def test_values_next_to_a_threshold_are_not_shown_rounded_onto_it(settings):
+    """Tek ondalıkla %9,97 '%10,0 (eşik < %10,0)', %79,97 '%80,0 (eşik %80)' görünüyordu."""
+    from pardusinsight.analysis.explain import evidence_line
+
+    samples = build_series(60, lambda i, t: dict(mem_available_percent=9.97,
+                                                 swap_in_pages_per_s=150.0))
+    draft = MemoryPressureRule().evaluate(samples, settings).draft
+    rows = [evidence_line(e) for e in draft.evidence if e.metric == "mem_available_percent"]
+    assert rows and all("%9,97 (eşik < %10,0)" in row for row in rows)
+
+    samples = build_series(240, lambda i, t: _disk(0.5, 0.5, 79.97) if t >= 360 else
+                           _disk(0.5, 0.5, 5))
+    out = DiskIoAnomalyRule().evaluate(samples, settings)
+    assert not out.triggered and "%79,97 (eşik %80)" in out.reason
+
+
+def test_decimal_thresholds_are_shown_with_their_decimals(settings):
+    """Ayarlar kutusu ondalıklı eşik kabul ediyor; %82,5 eşiği '%82' görünüyordu."""
+    samples = build_series(60, lambda i, t: dict(cpu_percent=90.0))
+    draft = SustainedCpuRule().evaluate(samples, replace(settings, cpu_high_pct=82.5)).draft
+    assert "%82,5 eşiğinin" in draft.summary
+    assert any(e.label == "CPU ≥ %82,5 olan örneklerin oranı" for e in draft.evidence)

@@ -55,7 +55,7 @@ class RuleEngine:
         self._seq = 0
 
     def effective_settings(self, samples: Sequence[SystemSample]) -> AnalysisSettings:
-        """Örneklerin gözlenen aralığı ayardakinden belirgin farklıysa ona uyarlanmış ayarlar.
+        """Örnekler ayardakinden belirgin seyrekse gözlenen aralığa uyarlanmış ayarlar.
 
         Medyan kullanıldığı için tek bir duraklama veya boşluk sonucu değiştirmez;
         boşluklar yine "yetersiz veri" olarak yakalanır.
@@ -66,7 +66,11 @@ class RuleEngine:
         if len(gaps) < 3:
             return s
         observed = statistics.median(gaps)
-        if abs(observed - s.sample_interval_s) <= 0.25 * s.sample_interval_s:
+        # Yalnızca örnekler ayardan seyrekse uyarlanır. Daha sık örnek pencereyi hiçbir zaman
+        # eksik bırakmaz; ama canlı izlemede aralık büyütüldüğünde (ör. 1 -> 2 sn) eski sık
+        # örnekler medyanı belirleyip dakikalarca yanlış "yetersiz veri", erken çözülme ve
+        # yinelenen uyarıya yol açıyordu.
+        if observed <= 1.25 * s.sample_interval_s:
             return s
         try:
             return replace(s, sample_interval_s=round(observed, 3)).validate()

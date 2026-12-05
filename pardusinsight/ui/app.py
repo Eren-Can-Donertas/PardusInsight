@@ -53,7 +53,7 @@ def run_gui(settings: AppSettings, synthetic: Optional[str] = None,
     window.show()
     if replay:
         window.can_sample = can_sample
-        QTimer.singleShot(0, lambda: window.open_recording(replay))
+        QTimer.singleShot(0, lambda: window.open_initial_recording(replay))
     elif not can_sample:
         QMessageBox.information(window, APP_NAME, mode)
     code = app.exec()
