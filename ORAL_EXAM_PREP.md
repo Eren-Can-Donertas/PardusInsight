@@ -216,7 +216,8 @@ genişliğinde çizen yedek motoru kullanır: "109,1 MiB/sn" normal boyutta bile
 pikseldi. Kutucuk yazıyı yalnızca normal boyuta kadar küçültüyordu. Artık normal boyutta da sığmayan değer
 "…" ile kısaltılıyor ve tamamı ipucunda kalıyor; genişlik sabit piksel yerine yerleşimin gerçek kenar
 boşluklarından hesaplanıyor. Windows'ta doğrudan denenemediği için hata Linux'ta aynı yedek motoru kullanan
-`QT_QPA_PLATFORM=minimal` ile yeniden üretildi; bu bir benzetimdir, asıl kanıt Windows CI sonucudur.
+`QT_QPA_PLATFORM=minimal` ile yeniden üretildi; bu bir benzetimdir. Asıl kanıt Windows CI sonucudur:
+düzeltmeden sonra Windows'ta 450 test geçti, 9 Linux'a özgü test atlandı.
 → `ui/main_window.py::SummaryTile`
 
 ## 4. Üye bazında odak (öneri PDF'indeki sorumluluklara göre)

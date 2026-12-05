@@ -16,7 +16,7 @@ listesi ve sonuçlar ekibin kayıt belgelerindedir:
 | **35 dk uzun koşu** (Pardus 25.1 imajı) | **PASS** | `uzun-kosu.yml` |
 | **Temiz Pardus 25.1 XFCE VM** (gerçek çekirdek + masaüstü) | **PASS** (23 GEÇTİ, 0 KALDI; 417/417 test) | docs/PARDUS_SONUCLARI.md (1.12.2026) |
 | **Son entegrasyon kodu** (`c1a9128`, 5.12.2026; 454 test) | **PASS** (Pardus 25.1/25.2 kapsayıcıları: 454 passed; kabul 19 GEÇTİ, 0 KALDI) | CI 47496360075; bkz. §4 |
-| **Son kod** (`a87d3cd`, Windows düzeltmesi; 459 test) | **NOT VERIFIED** (CI koşusu sonuçlanmadı); VM'de **NOT RE-RUN** | Geliştirme makinesinde 459/459; bkz. §4 |
+| **Son kod** (`a87d3cd`, Windows düzeltmesi; 459 test) | **PASS** (Pardus 25.1/25.2 kapsayıcıları: 459 passed; kabul 19 GEÇTİ, 0 KALDI); VM'de **NOT RE-RUN** | CI 47498203642; bkz. §4 |
 
 **Konteyner neyi kanıtlar:**
 - Paket adları ve kurulumun (seçenek A ve `.deb`) Pardus deposuyla çalıştığını.
@@ -42,7 +42,7 @@ Aşağıdaki değerler GitHub Actions iş günlüklerinden okunarak doğrulandı
 | CI 46545655258 | `41bab49` (`yusuf/ui-pardus`, 1.12.2026) | Pardus 25.1 ve 25 (son) kapsayıcıları, Ubuntu py3.9/3.13, Windows | Hepsi başarılı (3.12.2026'da iş günlüklerinden okundu). Pardus 25.1 ve 25 (son): **417 passed**; kabul **19 GEÇTİ, 0 KALDI** (3 atlandı, 8 manuel, 1 bilgi); `.deb` apt ile kuruldu ve kaldırıldı. GUI'siz %0,08 CPU / 18,4 MiB; GUI %0,84 / 75,2 MiB, en uzun aralık 21 ms (0/2980 > 100 ms). Ubuntu: 417 passed. Windows: 408 passed, 9 skipped |
 
 | CI 47496360075 | `c1a9128` (`final-integration`, 5.12.2026) | Pardus 25.1 ve 25 (son) kapsayıcıları, Ubuntu py3.9/3.13, Windows | Pardus ve Ubuntu başarılı (5.12.2026'da iş günlüklerinden okundu). Pardus 25.1 ve 25 (son): **454 passed**; kabul **19 GEÇTİ, 0 KALDI** (3 atlandı, 8 manuel, 1 bilgi); `.deb` apt ile kuruldu ve kaldırıldı. Pardus 25.1: GUI'siz %0,10 CPU / 18,7 MiB; GUI %0,77 / 75,6 MiB, en uzun aralık 22 ms (0/2976 > 100 ms). Ubuntu: 454 passed. **Windows: 1 failed** (`test_tile_value_shrinks_to_fit`), 444 passed, 9 skipped → `a87d3cd` ile düzeltildi |
-| CI 47498203642 | `a87d3cd` (5.12.2026) | Bütün işler | **Sonuç yok**: koşu başladı, bu belge yazılırken hiçbir iş sonuçlanmamıştı |
+| CI 47498203642 | `a87d3cd` (5.12.2026) | Pardus 25.1 ve 25 (son) kapsayıcıları, Ubuntu py3.9/3.13, Windows | **Hepsi başarılı** (iş günlüklerinden okundu). Pardus 25.1 ve 25 (son): **459 passed**; kabul **19 GEÇTİ, 0 KALDI**; `.deb` apt ile kuruldu ve kaldırıldı. Pardus 25.1: GUI'siz %0,13 CPU / 18,7 MiB; GUI %0,86 / 75,7 MiB, en uzun aralık 21 ms (0/3008 > 100 ms). Ubuntu: 459 passed. Windows: 450 passed, 9 skipped |
 
 `41bab49` ile `final-integration`'ın başlangıç commit'i `e79c4cf` arasında kodda fark yoktur
 (`e79c4cf` yalnızca `main`'deki bir belge düzeltmesini ekler).
@@ -80,7 +80,7 @@ düzeltildi ve 5 test daha eklendi (toplam 459). Durum:
 |---|---|
 | Geliştirme makinesi (Ubuntu 24.04, Python 3.12.3, PySide6 6.12.0, psutil 7.2.2) | **PASS**: 459/459 test (`a87d3cd`), ruff ve mypy temiz, 60 sn performans, kabul betiğinin yerel koşusu (Pardus'a özgü maddeler bu makinede anlamlı değildir) |
 | Teslim ZIP'inden temiz kurulum (aynı makine, yeni sanal ortam, PySide6 6.12.1) | **PASS**: 459/459 |
-| Resmî Pardus 25.1/25.2 kapsayıcıları (CI) | `c1a9128`: **PASS** (454 passed, kabul 19 GEÇTİ / 0 KALDI). `a87d3cd`: **NOT VERIFIED** (koşu sonuçlanmadı) |
+| Resmî Pardus 25.1/25.2 kapsayıcıları (CI) | `c1a9128`: **PASS** (454 passed). `a87d3cd`: **PASS** (459 passed); ikisinde de kabul 19 GEÇTİ / 0 KALDI |
 | Temiz Pardus 25.1 XFCE VM | **NOT RE-RUN** |
 
 `a87d3cd` yalnızca arayüzdeki özet kutucuğunun metin sığdırmasını değiştirir; ölçüm ve analiz koduna
@@ -91,8 +91,8 @@ Değişiklikler yeni bağımlılık eklemez. `/proc` okumasına etkileri yalnız
 ölçüm değildir.
 
 **Teslimden önce önerilen (kullanıcı onayıyla):**
-1. Son commit için CI'ın bütün işlerinin (Pardus 25.1/25.2, Ubuntu, **Windows**) yeşil olduğunu ve
-   Pardus iş günlüğünde **459 passed** yazdığını kontrol edin; ardından PR #3'ü birleştirin.
+1. ~~Son kod için CI'ın bütün işlerinin yeşil olduğunu kontrol edin~~ (yapıldı: CI 47498203642, Windows
+   dahil). Belge commit'leri gönderildikten sonra PR #3'ü birleştirin.
 2. Mümkünse Pardus 25.1 XFCE VM'de son kodla `python3 -m pytest -q` ve
    `python3 scripts/pardus_kabul.py --gui --cikti /tmp/kabul.md` çalıştırın; sonuç
    `docs/PARDUS_SONUCLARI.md`'den farklıysa bu belgeyi ve teknik rapor §13.6'yı güncelleyin.

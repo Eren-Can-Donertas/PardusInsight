@@ -1,7 +1,7 @@
 # Nihai Teslim Kontrol Listesi (7 Aralık 2026, UZAK)
 
 **Genel durum (5 Aralık 2026): PARTIALLY READY.** Yazılım, testler, teknik rapor ve ZIP hazır ve
-`final-integration`'da commit'lendi. Eksikler: video; Windows düzeltmesinin CI sonucu; `main`'e birleştirme.
+`final-integration`'da commit'lendi; son kodun CI'ı bütün işlerde (Windows dahil) yeşil. Eksikler: video; `main`'e birleştirme.
 Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim tamamlanmış sayılmaz.
 
 ## A. Yazılım
@@ -14,8 +14,8 @@ Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim
 - [x] Resmî Pardus 25.1/25.2 kapsayıcısında CI: `c1a9128` 454/454, kabul 19 GEÇTİ / 0 KALDI (önceki: `41bab49` 417/417)
 - [x] Temiz Pardus 25.1 XFCE VM (1 Aralık): 23 GEÇTİ, 0 KALDI; elle maddeler tamam; 35 dk uzun koşu; kalibrasyon
 - [x] Güvenlik sınırları otomatik denetleniyor (AST + kabul betiği)
-- [ ] **Windows düzeltmesinin CI'da doğrulanması:** `a87d3cd` ve sonrası için CI'ın bütün işleri yeşil olmalı
-      (Windows: 1 failed → 0). Linux'taki benzetim yeterli değildir
+- [x] **Windows düzeltmesi CI'da doğrulandı** (CI 47498203642, `a87d3cd`): Windows 450 passed, 9 skipped;
+      Pardus 25.1/25.2 ve Ubuntu 459 passed; kabul 19 GEÇTİ / 0 KALDI
 - [ ] (İsteğe bağlı) Son kodla Pardus 25.1 XFCE VM'de testler + kabul betiği (PARDUS_VALIDATION.md §4)
 
 ## B. Git (kullanıcı onayıyla)
@@ -24,7 +24,7 @@ Son kod Pardus VM'de yeniden çalıştırılmadı. Video eklenmeden nihai teslim
       dahil; kurs PDF'leri hariç)
 - [x] `final-integration` gönderildi (`a87d3cd`) ve `main`'e PR #3 açıldı
 - [x] Windows düzeltmesi ve belge güncellemesi ayrı commit'ler olarak kaydedildi
-- [ ] Belge commit'ini gönderin; CI bütün işlerde yeşil olduktan sonra PR #3'ü birleştirin
+- [ ] Belge commit'lerini gönderin ve PR #3'ü birleştirin (son kodun CI'ı bütün işlerde yeşil)
 - [ ] PR #1 (`asama2-teslim` → `main`) ve PR #2 (`yusuf/ui-pardus` → `asama2-teslim`): içerikleri
       `final-integration`'da zaten var. Yeni PR birleşince ikisini "birleştirildi/yerine geçti" notuyla kapatın
 

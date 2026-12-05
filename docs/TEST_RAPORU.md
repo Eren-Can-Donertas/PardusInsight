@@ -249,6 +249,6 @@ Bu kod (`c1a9128`) 5 Aralık'ta CI 47496360075'te resmî Pardus 25.1/25.2 kapsay
 454/454 geçti; Pardus kabul betiği 19 GEÇTİ / 0 KALDI. Aynı koşuda Windows'ta bir arayüz testi düştü
 (özet kutucuğu değeri, yazı tipi dosyası olmayan Windows offscreen ortamında normal boyutta bile
 taşıyordu). Düzeltmesi `a87d3cd`: değer normal boyutta da sığmazsa "…" ile kısaltılır; 5 test daha
-eklendi (toplam **459**, geliştirme makinesinde 459/459). Düzeltmenin Windows CI sonucu bu kayıt
-yazılırken alınmamıştı; Linux'taki benzetim (Qt `minimal` eklentisi) gerçek Windows sonucu değildir.
+eklendi (toplam **459**). Düzeltmenin CI koşusunda (47498203642) bütün işler geçti: Pardus 25.1/25.2
+ve Ubuntu 459/459, Windows 450 passed + 9 skipped; Pardus kabul betiği 19 GEÇTİ / 0 KALDI.
 Yukarıdaki VM sonuçları bu düzeltmelerden önceki koda aittir.

@@ -72,8 +72,9 @@
       sanal makinesinde</b> (çekirdek 6.12.74, XFCE oturumu, sudo yetkisi olmayan kullanıcı) test edildi:
       kabul listesinde 23 madde geçti, kalan madde yok. Son entegrasyon kodu (Bölüm 9.5) 5 Aralık'ta GitHub
       Actions'ta resmî Pardus 25.1/25.2 kapsayıcılarında ve Ubuntu'da 454 testle geçti; Windows'ta bulunan bir
-      arayüz hatası düzeltildi. Son kod (459 test) geliştirme makinesinde tamamen geçti; düzeltmenin Windows CI
-      sonucu bu rapor yazılırken henüz alınmamıştı ve son kod Pardus VM'de yeniden çalıştırılmadı (Bölüm 13.6).
+      arayüz hatası düzeltildi. Son kod (459 test) geliştirme makinesinde ve CI'da geçti: Pardus 25.1/25.2
+      kapsayıcılarında ve Ubuntu'da 459, Windows'ta 450 test (9 Linux'a özgü test atlandı). Son kod Pardus VM'de
+      yeniden çalıştırılmadı (Bölüm 13.6).
       Bu raporda ölçülmemiş hiçbir sonuç ölçülmüş gibi sunulmamıştır.</p>
   </div>
 </section>
@@ -372,7 +373,7 @@ yazı boyutunda Linux'ta (Noto Sans) 76, Windows CI'da 144 piksel tuttu. Bu yüz
 <code>QFontMetrics</code> ölçüsü ve yerleşimin verdiği genişlikle sığdırılır; küçültme yetmezse metin kısaltılır.
 Windows'taki ölçüler Linux'ta Qt'nin <code>minimal</code> platform eklentisiyle (aynı yedek yazı tipi motoru) yeniden üretildi:
 eski kodda kutucuk testlerinin 6'sı düştü, yeni kodda üç GUI test dosyasının 120 testi geçti. Bu bir <b>benzetimdir</b>;
-gerçek Windows CI sonucu bu rapor yazılırken alınmamıştı (Bölüm 13.6).</p>
+asıl kanıt Windows CI sonucudur: düzeltmeden sonra Windows'ta 450 test geçti, 9 Linux'a özgü test atlandı (Bölüm 13.6).</p>
 <p class="small">Bilinçli olarak düzeltilmeyen bulgu: Süreç CPU yüzdeleri ilk taramada 0 görünür (Bölüm 16).</p>
 <h3>9.6 Arayüz</h3>
 <figure><img src="img/canli_genel_bakis.png" alt="Canlı genel bakış">
@@ -445,7 +446,7 @@ Her satırdaki test sayısı o koşudaki koddaki sayıdır.</div>
   <tr><td>Statik denetim, son kod</td><td>ruff 0.15.17, mypy 2.4.1</td><td class="ok">Bulgu yok (paket ve teslim betiği, 35 kaynak dosya)</td></tr>
   <tr><td><b>CI koşusu 47496360075</b> (<code>c1a9128</code>, 5 Aralık): resmî Pardus 25.1 ve 25.2 kapsayıcıları</td><td>3.13.5 / 6.8.2.1 / 7.0.0</td><td class="ok">454 geçti. Kabul betiği: 19 GEÇTİ, 0 KALDI (3 atlandı). <code>.deb</code> apt ile kuruldu ve kaldırıldı</td></tr>
   <tr><td>Aynı CI koşusu: Ubuntu 24.04 (Python 3.9 ve 3.13), Windows (Python 3.13, PySide6 6.12.1)</td><td>—</td><td><span class="ok">Ubuntu: 454 geçti.</span> <span class="fail">Windows: 1 test başarısız</span> (kutucuk değeri taşması, Bölüm 9.5), 444 geçti, 9 atlandı</td></tr>
-  <tr><td><b>CI koşusu 47498203642</b> (<code>a87d3cd</code>, Windows düzeltmesi)</td><td>—</td><td class="na">Başladı; bu rapor yazılırken hiçbir iş sonuçlanmamıştı. Windows'ta geçtiği <b>doğrulanmadı</b></td></tr>
+  <tr><td><b>CI koşusu 47498203642</b> (<code>a87d3cd</code>, Windows düzeltmesi, 5 Aralık): Pardus 25.1 ve 25.2, Ubuntu (3.9, 3.13), Windows</td><td>Pardus: 3.13.5 / 6.8.2.1 / 7.0.0; Windows: 3.13 / 6.12.1</td><td class="ok">Bütün işler başarılı. Pardus ve Ubuntu: 459 geçti; kabul betiği 19 GEÇTİ, 0 KALDI. Windows: 450 geçti, 9 atlandı (Linux'a özgü)</td></tr>
   <tr><td><b>CI koşusu 46545655258</b> (<code>41bab49</code>, 1 Aralık): resmî Pardus 25.1 ve 25.2 kapsayıcıları</td><td>3.13.5 / 6.8.2.1 / 7.0.0</td><td class="ok">417 geçti. Kabul betiği (Pardus 25.1): 19 GEÇTİ, 0 KALDI (3 atlandı: grafik oturum ve VM gerektirenler). <code>.deb</code> apt ile kuruldu ve kaldırıldı</td></tr>
   <tr><td>Aynı CI koşusu (<code>41bab49</code>): Ubuntu 24.04 (Python 3.9 ve 3.13), Windows</td><td>—</td><td class="ok">Ubuntu: 417 geçti. Windows: 408 geçti, 9 atlandı (Linux'a özgü testler)</td></tr>
   <tr><td><b>Pardus 25.1 XFCE VM</b> (1 Aralık), sistem paketleriyle</td><td>3.13.5 / 6.8.2.1 / 7.0.0</td><td class="ok">417 geçti (ekip kaydı)</td></tr>
@@ -498,7 +499,8 @@ Her satırdaki test sayısı o koşudaki koddaki sayıdır.</div>
   <tr><td>Resmî Pardus 25.1 ve 25.2 Docker imajları (kullanıcı alanı, Pardus deposu), CI <code>41bab49</code></td><td class="ok">417 test geçti; kabul betiği 19 GEÇTİ, 0 KALDI</td></tr>
   <tr><td>35 dk uzun koşu: VM ve Pardus 25.1 imajı</td><td class="ok">Geçti (bellek sabit)</td></tr>
   <tr><td>Son entegrasyon kodu <code>c1a9128</code>, Pardus 25.1/25.2 kapsayıcıları (CI 47496360075, 5 Aralık)</td><td class="ok">454 test geçti; kabul betiği 19 GEÇTİ, 0 KALDI; <code>.deb</code> kuruldu ve kaldırıldı</td></tr>
-  <tr><td>Windows düzeltmesi <code>a87d3cd</code>; son kodla Pardus VM</td><td class="na">CI sonucu henüz yok; VM'de çalıştırılmadı (Bölüm 13.6)</td></tr>
+  <tr><td>Son kod <code>a87d3cd</code>, Pardus 25.1/25.2 kapsayıcıları (CI 47498203642, 5 Aralık)</td><td class="ok">459 test geçti; kabul betiği 19 GEÇTİ, 0 KALDI; <code>.deb</code> kuruldu ve kaldırıldı</td></tr>
+  <tr><td>Son kodla temiz Pardus 25.1 XFCE VM</td><td class="na">Çalıştırılmadı (Bölüm 13.6)</td></tr>
 </table>
 <p><b>VM ortamı:</b> Resmî <code>Pardus-25.1-XFCE-amd64.iso</code> (SHA-512 doğrulandı), QEMU/KVM, 2 vCPU, 4 GiB RAM,
 1,3 GiB swap, çekirdek 6.12.74+deb13+1-amd64, X11 oturumu, PSI açık, sudo grubunda olmayan <code>ogrenci</code> kullanıcısı.</p>
@@ -555,9 +557,9 @@ yoktur ve yükseltilmemelidir. Diğer yedi eşikte 2–4 adım pay vardır.</p>
 kapsayıcılarında çalıştı (CI 47496360075): 454 test geçti, kabul betiği 19 GEÇTİ / 0 KALDI, <code>.deb</code> paketi apt ile kuruldu ve
 kaldırıldı; Pardus 25.1'de GUI'siz %0,10 CPU / 18,7 MiB, GUI %0,77 / 75,6 MiB ölçüldü. Aynı koşuda Ubuntu'da da 454 test geçti;
 Windows'ta bir arayüz testi başarısız oldu (Bölüm 9.5). Düzeltmesi (<code>a87d3cd</code>, 5 test daha; toplam 459) yalnızca özet
-kutucuğu sınıfını değiştirir ve geliştirme makinesinde 459 testin tamamı geçti. Düzeltmenin CI koşusu başladı, ancak bu rapor
-yazılırken hiçbir iş sonuçlanmamıştı: <b>Windows'ta geçtiği henüz doğrulanmadı.</b> Linux'taki Windows yazı tipi benzetimi
-gerçek Windows sonucunun yerine geçmez. Son kod Pardus 25.1 XFCE VM'de yeniden çalıştırılmadı.</p>
+kutucuğu sınıfını değiştirir; geliştirme makinesinde 459 testin tamamı geçti. Düzeltmenin CI koşusunda (47498203642) bütün işler
+başarılı oldu: Pardus 25.1 ve 25.2 kapsayıcılarında 459 test geçti ve kabul betiği 19 GEÇTİ / 0 KALDI verdi; Ubuntu'da 459,
+<b>Windows'ta 450 test geçti</b> (9 Linux'a özgü test atlandı). Son kod Pardus 25.1 XFCE VM'de yeniden çalıştırılmadı.</p>
 <p>Düzeltmeler ayrıca geliştirme makinesinde 60 sn'lik performans ölçümleriyle ve kabul betiğinin yerel koşusuyla denendi.
 Kabul betiği bu makinede 19 madde GEÇTİ (35 dk uzun koşu dahil); KALDI olan iki madde ortamdan
 kaynaklanır: 1.1 (Ubuntu deposunda PySide6 paketi yoktur) ve 5.9 (bu GNOME masaüstünde PyPI'den kurulan Qt, uygulamadan
@@ -627,7 +629,7 @@ dayanır. Üç üyenin geliştirmesi de Claude Code desteğiyle yapılmıştır 
 senaryo dosyaları nedeniyle şişkindir ve katkı büyüklüğü ölçüsü olarak kullanılmamalıdır.</div>
 <table>
   <tr><th style="width:13%">Üye</th><th style="width:19%">Sorumluluk (Aşama 1)</th><th style="width:30%">Gerçekleştirilen geliştirme</th><th style="width:22%">Test ve doğrulama</th><th style="width:16%">Git kanıtı</th></tr>
-  <tr><td>Eren Can Dönertaş</td><td>Metrik toplama, normalizasyon ve tampon (<code>collectors/</code>, <code>core/</code>)</td><td>Deponun ve ilk sürümün oluşturulması (bütün katmanlar); minor page fault ve kümülatif disk ölçümü; demo etiketi; metodoloji ekranı; GUI performans iyileştirmesi; rapor ve teslim paketi betikleri. Son entegrasyon: üç dalın birleştirilmesi, son kod incelemesi ve Bölüm 9.5'teki düzeltmeler</td><td>Ayrıştırıcı, normalizasyon ve kolektör testleri; /proc–psutil doğrulaması; performans ölçümü; son entegrasyonun 42 regresyon testi (Windows düzeltmesi dahil); teslim paketinin temiz kurulum denemesi</td><td>28 commit (23–27 Kas; son entegrasyon 5 Ara) + birleştirme commit'leri; <code>asama2-teslim</code> (PR #1), <code>final-integration</code></td></tr>
+  <tr><td>Eren Can Dönertaş</td><td>Metrik toplama, normalizasyon ve tampon (<code>collectors/</code>, <code>core/</code>)</td><td>Deponun ve ilk sürümün oluşturulması (bütün katmanlar); minor page fault ve kümülatif disk ölçümü; demo etiketi; metodoloji ekranı; GUI performans iyileştirmesi; rapor ve teslim paketi betikleri. Son entegrasyon: üç dalın birleştirilmesi, son kod incelemesi ve Bölüm 9.5'teki düzeltmeler</td><td>Ayrıştırıcı, normalizasyon ve kolektör testleri; /proc–psutil doğrulaması; performans ölçümü; son entegrasyonun 42 regresyon testi (Windows düzeltmesi dahil); teslim paketinin temiz kurulum denemesi</td><td>29 commit (23–27 Kas; son entegrasyon 5 Ara) + birleştirme commit'leri; <code>asama2-teslim</code> (PR #1), <code>final-integration</code></td></tr>
   <tr><td>Yusuf Yankı Ütgün</td><td>Masaüstü arayüzü, grafikler ve raporlama (<code>ui/</code>, <code>export/</code>)</td><td><code>yusuf/ui-pardus</code> dalı: kayıt okuyucunun ve grafiklerin bozuk veriye dayanıklılığı; CSV formül koruması; üzerine yazma onayı; süreç seçiminin korunması; ayar yuvarlama hatası; Türkçe arayüz ve arama; koyu tema ve düşük çözünürlük uyumu; uyarı metnini kopyalama; teknik raporun VM sonuçlarıyla güncellenmesi</td><td>88 regresyon testi (<code>test_ui_export_regressions.py</code>); 36 mutantlık deneme (ekip kaydı); Pardus 25.1 XFCE VM kurulumu, kabul koşusu, kalibrasyon kaydı, gerçek yük denemesi ve ekran görüntüleri</td><td>6 commit (1 Ara); <code>yusuf/ui-pardus</code> (PR #2)</td></tr>
   <tr><td>Oğuz Giray Bori</td><td>Analiz motoru, test otomasyonu ve paketleme (<code>analysis/</code>, <code>tests/</code>, <code>scripts/</code>)</td><td><code>.deb</code> paketi, menü kaydı, man sayfası; kural ve motor düzeltmeleri (yetersiz veri, gözlenen aralık, önem derecesi); kalibrasyon aracı; <code>pardus_kabul.py</code></td><td>CI (Ubuntu, Windows, Pardus 25.1/25.2) ve 35 dk uzun koşu; pencere, kural ve ayar testleri; 23 mutantlık deneme (ekip kaydı); başka modüllerde üç hatanın bildirilmesi</td><td>23 commit (25 Kas – 2 Ara); <code>main</code></td></tr>
 </table>
@@ -637,7 +639,7 @@ Yusuf ve Oğuz'un işleri planladıkları alanlarla uyumludur; Yusuf ayrıca Par
 <!-- =============================== 16 =============================== -->
 <h2>16. Bilinen sorunlar ve sınırlamalar</h2>
 <ul>
-  <li><b>Son kodun doğrulama durumu:</b> Son entegrasyon kodu Pardus 25.1/25.2 kapsayıcılarında geçti, ancak Pardus VM'de yeniden çalıştırılmadı. Windows düzeltmesinin (<code>a87d3cd</code>) CI sonucu bu rapor yazılırken alınmamıştı (Bölüm 13.6).</li>
+  <li><b>Son kodun doğrulama durumu:</b> Son kod CI'da (Pardus 25.1/25.2 kapsayıcıları, Ubuntu, Windows) geçti, ancak gerçek çekirdek ve XFCE masaüstüyle Pardus VM'de yeniden çalıştırılmadı (Bölüm 13.6).</li>
   <li>Bellek baskısı kuralı gerçek baskı altında denenmedi; pozitif örnekleri sentetiktir. Eşiğinde yanlış pozitif payı yoktur (Bölüm 13.5).</li>
   <li>Kalibrasyon kaydı betikle canlandırılan kullanımdır ve tek bir VM'den gelir; farklı donanımda tekrarlanmalıdır.</li>
   <li>CPU &lt; %5 hedefi, kesintisiz pencere etkileşimi sırasında aşılır (VM'de %6,48). Normal izlemede sağlanır (%2,68).</li>
@@ -665,7 +667,7 @@ yanlış uyarı çıkmadı. Performans hedefleri normal izlemede sağlandı. Son
 incelemesinde bulunan 14 hata grubu ve ardından Windows CI'da bulunan yazı taşması regresyon testleriyle düzeltildi.</p>
 <h3>17.2 Gelecek çalışmalar</h3>
 <ul>
-  <li>Son kodla Pardus 25.1 XFCE VM'de kabul listesinin yeniden çalıştırılması; Windows düzeltmesinin CI'da doğrulanması</li>
+  <li>Son kodla Pardus 25.1 XFCE VM'de kabul listesinin yeniden çalıştırılması</li>
   <li>Farklı makinelerde gerçek kullanıcı kayıtlarıyla kalibrasyon; disk alt sınırının aygıt hızına göre uyarlanması</li>
   <li>cgroup v2 (<code>memory.pressure</code>, <code>cpu.stat</code>) ile oturum veya uygulama bazında baskı analizi</li>
   <li>Süreç bazında PSS (<code>/proc/&lt;pid&gt;/smaps_rollup</code>) ile daha doğru bellek bağlamı</li>

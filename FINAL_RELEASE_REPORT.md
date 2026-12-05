@@ -6,14 +6,12 @@ burada tekrarlanmaz.
 
 ## 1. Genel durum: PARTIALLY READY
 
-Yazılım, testler, teknik rapor (PDF) ve teslim ZIP'i hazır ve doğrulandı. Eksikler:
+Yazılım, testler, teknik rapor (PDF) ve teslim ZIP'i hazır ve doğrulandı. Son kod (`a87d3cd`) CI'da bütün
+işlerde geçti: Pardus 25.1/25.2 kapsayıcıları ve Ubuntu 459, Windows 450 (9 Linux'a özgü test atlandı).
+Eksikler:
 1. **Demo videosu yok** (`VIDEO_LINK.txt` = `VIDEO_LINK_PENDING`). Video olmadan nihai teslim tamamlanmış sayılmaz.
-2. **Windows CI düzeltmesi doğrulanmadı:** `c1a9128`'in CI koşusunda Windows'ta bir arayüz testi düştü;
-   düzeltmesi `a87d3cd`. Düzeltmenin CI koşusu (47498203642) başladı, ancak bu belge yazılırken hiçbir iş
-   sonuçlanmamıştı. Linux'taki Windows yazı tipi benzetimi (120 GUI testi geçti) gerçek Windows sonucu değildir.
-3. Son kod **Pardus VM'de yeniden çalıştırılmadı.** Son entegrasyon kodu (`c1a9128`) resmî Pardus 25.1/25.2
-   kapsayıcılarında CI ile geçti (454 test, kabul 19 GEÇTİ / 0 KALDI).
-4. `main`'e birleştirme yapılmadı (PR #3 açık; birleştirme kullanıcı onayı bekliyor).
+2. Son kod **Pardus VM'de yeniden çalıştırılmadı** (gerçek çekirdek ve XFCE masaüstü; isteğe bağlı).
+3. `main`'e birleştirme yapılmadı (PR #3 açık; birleştirme kullanıcı onayı bekliyor). Belge commit'leri gönderilmedi.
 
 ## 2. Git
 
@@ -23,8 +21,8 @@ Yazılım, testler, teknik rapor (PDF) ve teslim ZIP'i hazır ve doğrulandı. E
 | Başlangıç commit'i | `e79c4cf`: `origin/asama2-teslim` (PR #1), `origin/yusuf/ui-pardus` (PR #2) ve `origin/main` (`062081a`) birleşmiş |
 | Kapsam | Üç uzak dal da `e79c4cf`'nin atasıdır (`git merge-base --is-ancestor`); 3 Aralık'ta uzak depoda yeni commit yoktu |
 | Çakışma | Yok (birleştirme tamamlanmış; çözülmemiş çakışma yok) |
-| Commit'ler | `c1a9128` son entegrasyon (38 değiştirilmiş + 3 yeni dosya); `a87d3cd` Windows yazı taşması düzeltmesi (2 dosya); ardından bu belgeleri güncelleyen commit |
-| Uzak depo | `origin/final-integration` 5 Aralık'ta `a87d3cd`'ye gönderildi ve PR #3 (`final-integration` → `main`) açıldı. Belge commit'i gönderilmedi; birleştirme yapılmadı |
+| Commit'ler | `c1a9128` son entegrasyon (38 değiştirilmiş + 3 yeni dosya); `a87d3cd` Windows yazı taşması düzeltmesi (2 dosya); `4eab15d` belge güncellemesi; ardından `a87d3cd` CI sonucunu işleyen belge commit'i |
+| Uzak depo | `origin/final-integration` 5 Aralık'ta `a87d3cd`'ye gönderildi ve PR #3 (`final-integration` → `main`) açıldı. Belge commit'leri gönderilmedi; birleştirme yapılmadı |
 | Dokunulmayanlar | `BIL461-Proje-Asama1 (1).pdf`, `BIL461_PardusInsight.pdf` (izlenmiyor, değiştirilmedi) |
 
 ## 3. Bu sürümde yapılanlar
@@ -50,7 +48,7 @@ Ayrıntı: [TEST_REPORT.md](TEST_REPORT.md).
 | Kontrol | Sonuç |
 |---|---|
 | pytest, son kod `a87d3cd` (Ubuntu 24.04, Py 3.12.3, PySide6 6.12.0) | **459 passed**, 0 failed, 0 skipped |
-| Windows yazı tipi benzetimi (`QT_QPA_PLATFORM=minimal`), üç GUI test dosyası | 120 passed (**benzetim, Windows sonucu değil**) |
+| Windows yazı tipi benzetimi (`QT_QPA_PLATFORM=minimal`), üç GUI test dosyası | 120 passed (benzetim; gerçek Windows sonucu aşağıda) |
 | Deterministik alt küme | 453 passed, 6 deselected |
 | psutil ve PySide6 olmadan | 331 passed, 11 skipped |
 | ruff / mypy | temiz / 35 dosyada sorun yok |
@@ -64,7 +62,7 @@ Ayrıntı: [TEST_REPORT.md](TEST_REPORT.md).
 | Pardus 25.1/25.2 kapsayıcısı (CI 47496360075, `c1a9128`) | 454 passed; kabul 19 GEÇTİ / 0 KALDI; `.deb` kuruldu/kaldırıldı |
 | Ubuntu py3.9/3.13 (aynı CI koşusu) | 454 passed |
 | Windows (aynı CI koşusu) | 1 failed (kutucuk taşması), 444 passed, 9 skipped → `a87d3cd` |
-| Bütün işler, CI 47498203642 (`a87d3cd`) | **sonuç yok** (koşu sonuçlanmadı) |
+| **Bütün işler, CI 47498203642 (`a87d3cd`)** | Pardus 25.1/25.2 459 passed, kabul 19 GEÇTİ / 0 KALDI; Ubuntu 459 passed; **Windows 450 passed, 9 skipped** |
 | Pardus 25.1/25.2 kapsayıcısı (CI, önceki kod `41bab49`) | 417 passed; kabul 19 GEÇTİ / 0 KALDI |
 | Pardus 25.1 XFCE VM (1 Aralık, önceki kod) | 23 GEÇTİ / 0 KALDI; 417 test |
 
@@ -91,7 +89,7 @@ SHA-256 değişir.**
 ## 6. Kalan işler (sıralı)
 
 1. ~~Değişiklikleri commit'leyin~~ ve ~~`final-integration`'ı gönderip PR açın~~ (yapıldı, 5 Aralık; PR #3).
-2. Bu belge commit'ini gönderin; CI'ın bütün işlerinde (Windows dahil) **459 passed** (Windows'ta Linux'a özgü testler atlanır) görün, sonra birleştirin.
+2. Belge commit'lerini gönderin ve PR #3'ü birleştirin (son kodun CI'ı bütün işlerde yeşil: 47498203642).
 3. PR #1 ve PR #2'yi, içerikleri `final-integration` üzerinden `main`'e girdiği için "yerine geçti" notuyla kapatın (ayrıca birleştirmeyin).
 4. Mümkünse Pardus 25.1 XFCE VM'de son kodla `pytest` ve `pardus_kabul.py --gui` (PARDUS_VALIDATION.md §4).
 5. Videoyu VIDEO_PLAN.md'ye göre çekin, yükleyin, `VIDEO_LINK.txt`'e yazın.

@@ -11,7 +11,6 @@ son entegrasyon `c1a9128`, Windows düzeltmesi `a87d3cd`).
 **Sonuç etiketleri:**
 - **PASS:** gerçekten çalıştırıldı ve geçti.
 - **NOT RE-RUN:** daha önceki kodla geçti; son kodla yeniden çalıştırılmadı.
-- **NOT VERIFIED:** koşu başladı ama sonucu alınmadı; geçtiği kabul edilmez.
 - **NOT TESTED:** hiç çalıştırılmadı.
 
 Ortamlar ayrı tutulur:
@@ -34,7 +33,7 @@ Ortamlar ayrı tutulur:
 | 6 | **P-kap Pardus 25.1 ve 25.2**, CI 47496360075 (`c1a9128`, 5 Ara) | 3.13.5 / 6.8.2.1 / 7.0.0 | **PASS: 454 passed**; kabul betiği 19 GEÇTİ, 0 KALDI, 3 ATLANDI, 8 MANUEL, 1 BİLGİ; `.deb` apt ile kuruldu ve kaldırıldı |
 | 7 | Ubuntu py3.9/py3.13, aynı CI koşusu | — | PASS: 454 passed (ikisi de) |
 | 7b | **Windows** (Python 3.13, PySide6 6.12.1), aynı CI koşusu | — | **FAIL**: 1 failed (`test_tile_value_shrinks_to_fit`), 444 passed, 9 skipped → `a87d3cd` ile düzeltildi |
-| 7c | Bütün işler, CI 47498203642 (`a87d3cd`, 5 Ara) | — | **NOT VERIFIED**: koşu başladı, bu belge yazılırken hiçbir iş sonuçlanmamıştı (Windows dahil) |
+| 7c | **Bütün işler, CI 47498203642** (`a87d3cd`, 5 Ara) | Pardus: 3.13.5 / 6.8.2.1 / 7.0.0 | **PASS**: Pardus 25.1 ve 25.2 459 passed, kabul 19 GEÇTİ / 0 KALDI, `.deb` apt ile kuruldu/kaldırıldı; Ubuntu py3.9/3.13 459 passed; **Windows (PySide6 6.12.1) 450 passed, 9 skipped** |
 | 8 | P-kap ve Ubuntu/Windows, CI 46545655258 (`41bab49`, 1 Ara; önceki kod) | 3.13.5 / 6.8.2.1 / 7.0.0 | PASS: 417 passed; Windows 408 passed + 9 skipped |
 | 9 | VM, sistem paketleri (1 Ara) | 3.13.5 / 6.8.2.1 / 7.0.0 | PASS: 417 (ekip kaydı) · **NOT RE-RUN** son kodla |
 
@@ -75,7 +74,8 @@ erişilebilirlik açıklamasında kalır; genişlik yerleşimin gerçek kenar bo
 Windows'ta doğrudan test yapılamadı. Aynı yedek yazı tipi motorunu kullanan `QT_QPA_PLATFORM=minimal`
 ile Linux'ta benzetildi: hata eski kodda aynı biçimde oluştu (`192 <= 128`), eski kodda kutucuk
 testlerinin 6'sı düştü, yeni kodda üç GUI test dosyasının 120 testi geçti. **Bu benzetim gerçek Windows
-sonucunun yerine geçmez;** düzeltmenin CI koşusu (47498203642) bu belge yazılırken sonuçlanmamıştı.
+sonucunun yerine geçmez;** asıl kanıt düzeltmenin CI koşusudur (47498203642): Windows'ta 450 passed,
+9 skipped (Linux'a özgü testler), 0 failed.
 
 ## 2. Statik denetim (dev, son kod)
 
@@ -170,8 +170,6 @@ teslim notunda verilir.
 
 | Konu | Durum |
 |---|---|
-| Son kodun resmî Pardus kapsayıcılarında CI koşusu | `c1a9128`: PASS (454). `a87d3cd`: NOT VERIFIED (CI koşusu sonuçlanmadı) |
-| Windows CI, düzeltmeden sonra (`a87d3cd`) | **NOT VERIFIED**; yalnızca Linux'ta benzetim (§1.2) |
 | Son kodun Pardus 25.1 XFCE VM'de testleri ve kabul betiği | NOT RE-RUN |
 | Mutasyon denemeleri (23 ve 36 mutant) | Ekip kaydı; mutant listeleri depoda yok, son kodla yeniden üretilmedi |
 | Gerçek bellek baskısı altında bellek kuralı | NOT TESTED (pozitif örnekler sentetik) |
