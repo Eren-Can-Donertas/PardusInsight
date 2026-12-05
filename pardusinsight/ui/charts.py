@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Callable, List, Optional, Sequence, Tuple
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPalette, QPen
 from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from ..core.formatting import fmt_time, tr_num
@@ -26,8 +26,10 @@ SERIES_COLORS = {
     "light": ("#2a78d6", "#eb6834"),
     "dark": ("#3987e5", "#d95926"),
 }
-GRID = {"light": "#e1e0d9", "dark": "#2c2c2a"}
-AXIS = {"light": "#c3c2b7", "dark": "#383835"}
+# Izgara ve eksen, tema metin renginin saydam hâlidir: sabit koyu tonlar Pardus'un koyu
+# temasında (#333333) zeminden ayırt edilemiyordu.
+GRID_ALPHA, AXIS_ALPHA = 32, 80
+ROW_HEIGHT = 20.0
 STATUS = {"warning": "#fab219", "critical": "#d03b3b", "info": "#8a8a85"}
 
 
@@ -45,6 +47,17 @@ class Span:
     label: str
 
 
+def finite(value: Optional[float]) -> Optional[float]:
+    """Sonlu değilse None: paintEvent içindeki bir istisna bütün uygulamayı çökertir."""
+    return value if value is not None and math.isfinite(value) else None
+
+
+def with_alpha(color: QColor, alpha: int) -> QColor:
+    result = QColor(color)
+    result.setAlpha(alpha)
+    return result
+
+
 def nice_ceiling(value: float) -> float:
     """Eksen üst sınırı için 1-2-5 dizisinden yuvarlak değer."""
     if value <= 0:
@@ -57,15 +70,38 @@ def nice_ceiling(value: float) -> float:
     return 10 * base  # pragma: no cover
 
 
+def _decimals(value: float, limit: int) -> int:
+    """Değeri kayıpsız göstermek için gereken ondalık basamak sayısı (en çok ``limit``)."""
+    for digits in range(limit):
+        if math.isclose(value, round(value, digits), rel_tol=1e-6, abs_tol=1e-9):
+            return digits
+    return limit
+
+
+def axis_labels(y_max: float, divisions: int = 4) -> List[str]:
+    """Dikey eksen etiketleri; hepsi aynı basamak sayısıyla yazılır (0,30 / 0,2 karışmaz)."""
+    ticks = [y_max * i / divisions for i in range(divisions + 1)]
+    digits = max(_decimals(t, 3) for t in ticks)
+    return [tr_num(t, digits) for t in ticks]
+
+
+def minutes_label(minutes: float) -> str:
+    """Zaman ekseni etiketi; 2,5 dk "-2 dk" olarak yuvarlanmaz."""
+    return f"-{tr_num(minutes, _decimals(minutes, 1))} dk"
+
+
 class TimeSeriesChart(QWidget):
     def __init__(self, title: str, unit: str, series: Sequence[SeriesSpec],
                  fixed_max: Optional[float] = None, value_digits: int = 1,
-                 parent: Optional[QWidget] = None) -> None:
+                 min_max: float = 0.0, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.title = title
         self.unit = unit
         self.series = list(series)[:2]
         self.fixed_max = fixed_max
+        #: Otomatik ölçekte eksenin en küçük üst sınırı: neredeyse boş bir diskte (ör. 256 B/sn)
+        #: MiB/sn ekseninin bütün etiketleri "0,000" görünüyordu
+        self.min_max = min_max
         self.value_digits = value_digits
         self.threshold: Optional[Tuple[float, str]] = None
         self._samples: List[SystemSample] = []
@@ -75,7 +111,9 @@ class TimeSeriesChart(QWidget):
         self._spans: List[Span] = []
         self._hover_x: Optional[float] = None
         self.setMouseTracking(True)
-        self.setMinimumSize(320, 180)
+        # 1024×600 ekranda iki satır grafik + kutucuklar sığsın (180 piksel en küçük yükseklik
+        # pencereyi 625 piksele zorlayıp grafikleri üst üste bindiriyordu)
+        self.setMinimumSize(320, 140)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setAccessibleName(title)
 
@@ -91,6 +129,7 @@ class TimeSeriesChart(QWidget):
         start = self._now - self._span_s
         self._samples = [s for s in samples if s.timestamp >= start]
         self._times = [s.timestamp for s in self._samples]
+        self.setAccessibleDescription("; ".join(self._legend_labels()))
         self.update()
 
     def set_spans(self, spans: Sequence[Span]) -> None:
@@ -110,19 +149,48 @@ class TimeSeriesChart(QWidget):
         peak = 0.0
         for spec in self.series:
             for s in self._samples:
-                v = spec.getter(s)
+                v = finite(spec.getter(s))
                 if v is not None and v > peak:
                     peak = v
         if self.threshold is not None:
             peak = max(peak, self.threshold[0])
+        # Kayıttan gelen aşırı büyük bir değer (ör. 1,7e308) peak * 1,1'i sonsuza taşırıp
+        # nice_ceiling() içinde OverflowError'a yol açıyordu
+        peak = min(peak, 1e300)
         # Dört eşit ve yuvarlak ızgara aralığı (ör. 0-1-2-3-4, 0-250-...-1000)
-        return nice_ceiling((peak * 1.1 if peak > 0 else 1.0) / 4.0) * 4.0
+        y_max = nice_ceiling((peak * 1.1 if peak > 0 else 1.0) / 4.0) * 4.0
+        return max(y_max, self.min_max)
 
     def _plot_rect(self) -> QRectF:
-        return QRectF(52.0, 30.0, max(self.width() - 64.0, 10.0),
-                      max(self.height() - 54.0, 10.0))
+        top = 30.0 + (ROW_HEIGHT if self.legend_below_title() else 0.0)
+        return QRectF(52.0, top, max(self.width() - 64.0, 10.0),
+                      max(self.height() - top - 24.0, 10.0))
+
+    def _title_font(self) -> QFont:
+        font = QFont(self.font())
+        font.setBold(True)
+        return font
+
+    def _legend_labels(self) -> List[str]:
+        latest = self._samples[-1] if self._samples else None
+        return [f"{spec.label}: {self._fmt(spec.getter(latest) if latest else None)}"
+                for spec in self.series]
+
+    def legend_below_title(self) -> bool:
+        """Başlık ile lejant yan yana sığmıyorsa lejant ikinci satıra alınır.
+
+        Karar, değerlerin o anki uzunluğuna değil olası en geniş değere göre verilir; aksi
+        hâlde grafik alanı her örnekte bir satır aşağı yukarı oynardı.
+        """
+        metrics = QFontMetrics(self.font())
+        widest = metrics.horizontalAdvance(f" %100,0 {self.unit}")
+        legend = sum(metrics.horizontalAdvance(f"{spec.label}:") + widest + 30
+                     for spec in self.series)
+        title = QFontMetrics(self._title_font()).horizontalAdvance(self.title)
+        return 8 + title + 16 + legend + 8 > self.width()
 
     def _fmt(self, value: Optional[float]) -> str:
+        value = finite(value)
         if value is None:
             return "—"
         digits = self.value_digits if abs(value) < 100 else 0
@@ -135,56 +203,66 @@ class TimeSeriesChart(QWidget):
 
     # -- çizim ----------------------------------------------------------------
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt API adı)
+        p = QPainter(self)
+        try:
+            self._paint(p)
+        finally:
+            # Çizimde bir istisna olsa da boyayıcı kapatılmalı; açık kalan boyayıcı pencere
+            # kapanırken uygulamayı segmentation fault ile düşürüyordu
+            if p.isActive():
+                p.end()
+
+    def _paint(self, p: QPainter) -> None:
         mode = self._mode()
         pal = self.palette()
-        text = pal.windowText().color()
-        muted = QColor(text)
-        muted.setAlpha(150)
-        p = QPainter(self)
+        # Pencere odakta değilken de okunaklı: GTK temaları Inactive rengini silikleştiriyor
+        text = pal.color(QPalette.ColorGroup.Active, QPalette.ColorRole.WindowText)
+        muted = with_alpha(text, 150)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         p.fillRect(self.rect(), pal.base())
         rect = self._plot_rect()
         y_max = self._y_max()
 
         # Başlık ve lejant (metin rengi; seri rengi yalnızca işaretçide)
-        title_font = QFont(self.font())
-        title_font.setBold(True)
-        p.setFont(title_font)
+        below = self.legend_below_title()
+        p.setFont(self._title_font())
         p.setPen(text)
-        p.drawText(QRectF(8, 4, self.width() * 0.5, 22),
-                   Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.title)
+        title = p.fontMetrics().elidedText(self.title, Qt.TextElideMode.ElideRight,
+                                           int(self.width() - 16))
+        p.drawText(QRectF(8, 4, self.width() - 16, 22),
+                   Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, title)
         p.setFont(self.font())
-        latest = self._samples[-1] if self._samples else None
+        legend_y = 4 + (ROW_HEIGHT if below else 0)
+        labels = self._legend_labels()
+        share = int((self.width() - 16) / max(len(labels), 1)) - 30
         x = self.width() - 8.0
         for idx in range(len(self.series) - 1, -1, -1):
-            spec = self.series[idx]
-            label = f"{spec.label}: {self._fmt(spec.getter(latest) if latest else None)}"
+            label = labels[idx]
+            if below:  # çok dar pencerede iki lejant birbirine binmesin
+                label = p.fontMetrics().elidedText(label, Qt.TextElideMode.ElideRight, share)
             w = p.fontMetrics().horizontalAdvance(label)
             x -= w
             p.setPen(text)
-            p.drawText(QRectF(x, 4, w + 2, 22), Qt.AlignmentFlag.AlignVCenter, label)
+            p.drawText(QRectF(x, legend_y, w + 2, 22), Qt.AlignmentFlag.AlignVCenter, label)
             x -= 16
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(SERIES_COLORS[mode][idx]))
-            p.drawRoundedRect(QRectF(x, 11, 10, 10), 2, 2)
+            p.drawRoundedRect(QRectF(x, legend_y + 7, 10, 10), 2, 2)
             x -= 14
 
         # Izgara ve eksen etiketleri
-        grid_pen = QPen(QColor(GRID[mode]), 1)
-        for i in range(5):
+        grid_pen, axis_pen = (QPen(with_alpha(text, a), 1) for a in (GRID_ALPHA, AXIS_ALPHA))
+        for i, tick_label in enumerate(axis_labels(y_max)):
             frac = i / 4
             y = rect.bottom() - frac * rect.height()
-            p.setPen(grid_pen if i else QPen(QColor(AXIS[mode]), 1))
+            p.setPen(grid_pen if i else axis_pen)
             p.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
             p.setPen(muted)
-            tick = y_max * frac
-            digits = 0 if float(tick).is_integer() else (1 if (tick * 10).is_integer() else 2)
             p.drawText(QRectF(0, y - 9, rect.left() - 6, 18),
                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-                       tr_num(tick, digits))
+                       tick_label)
         minutes = self._span_s / 60.0
-        for frac, label in ((0.0, f"-{tr_num(minutes, 0 if minutes >= 1 else 1)} dk"),
-                            (0.5, f"-{tr_num(minutes / 2, 0 if minutes >= 2 else 1)} dk"),
+        for frac, label in ((0.0, minutes_label(minutes)), (0.5, minutes_label(minutes / 2)),
                             (1.0, "şimdi")):
             xx = rect.left() + frac * rect.width()
             align = (Qt.AlignmentFlag.AlignLeft if frac == 0 else
@@ -196,6 +274,7 @@ class TimeSeriesChart(QWidget):
         p.save()
         p.setClipRect(rect.adjusted(-1, -1, 1, 1))
         # Uyarı aralıkları: durum rengi + etiket
+        span_labels: List[Tuple[float, float, str]] = []
         for span in self._spans:
             x0 = max(self._x_of(span.start, rect), rect.left())
             x1 = min(self._x_of(span.end, rect), rect.right())
@@ -204,10 +283,7 @@ class TimeSeriesChart(QWidget):
             color = QColor(STATUS.get(span.severity, STATUS["info"]))
             color.setAlpha(45)
             p.fillRect(QRectF(x0, rect.top(), x1 - x0, rect.height()), color)
-            if x1 - x0 > 40:
-                p.setPen(text)
-                p.drawText(QRectF(x0 + 3, rect.top() + 2, x1 - x0 - 6, 16),
-                           Qt.AlignmentFlag.AlignLeft, span.label)
+            span_labels.append((x0, x1, span.label))
 
         # Eşik çizgisi
         if self.threshold is not None and 0 <= self.threshold[0] <= y_max:
@@ -215,7 +291,10 @@ class TimeSeriesChart(QWidget):
             pen = QPen(muted, 1, Qt.PenStyle.DashLine)
             p.setPen(pen)
             p.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
-            p.drawText(QRectF(rect.left() + 4, y - 16, 200, 14), Qt.AlignmentFlag.AlignLeft,
+            # Eşik grafiğin üst kenarına yakınsa etiket çizginin altına yazılır; üstte
+            # kırpılıp okunmaz oluyordu (ör. CPU eşiği %97-100)
+            label_y = y - 16 if y - 16 >= rect.top() else y + 2
+            p.drawText(QRectF(rect.left() + 4, label_y, 200, 14), Qt.AlignmentFlag.AlignLeft,
                        f"{self.threshold[1]} {self._fmt(self.threshold[0])}")
 
         # Seriler
@@ -231,12 +310,21 @@ class TimeSeriesChart(QWidget):
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawPath(path)
 
+        # Uyarı etiketleri serilerin üstüne, zemin renkli kutuda ve altta çizilir: üstte eşik
+        # yazısı ve eşiği aşan çizgiyle çakışıyordu
+        for x0, x1, label in span_labels:
+            box = QRectF(x0 + 3, rect.bottom() - 20,
+                         p.fontMetrics().horizontalAdvance(label) + 8, 17)
+            if x1 - x0 >= box.width() + 4:
+                p.fillRect(box, with_alpha(pal.base().color(), 210))
+                p.setPen(text)
+                p.drawText(box, Qt.AlignmentFlag.AlignCenter, label)
+
         # Fare imleci
         if self._hover_x is not None and self._samples:
             p.setPen(QPen(muted, 1))
             p.drawLine(QPointF(self._hover_x, rect.top()), QPointF(self._hover_x, rect.bottom()))
         p.restore()
-        p.end()
 
     def _build_path(self, getter: Getter, rect: QRectF, y_max: float) -> QPainterPath:
         """Veri boşluklarında çizgiyi keser; piksel başına min/maks tutarak seyreltir."""
@@ -261,7 +349,7 @@ class TimeSeriesChart(QWidget):
             bucket.clear()
 
         for s in self._samples:
-            v = getter(s)
+            v = finite(getter(s))
             if v is None:
                 flush()
                 pen_down = False

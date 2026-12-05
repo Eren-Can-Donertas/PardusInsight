@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: Oğuz Giray Bori <259409737+oguzgiraybori@users.noreply.github.com>
 Installed-Size: @INSTALLED_SIZE@
 Depends: python3 (>= 3.9), python3-psutil (>= 5.9), python3-pyside6.qtcore (>= 6.5), python3-pyside6.qtgui (>= 6.5), python3-pyside6.qtwidgets (>= 6.5)
-Recommends: qt6-qpa-plugins
+Recommends: qt6-qpa-plugins, qt6-translations-l10n
 Section: utils
 Priority: optional
 Homepage: https://github.com/Eren-Can-Donertas/PardusInsight

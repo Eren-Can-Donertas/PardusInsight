@@ -7,17 +7,34 @@ Tarama sırasında sonlanan süreçler (NoSuchProcess) atlanır. Hiçbir süreç
 """
 from __future__ import annotations
 
+import logging
 import os
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from ..core.models import ProcessBrief, ProcessInfo, ProcessSnapshot
 
+logger = logging.getLogger(__name__)
+
 _ATTRS = ["name", "uids", "status", "cpu_percent", "memory_info",
           "memory_percent", "num_threads", "io_counters", "create_time"]
 # Okunamaması "kısmi erişim" sayılan alanlar
 _SENSITIVE = ("io_counters", "memory_info", "cpu_percent")
 
+
+
+def clean_text(text: str) -> str:
+    """UTF-8 olmayan süreç/kullanıcı adlarını yazdırılabilir yapar.
+
+    psutil, çözülemeyen baytları tek başına vekil karakterler (ör. '\\udcff') olarak döndürür;
+    bunlar UTF-8 dosyaya yazılamaz ve dışa aktarmayı UnicodeEncodeError ile durduruyordu
+    (ör. cp1254 ile adlandırılmış bir betik). Çözülemeyen baytlar '\\ufffd' olur.
+    """
+    try:
+        raw = text.encode("utf-8", "surrogateescape")
+    except UnicodeEncodeError:  # kaçış aralığı dışındaki vekiller
+        raw = text.encode("utf-8", "replace")
+    return raw.decode("utf-8", "replace")
 
 class ProcessCollector:
     """Her çağrıda tüm süreçleri tarar ve G/Ç hızlarını önceki taramaya göre hesaplar."""
@@ -35,13 +52,14 @@ class ProcessCollector:
     def _username(self, uids: Any) -> Optional[str]:
         if uids is None:
             return None
-        uid = int(getattr(uids, "real", uids[0] if isinstance(uids, (tuple, list)) else uids))
+        raw: Any = getattr(uids, "real", uids[0] if isinstance(uids, (tuple, list)) else uids)
+        uid = int(raw)
         name = self._user_cache.get(uid)
         if name is None:
             try:
                 import pwd  # yalnızca Unix; okuma amaçlı kullanıcı veritabanı sorgusu
 
-                name = pwd.getpwuid(uid).pw_name
+                name = clean_text(pwd.getpwuid(uid).pw_name)
             except (ImportError, KeyError):
                 name = str(uid)
             self._user_cache[uid] = name
@@ -59,6 +77,7 @@ class ProcessCollector:
         try:
             iterator = iter(ps.process_iter())
         except Exception as exc:  # psutil tamamen başarısız olursa
+            logger.warning("Süreç listesi alınamadı: %r", exc)
             return ProcessSnapshot(error=f"Süreç listesi alınamadı ({type(exc).__name__})")
 
         while True:
@@ -71,6 +90,7 @@ class ProcessCollector:
                 break  # üreteç sonlandı
             except Exception as exc:
                 error = f"Süreç taraması yarıda kesildi ({type(exc).__name__})"
+                logger.warning("%s: %r", error, exc)
                 break
             total += 1
             try:
@@ -81,8 +101,9 @@ class ProcessCollector:
             except denied_exc:
                 denied += 1
                 continue
-            except Exception:
+            except Exception as exc:
                 # Beklenmeyen tek süreç hatası tüm taramayı durdurmamalı
+                logger.debug("PID %s okunamadı: %r", getattr(proc, "pid", "?"), exc)
                 denied += 1
                 continue
             row = self._build_row(proc, info, now, new_io)
@@ -119,7 +140,7 @@ class ProcessCollector:
         mem_pct = info.get("memory_percent")
         return ProcessInfo(
             pid=pid,
-            name=str(info.get("name") or f"pid {pid}"),
+            name=clean_text(str(info.get("name") or f"pid {pid}")),
             username=self._username(info.get("uids")),
             status=info.get("status"),
             cpu_percent=cpu,

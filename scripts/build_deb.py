@@ -40,7 +40,7 @@ import re
 import sys
 import tarfile
 from dataclasses import dataclass
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Iterator, List, Optional, Tuple
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGING = os.path.join(ROOT, "packaging")
@@ -165,7 +165,8 @@ def collect_entries(root: str = ROOT, packaging: str = PACKAGING) -> List[Entry]
         return path
 
     entries += [
-        Entry("usr/share/applications/pardusinsight.desktop", read_lf(pkg("pardusinsight.desktop"))),
+        Entry("usr/share/applications/pardusinsight.desktop",
+              read_lf(pkg("pardusinsight.desktop"))),
         Entry("usr/share/icons/hicolor/scalable/apps/pardusinsight.svg",
               read_lf(pkg("pardusinsight.svg"))),
         Entry("usr/share/man/man1/pardusinsight.1.gz", _gz(read_lf(pkg("pardusinsight.1")))),

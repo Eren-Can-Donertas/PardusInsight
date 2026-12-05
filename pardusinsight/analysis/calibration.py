@@ -259,11 +259,20 @@ def recommend(sweep: Sweep, recordings: Sequence[Recording]) -> Recommendation:
                        "en az duyarlı değer bile sessiz kalmadı; kayıtlar elle incelenmeli.")
         closest = max(quiet)
         chosen = max(closest - 1, 0)  # bir adım güvenlik payı
-        margin = "bir adım güvenlik payıyla" if chosen < closest else "güvenlik payı bırakılamadı"
+        if chosen < closest and not _detects(cells[chosen], expected):
+            # Güvenlik payı, beklenen yoğun kaydı kaçırtıyorsa alınmaz (bildirilen yoğun
+            # kayıtlar sessiz bırakılmamalı).
+            chosen = closest
+            margin = "güvenlik payı beklenen yoğun kaydı kaçırttığı için alınmadan"
+        else:
+            margin = ("bir adım güvenlik payıyla" if chosen < closest
+                      else "güvenlik payı bırakılamadı,")
+        lost = "" if _detects(cells[chosen], expected) else (
+            " Dikkat: bu değerde beklenen yoğun kayıtlardan en az biri uyarı üretmiyor.")
         return rec(cells[chosen].value,
                    f"Varsayılan değer olağan kullanımda {base_fp} uyarı (yanlış pozitif) üretti; "
                    f"{_num(cells[closest].value, p.unit)} değerinde sıfıra iniyor, {margin} "
-                   "önerildi.")
+                   f"önerildi.{lost}")
     missed = [r for r in expected if cells[base_i].alerts[r.label] == 0]
     if missed:
         ok = [i for i in range(base_i + 1, len(cells))
@@ -274,7 +283,8 @@ def recommend(sweep: Sweep, recordings: Sequence[Recording]) -> Recommendation:
             note = "" if buffered else " Bir adım daha duyarlı değer yanlış pozitif ürettiği " \
                                        "için pay yok; dikkatli kullanın."
             return rec(cells[chosen].value,
-                       f"Varsayılan değer beklenen yoğun kayıtları ({', '.join(r.label for r in missed)}) "
+                       f"Varsayılan değer beklenen yoğun kayıtları "
+                       f"({', '.join(r.label for r in missed)}) "
                        f"kaçırdı; önerilen değer onları yakalıyor ve olağan kullanımda sessiz."
                        + note)
         return rec(sweep.base_value,
@@ -317,7 +327,8 @@ def calibrate(recordings: Sequence[Recording],
         needed = base.lookback_s
         if r.duration_s < needed:
             notes.append(f"{r.label}: kayıt {fmt_duration(r.duration_s)}; disk kuralının taban "
-                         f"dönemi dahil {fmt_duration(needed)} veriden kısa kayıtlar zayıf kanıttır.")
+                         f"dönemi dahil {fmt_duration(needed)} veriden kısa kayıtlar zayıf "
+                         "kanıttır.")
     profiles = {r.label: metric_profile(r.samples) for r in recs}
     default_alerts = {
         r.label: tuple(AlertSummary(a.rule_id, a.title, a.first_seen - r.start,

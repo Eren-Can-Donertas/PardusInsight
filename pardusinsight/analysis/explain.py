@@ -4,7 +4,7 @@ from __future__ import annotations
 from html import escape
 from typing import List
 
-from ..core.formatting import fmt_datetime, fmt_span, fmt_time, fmt_value
+from ..core.formatting import fmt_datetime, fmt_span, fmt_time, fmt_value, fmt_value_near
 from ..core.models import ROLE_LABELS, Alert, Evidence
 
 
@@ -24,7 +24,8 @@ def evidence_line(e: Evidence) -> str:
                  if e.threshold is not None else "")
     span = f" [{fmt_time(e.window_start)}–{fmt_time(e.window_end)}]"
     note = f" — {e.note}" if e.note else ""
-    return f"{mark} {e.label}: {fmt_value(e.value, e.unit)}{threshold}{span}{note}"
+    value = fmt_value_near(e.value, e.threshold, e.unit)  # eşikle aynı görünmesin
+    return f"{mark} {e.label}: {value}{threshold}{span}{note}"
 
 
 def alert_to_text(alert: Alert) -> str:
@@ -43,17 +44,25 @@ def alert_to_text(alert: Alert) -> str:
     return "\n".join(lines)
 
 
-def alert_to_html(alert: Alert) -> str:
+#: Kanıt işaretlerinin renkleri; her ikisi de kendi zemininde en az 4,5:1 karşıtlık sağlar
+MARK_COLORS = {
+    "light": {"context": "#666666", "ok": "#2e7d32", "fail": "#c62828"},
+    "dark": {"context": "#a8a8a8", "ok": "#81c784", "fail": "#ef9a9a"},
+}
+
+
+def alert_to_html(alert: Alert, dark: bool = False) -> str:
+    colors = MARK_COLORS["dark" if dark else "light"]
     status = ("<b>Aktif</b>" if alert.active
               else f"Çözüldü ({escape(fmt_datetime(alert.resolved_at))})")
     rows = []
     for e in alert.evidence:
         if e.role == "context":
-            mark, color = "•", "#777777"
+            mark, color = "•", colors["context"]
         elif e.satisfied:
-            mark, color = "✓", "#2e7d32"
+            mark, color = "✓", colors["ok"]
         else:
-            mark, color = "✗", "#c62828"
+            mark, color = "✗", colors["fail"]
         threshold = ("" if e.threshold is None else
                      f"{escape(comparison_symbol(e.comparison))} "
                      f"{escape(fmt_value(e.threshold, e.unit))}")
@@ -62,7 +71,7 @@ def alert_to_html(alert: Alert) -> str:
             f"<tr><td style='color:{color}'>{mark}</td>"
             f"<td>{escape(ROLE_LABELS.get(e.role, e.role))}</td>"
             f"<td>{escape(e.label)}{note}</td>"
-            f"<td align='right'>{escape(fmt_value(e.value, e.unit))}</td>"
+            f"<td align='right'>{escape(fmt_value_near(e.value, e.threshold, e.unit))}</td>"
             f"<td>{threshold}</td>"
             f"<td>{escape(fmt_time(e.window_start))}–{escape(fmt_time(e.window_end))}</td></tr>")
     context = "".join(f"<li>{escape(c)}</li>" for c in alert.context) or "<li>—</li>"

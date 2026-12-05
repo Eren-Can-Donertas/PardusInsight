@@ -205,7 +205,7 @@ def test_effective_interval_ignores_single_gap():
     assert RuleEngine().effective_settings(samples).sample_interval_s == 2.0
 
 
-# ----------------------------------------------------------------------------- yaşam döngüsü ayrıntıları
+# ----------------------------------------------------------------------- yaşam döngüsü ayrıntıları
 def _feed(engine, samples):
     keep = engine.settings.lookback_s + engine.settings.window_s
     buffer = []
@@ -263,7 +263,8 @@ def test_log_bound_keeps_every_active_alert():
 
         def evaluate(self, samples, settings):
             on = len(samples) > 3
-            return RuleOutcome(on, "ok" if on else "yok", draft(self.title, samples) if on else None)
+            return RuleOutcome(on, "ok" if on else "yok",
+                               draft(self.title, samples) if on else None)
 
     engine = RuleEngine(rules=[Always(), Later()], max_log=1)
     samples = build_series(10)
@@ -272,3 +273,27 @@ def test_log_bound_keeps_every_active_alert():
     logged = {a.alert_id for a in engine.alert_log()}
     # Sınır aşılsa bile aktif uyarılar günlükten (arayüz ve rapordan) düşmez
     assert {a.alert_id for a in engine.active_alerts()} == logged == {"hep-1", "sonra-2"}
+
+
+def test_live_interval_increase_keeps_alert_open_without_false_insufficient_data():
+    """Canlı izlemede aralık 1 -> 2 sn yapılınca eski sık örnekler 'gözlenen aralığı' 1 sn
+    gösteriyor, motor yeni aralığın veremeyeceği kadar örnek istiyordu: dakikalarca
+    'Yetersiz veri', erken çözülme ve yinelenen uyarı. CPU sürekli %97."""
+    first = build_series(300, lambda i, t: dict(cpu_percent=97.0), interval=1.0)
+    second = build_series(150, lambda i, t: dict(cpu_percent=97.0), interval=2.0,
+                          start=first[-1].timestamp + 2.0)
+    engine = RuleEngine(AnalysisSettings(sample_interval_s=1.0))
+    keep = engine.settings.lookback_s + engine.settings.window_s
+    buffer: list = []
+    insufficient_after_60s = []
+    for k, sample in enumerate(first + second):
+        if k == len(first):
+            engine.update_settings(AnalysisSettings(sample_interval_s=2.0))
+        buffer = [s for s in buffer if s.timestamp >= sample.timestamp - keep] + [sample]
+        update = engine.evaluate(buffer)
+        status = {st.rule_id: st for st in update.statuses}["sustained_cpu"]
+        if k >= len(first) + 30 and status.reason.startswith("Yetersiz veri"):
+            insufficient_after_60s.append(sample.timestamp)
+    log = [a for a in engine.alert_log() if a.rule_id == "sustained_cpu"]
+    assert len(log) == 1 and log[0].active
+    assert insufficient_after_60s == []

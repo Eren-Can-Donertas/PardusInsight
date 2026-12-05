@@ -66,8 +66,30 @@ def test_analysis_span_longer_than_history_is_rejected():
 def test_short_history_warns_that_disk_ratio_cannot_work():
     settings = replace(AppSettings(), history_minutes=2.0).validate()
     (warning,) = settings.warnings()
-    assert "disk kuralının" in warning
+    assert "disk kuralının" in warning and "oran koşulu çalışmaz" in warning
     assert AppSettings().warnings() == []
+
+
+def test_history_long_enough_for_partial_baseline_does_not_claim_ratio_fails():
+    """60 sn analiz + 300 sn × 0,5 taban kapsaması = 210 sn: 5 dk'lık geçmişte oran çalışır
+    (eski uyarı 390 sn'nin altındaki her geçmişte 'oran koşulu çalışmaz' diyordu)."""
+    (warning,) = replace(AppSettings(), history_minutes=5.0).validate().warnings()
+    assert "çalışmaz" not in warning and "daha az örnekle" in warning
+    assert replace(AppSettings(), history_minutes=7.0).validate().warnings() == []
+
+
+def test_nested_sample_interval_override_is_warned(tmp_path):
+    path = tmp_path / "ayar.json"
+    path.write_text('{"analysis": {"sample_interval_s": 5, "window_s": 60}}', encoding="utf-8")
+    warnings = []
+    settings = load_settings_file(str(path), warnings)
+    assert settings.sample_interval_s == settings.analysis.sample_interval_s == 2.0
+    assert len(warnings) == 1 and "analysis.sample_interval_s (5) yok sayıldı" in warnings[0]
+    path.write_text('{"sample_interval_s": 5, "analysis": {"sample_interval_s": 5}}',
+                    encoding="utf-8")
+    warnings = []
+    load_settings_file(str(path), warnings)
+    assert warnings == []
 
 
 def test_unknown_keys_are_reported_but_ignored(tmp_path):
@@ -78,3 +100,16 @@ def test_unknown_keys_are_reported_but_ignored(tmp_path):
     assert load_settings_file(str(path), warnings) == AppSettings()
     assert "cpu_high_percent" in warnings[0] and "analysis.cpu_hgh_pct" in warnings[0]
     assert unknown_setting_keys(settings_to_dict(AppSettings())) == []
+
+
+@pytest.mark.parametrize("text", [
+    '{"analysis": {"consecutive_windows": 1e999}}',   # tam sayı alanında sonsuz: OverflowError
+    '{"top_n": 1e999}',
+    '{"analysis": {"window_s": ' + "9" * 400 + '}}',  # float'a sığmayan tam sayı
+    '{"analysis": {"window_s": NaN}}',                # NaN bütün karşılaştırmalardan geçerdi
+    '{"analysis": {"resolve_grace_s": Infinity}}',
+    '{"analysis": {"disk_baseline_s": 1e999}}',
+])
+def test_non_finite_or_huge_numbers_are_rejected_with_value_error(text):
+    with pytest.raises(ValueError):
+        settings_from_dict(json.loads(text))

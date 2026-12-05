@@ -1,12 +1,14 @@
 """Süreç tablosu modeli (salt-okunur; süreçler üzerinde hiçbir eylem sunulmaz)."""
 from __future__ import annotations
 
-from typing import Any, Callable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt
 
-from ..core.formatting import NA, fmt_bytes, fmt_rate, tr_num
+from ..core.formatting import NA, fmt_bytes, fmt_rate, fold_tr, tr_num, tr_sort_key
 from ..core.models import ProcessInfo
+
+Index = Union[QModelIndex, QPersistentModelIndex]
 
 SORT_ROLE = Qt.ItemDataRole.UserRole + 1
 PID_ROLE = Qt.ItemDataRole.UserRole + 2
@@ -73,7 +75,7 @@ class ProcessTableModel(QAbstractTableModel):
         self._rebuild()
 
     def set_filter(self, text: str) -> None:
-        self._needle = text.strip().lower()
+        self._needle = fold_tr(text.strip())
         self._rebuild()
 
     def sort(self, column: int, order: Qt.SortOrder = Qt.SortOrder.AscendingOrder) -> None:
@@ -83,18 +85,20 @@ class ProcessTableModel(QAbstractTableModel):
 
     def _accept(self, proc: ProcessInfo) -> bool:
         needle = self._needle
-        return (not needle or needle in proc.name.lower()
-                or needle in (proc.username or "").lower() or needle == str(proc.pid))
+        return (not needle or needle in fold_tr(proc.name)
+                or needle in fold_tr(proc.username or "") or needle == str(proc.pid))
 
     def _rebuild(self) -> None:
-        _title, getter, _fmt, numeric, _tip = COLUMNS[self._sort_column]
+        _title, getter, fmt, numeric, _tip = COLUMNS[self._sort_column]
         if numeric:
             def key(p: ProcessInfo) -> Any:
                 value = getter(p)
                 return float("-inf") if value is None else float(value)
         else:
+            # Görünen metne göre ve Türkçe alfabe sırasıyla: "Durum" sütunu psutil kodlarına
+            # (disk-sleep < idle < ...) göre sıralanıyor, Türkçe etiketler karışık görünüyordu
             def key(p: ProcessInfo) -> Any:
-                return (getter(p) or "").lower()
+                return tr_sort_key(fmt(getter(p)))
         rows = [p for p in self._all if self._accept(p)]
         rows.sort(key=key, reverse=self._sort_order == Qt.SortOrder.DescendingOrder)
         self.beginResetModel()
@@ -110,13 +114,13 @@ class ProcessTableModel(QAbstractTableModel):
                 return row
         return None
 
-    def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:  # noqa: N802
+    def rowCount(self, parent: Index = QModelIndex()) -> int:  # noqa: N802
         return 0 if parent.isValid() else len(self._rows)
 
-    def columnCount(self, parent: QModelIndex = QModelIndex()) -> int:  # noqa: N802
+    def columnCount(self, parent: Index = QModelIndex()) -> int:  # noqa: N802
         return 0 if parent.isValid() else len(COLUMNS)
 
-    def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> Any:
+    def data(self, index: Index, role: int = Qt.ItemDataRole.DisplayRole) -> Any:
         if not index.isValid():
             return None
         proc = self._rows[index.row()]

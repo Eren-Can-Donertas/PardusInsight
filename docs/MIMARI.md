@@ -51,14 +51,28 @@
    hesaplanır (meşgul = toplam − idle − iowait). Swap/page-fault/disk hızları sayaç
    farkı / monotonik süre farkıdır. İlk örnekte hızlar bilinmez (`None`).
 5. **Saat değişikliklerine dayanıklılık.** Örnek zaman damgası `ilk duvar saati + (monotonik − ilk monotonik)`
-   olarak hesaplanır. NTP veya elle yapılan saat değişikliği pencereleri bozmaz.
+   olarak hesaplanır. Monotonik kaynak Linux'ta `CLOCK_BOOTTIME`'dır: NTP veya elle yapılan saat
+   değişikliği pencereleri bozmaz, uyku/askıya alma süresi de sayılır (`CLOCK_MONOTONIC` askıdayken
+   durduğu için uyanıştan sonra ekrandaki saatler geride kalıyordu).
 6. **Özellik algılama.** PSI (`/proc/pressure`) yoksa ilgili kanıt "ölçülemedi" olarak işaretlenir
-   ve kural diğer göstergelerle çalışır. `MemAvailable` yoksa (çok eski çekirdek) tahmini değer
-   kullanılır ve bu durum işaretlenir.
+   ve kural diğer göstergelerle çalışır. `MemAvailable` yoksa (3.14 öncesi çekirdek) MemFree +
+   Buffers + Cached tahmini kullanılır; bu yalnızca kolektör düzeyinde
+   (`MemoryInfo.available_estimated`) işaretlenir, arayüzde ayrıca gösterilmez. Pardus 25
+   çekirdeğinde alan her zaman vardır.
 7. **Çift sayımı önleme.** Disk toplamına yalnızca `/sys/block` altındaki fiziksel diskler girer.
    `loop`, `dm-*`, `md*`, `zram`, `sr` ve bölümler dışlanır.
-8. **Hafif grafikler.** QtCharts yerine QPainter ile yazılmış bir grafik kullanılır, böylece ek paket
+8. **Demo verisinin etiketlenmesi.** Servis, gösterilen verinin kaynağını bilir
+   (`MonitorService.data_source`, `is_synthetic`). Sentetik veri GUI'de sarı şeritle, CSV'de
+   `data_source` sütunuyla, JSON'da `is_synthetic` ile, komut satırında `[SENTETİK]` önekiyle
+   işaretlenir.
+9. **Günlük (logging).** Modül loggerları okuma hatalarını, süreç taramasındaki kesintileri ve
+   kural hatalarını yazar. Aynı hata türü her turda tekrarlanmasın diye ilk görüldüğünde WARNING,
+   sonraki görülüşlerde DEBUG düzeyindedir. Çıktı yalnızca stderr'e gider (`--log-level`). Dosyaya
+   günlük yazılmaz.
+10. **Hafif grafikler.** QtCharts yerine QPainter ile yazılmış bir grafik kullanılır, böylece ek paket
    gerekmez. Her piksel sütunu için min/maks noktaları tutularak seyreltme yapılır.
+11. **Çizimde savunma.** `paintEvent` içinde oluşan bir istisna Qt'de bütün süreci sonlandırır.
+   Bu yüzden sonlu olmayan değerler hem kayıt okunurken reddedilir hem de çizimde boşluk sayılır.
 
 ## İş parçacığı modeli
 

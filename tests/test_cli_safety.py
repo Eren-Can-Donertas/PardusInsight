@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+
 from pardusinsight import cli
 from pardusinsight.export import load_json_report, read_samples_csv
 
@@ -116,7 +117,7 @@ def test_no_privilege_escalation_strings():
             assert word not in text, f"{path.relative_to(PACKAGE)}: {word}"
 
 
-# ----------------------------------------------------------------------------- genişletilmiş denetim
+# --------------------------------------------------------------------------- genişletilmiş denetim
 # Yukarıdaki denetimler yalnızca çıplak open() kipine ve öznitelik çağrılarına bakıyordu;
 # Path.write_text(), io.open(..., "w"), "from os import kill; kill(...)", getattr ile
 # çağrı veya PySide6.QtNetwork gibi yollar fark edilmiyordu.
@@ -241,6 +242,29 @@ def test_root_warning_is_informational(monkeypatch):
     assert "root yetkisi gerektirmez" in buf.getvalue()
 
 
+def test_synthetic_headless_output_is_clearly_labelled(capsys):
+    cli.main(["--headless", "--synthetic", "normal", "--speed", "0", "--ticks", "2"])
+    out = capsys.readouterr().out
+    assert "DEMO / SENTETİK VERİ" in out
+    assert all(line.startswith("[SENTETİK]") for line in out.splitlines() if "CPU" in line
+               and "RAM" in line)
+
+
+def test_methodology_lists_sources_rules_and_current_thresholds():
+    from dataclasses import replace
+
+    from pardusinsight.analysis.methodology import methodology_html
+    from pardusinsight.config import AppSettings
+
+    settings = AppSettings()
+    settings = replace(settings, analysis=replace(settings.analysis, cpu_high_pct=91.0))
+    html = methodology_html(settings)
+    for text in ("/proc/stat", "/proc/vmstat", "/proc/diskstats", "Bellek baskısı olasılığı",
+                 "Kalıcı CPU yoğunluğu", "Disk G/Ç etkinliği anomalisi", "%91",
+                 "kesin arıza tanısı değildir"):
+        assert text in html, text
+
+
 def test_replay_with_different_interval_still_finds_alerts(capsys):
     scenario = Path(__file__).resolve().parents[1] / "scenarios" / "demo.json"
     assert cli.main(["--headless", "--replay", str(scenario), "--interval", "1"]) == 0
@@ -250,7 +274,7 @@ def test_replay_with_different_interval_still_finds_alerts(capsys):
         assert title in out
 
 
-# ----------------------------------------------------------------------------- dışa aktarma ve ayarlar
+# ------------------------------------------------------------------------- dışa aktarma ve ayarlar
 def test_missing_export_folder_is_reported_before_monitoring(tmp_path, capsys):
     target = tmp_path / "yok" / "o.csv"
     code = cli.main(["--headless", "--synthetic", "normal", "--speed", "0", "--ticks", "5",
@@ -280,6 +304,37 @@ def test_long_headless_export_keeps_whole_run(tmp_path, capsys):
                      "--quiet", "--export-json", str(json_path)]) == 0
     assert "Geçmiş tamponu" in capsys.readouterr().err
     assert len(load_json_report(str(json_path)).samples) == 1000
+
+
+@pytest.mark.parametrize("option", [["--ticks", "0"], ["--ticks", "-3"], ["--duration", "-1"],
+                                    ["--duration", "0"], ["--duration", "nan"]])
+def test_non_positive_run_length_is_rejected(option, capsys):
+    code = cli.main(["--headless", "--synthetic", "normal", "--speed", "0", "--quiet", *option])
+    captured = capsys.readouterr()
+    assert code == 2 and "pozitif olmalı" in captured.err
+    assert "tur" not in captured.out  # izleme hiç başlamadı
+
+
+def test_alerts_csv_target_is_checked_before_monitoring(tmp_path, capsys):
+    (tmp_path / "kayit_uyarilar.csv").mkdir()
+    code = cli.main(["--headless", "--synthetic", "normal", "--speed", "0", "--ticks", "5",
+                     "--quiet", "--export-csv", str(tmp_path / "kayit.csv")])
+    captured = capsys.readouterr()
+    assert code == 2 and "kayit_uyarilar.csv" in captured.err and "tur" not in captured.out
+
+
+def test_planned_synthetic_run_accounts_for_speed():
+    """--duration duvar saatidir: 60 sn × 100 hız = 100 dk sentetik zaman tampona sığmalı."""
+    def history(*extra):
+        args = cli.build_parser().parse_args(["--headless", "--synthetic", "demo",
+                                              "--export-json", "x.json", *extra])
+        warnings = []
+        return cli.resolve_settings(args, warnings).history_minutes, warnings
+
+    minutes, warnings = history("--speed", "100", "--duration", "60")
+    assert minutes == 101.0 and "Geçmiş tamponu" in warnings[0]
+    assert history("--speed", "0", "--duration", "1")[0] == 240.0  # beklemesiz: üst sınır
+    assert history("--speed", "1", "--duration", "60")[0] == 30.0  # canlı hızda değişmez
 
 
 def test_bad_config_types_exit_cleanly(tmp_path, capsys):

@@ -81,6 +81,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     if not args.normal and not args.yogun:
         parser.error("en az bir kayıt dosyası verin")
+    for target in (t for t in (args.cikti, args.oneri_json) if t):
+        # Uzun bir kalibrasyondan SONRA yazılamayan bir hedef fark edilmesin
+        folder = os.path.dirname(os.path.abspath(target))
+        if not os.path.isdir(folder) or not os.access(folder, os.W_OK) or os.path.isdir(target):
+            print(f"Çıktı dosyası yazılamaz: {target}", file=sys.stderr)
+            return 2
     try:
         base = load_settings_file(args.config).analysis if args.config else AnalysisSettings()
     except (ValueError, OSError) as exc:
@@ -93,16 +99,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
     result = calibrate(recordings, base)
     text = render_markdown(result)
-    if args.cikti:
-        _write(args.cikti, text)
-        print(f"Kalibrasyon raporu yazıldı: {args.cikti}")
-    else:
-        print(text)
-    if args.oneri_json:
-        config = recommended_config(result)
-        _write(args.oneri_json, json.dumps(config, ensure_ascii=False, indent=1) + "\n")
-        print(f"Öneri dosyası yazıldı: {args.oneri_json} "
-              f"({len(config.get('analysis', {}))} değişiklik)")
+    try:
+        if args.cikti:
+            _write(args.cikti, text)
+            print(f"Kalibrasyon raporu yazıldı: {args.cikti}")
+        else:
+            print(text)
+        if args.oneri_json:
+            config = recommended_config(result)
+            _write(args.oneri_json, json.dumps(config, ensure_ascii=False, indent=1) + "\n")
+            print(f"Öneri dosyası yazıldı: {args.oneri_json} "
+                  f"({len(config.get('analysis', {}))} değişiklik)")
+    except OSError as exc:
+        print(f"Çıktı yazılamadı: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

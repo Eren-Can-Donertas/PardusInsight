@@ -1,10 +1,8 @@
 # Kurulum ve Çalıştırma (Pardus 25.1 XFCE)
 
-> **Durum:** Paket adları ve kurulum adımları (seçenek A ve `.deb`), resmî Pardus 25.1 Docker
-> imajında (`pardus/yirmibes:1`) her push'ta CI ile doğrulanıyor. Bağımlılıklar Pardus
-> deposundan geliyor: Python 3.13.5, PySide6 6.8.2.1, psutil 7.0.0. Temiz bir XFCE VM'de
-> masaüstü oturumuyla yapılacak kontroller [PARDUS_DOGRULAMA.md](PARDUS_DOGRULAMA.md)'de
-> listelenmiştir; `scripts/pardus_kabul.py` bunları tek komutla çalıştırır.
+> **Durum:** `.deb`, seçenek A ve seçenek B temiz bir Pardus 25.1 XFCE VM'de denendi (1 Aralık
+> 2026, [PARDUS_SONUCLARI.md](PARDUS_SONUCLARI.md)). `.deb` ve seçenek A ayrıca her push'ta resmî
+> Pardus imajlarında CI ile doğrulanır.
 
 PardusInsight'ın **çalışması** root gerektirmez. `sudo` yalnızca paket kurulumunda (`.deb` ve
 seçenek A) gerekir; seçenek B tamamen kullanıcı yetkisiyle kurulur.
@@ -109,6 +107,7 @@ python -m pytest -q                       # Linux'a özgü testler otomatik atla
 |---|---|
 | `PySide6 yüklenemedi` | PySide6 kurulu değil: seçenek A veya B. GUI'siz kullanım için `--headless`. |
 | `xcb` eklentisi yüklenemiyor | `sudo apt install libxcb-cursor0` (pip ile kurulan PySide6) |
+| GUI açılırken `GLib-GIO-ERROR … Settings schema 'org.gnome.settings-daemon.plugins.xsettings' does not contain a key named 'antialiasing'` ve çekirdek dökümü | PardusInsight'tan bağımsız bir Qt/GNOME uyumsuzluğu: Ubuntu 24.04 GNOME masaüstünde PyPI'den kurulan PySide6 6.12 ile tek satırlık bir `QApplication` bile aynı hatayla kapanıyor (3 Aralık 2026). Pardus 25.1 XFCE'de görülmedi (hem dağıtım paketleri hem sanal ortam). Böyle bir ortamda `--headless` kullanılabilir |
 | Süreçlerin G/Ç sütunları "—" | Normal durum: diğer kullanıcıların süreçlerinin `/proc/<pid>/io` dosyası root olmadan okunamaz |
 | "PSI: yok" | Çekirdekte PSI kapalı (`psi=0`). Bellek kuralı swap ve page-fault göstergeleriyle çalışmaya devam eder |
 | Günlükte "/proc okunamadı; psutil yedeği kullanıldı" | Kapsayıcı veya kısıtlı ortam. Değerler psutil'den gelir, kural sonuçları etkilenebilir |

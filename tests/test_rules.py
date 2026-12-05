@@ -229,7 +229,7 @@ def test_context_says_so_when_no_process_information(settings):
     assert cpu.draft.context == (NO_PROCESS_INFO,) == disk.draft.context
 
 
-# ----------------------------------------------------------------------------- sınırlar ve karşı-örnekler
+# ---------------------------------------------------------------------- sınırlar ve karşı-örnekler
 # (Mutasyon denemesi: aşağıdaki testler olmadan "her pencerede" -> "herhangi bir pencerede",
 #  medyan -> ortalama, < -> <= gibi değişiklikler hiçbir testi düşürmüyordu.)
 @pytest.mark.parametrize("value, fires", [(10.0, False), (9.99, True)])
@@ -325,3 +325,55 @@ def test_disk_thresholds_are_inclusive(settings, now):
     # (1) medyan tam 5 MiB/sn = max(3 × 1 MiB/sn, 5 MiB/sn); (2) meşguliyet tam %80
     samples = build_series(240, lambda i, t: now if t >= 360 else _disk(0.5, 0.5, 3))
     assert DiskIoAnomalyRule().evaluate(samples, settings).triggered
+
+
+# ----------------------------------------------------------------------------- CPU kaynağı
+
+
+def test_cpu_load_attributed_to_dominant_process_group(settings, brief):
+    top = tuple(brief(4100 + k, "cc1plus", cpu=30.0) for k in range(3)) + \
+        (brief(1500, "firefox-esr", cpu=3.0),)
+    samples = build_series(60, lambda i, t: dict(cpu_percent=96.0, top_cpu=top))
+    draft = SustainedCpuRule().evaluate(samples, settings).draft
+    assert "kadarı cc1plus (3 süreç) kaynaklı" in draft.summary
+    share = next(e for e in draft.evidence if e.metric == "top_process_share")
+    assert share.satisfied and share.value == pytest.approx(93.8, abs=0.1)
+
+
+def test_cpu_load_reported_as_distributed_across_processes(settings, brief):
+    top = tuple(brief(100 + k, f"is-{k}", cpu=18.0) for k in range(5))
+    samples = build_series(60, lambda i, t: dict(cpu_percent=92.0, top_cpu=top))
+    draft = SustainedCpuRule().evaluate(samples, settings).draft
+    assert "birden fazla sürece dağılmış" in draft.summary
+
+
+def test_cpu_source_unknown_without_process_data(settings):
+    samples = build_series(60, lambda i, t: dict(cpu_percent=95.0))
+    draft = SustainedCpuRule().evaluate(samples, settings).draft
+    assert "belirlenemedi" in draft.summary
+    assert not any(e.metric == "top_process_share" for e in draft.evidence)
+
+
+# ----------------------------------------------------------------------------- açıklama sayıları
+def test_values_next_to_a_threshold_are_not_shown_rounded_onto_it(settings):
+    """Tek ondalıkla %9,97 '%10,0 (eşik < %10,0)', %79,97 '%80,0 (eşik %80)' görünüyordu."""
+    from pardusinsight.analysis.explain import evidence_line
+
+    samples = build_series(60, lambda i, t: dict(mem_available_percent=9.97,
+                                                 swap_in_pages_per_s=150.0))
+    draft = MemoryPressureRule().evaluate(samples, settings).draft
+    rows = [evidence_line(e) for e in draft.evidence if e.metric == "mem_available_percent"]
+    assert rows and all("%9,97 (eşik < %10,0)" in row for row in rows)
+
+    samples = build_series(240, lambda i, t: _disk(0.5, 0.5, 79.97) if t >= 360 else
+                           _disk(0.5, 0.5, 5))
+    out = DiskIoAnomalyRule().evaluate(samples, settings)
+    assert not out.triggered and "%79,97 (eşik %80)" in out.reason
+
+
+def test_decimal_thresholds_are_shown_with_their_decimals(settings):
+    """Ayarlar kutusu ondalıklı eşik kabul ediyor; %82,5 eşiği '%82' görünüyordu."""
+    samples = build_series(60, lambda i, t: dict(cpu_percent=90.0))
+    draft = SustainedCpuRule().evaluate(samples, replace(settings, cpu_high_pct=82.5)).draft
+    assert "%82,5 eşiğinin" in draft.summary
+    assert any(e.label == "CPU ≥ %82,5 olan örneklerin oranı" for e in draft.evidence)

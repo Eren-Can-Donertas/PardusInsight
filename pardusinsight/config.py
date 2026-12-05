@@ -8,6 +8,7 @@ okunabilir; uygulama hiçbir sistem ayarını değiştirmez.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from typing import Any, Dict, List, Mapping, Optional
 
@@ -31,12 +32,14 @@ class AnalysisSettings:
     # Kural 2: kalıcı CPU yoğunluğu
     cpu_high_pct: float = 85.0
     cpu_min_fraction: float = 0.8  # penceredeki örneklerin en az bu oranı eşiğin üstünde
+    cpu_process_share: float = 0.5  # tek süreç grubunun payı bunu aşarsa "süreç kaynaklı"
 
     # Kural 3: disk G/Ç anomalisi
     disk_baseline_s: float = 300.0  # karşılaştırma yapılan önceki dönem
     disk_min_baseline_coverage: float = 0.5
     disk_ratio: float = 3.0  # önceki döneme göre kat artış
-    disk_min_throughput_mib_s: float = 5.0  # bunun altındaki hızlar oran ne olursa olsun yok sayılır
+    disk_min_throughput_mib_s: float = 5.0  # bunun altındaki hızlar oran ne olursa olsun yok
+    #                                          sayılır (boş diskte 0,1 -> 1 MiB/sn gibi artışlar)
     disk_busy_pct: float = 80.0
 
     def validate(self) -> "AnalysisSettings":
@@ -63,6 +66,8 @@ class AnalysisSettings:
             problems.append("CPU eşiği (0, 100] aralığında olmalı")
         if not 0 < self.cpu_min_fraction <= 1:
             problems.append("CPU oran eşiği (0, 1] aralığında olmalı")
+        if not 0 < self.cpu_process_share <= 1:
+            problems.append("süreç payı eşiği (0, 1] aralığında olmalı")
         if self.disk_baseline_s <= 0:
             problems.append("disk taban dönemi pozitif olmalı")
         if not 0 < self.disk_min_baseline_coverage <= 1:
@@ -118,11 +123,19 @@ class AppSettings:
 
     def warnings(self) -> List[str]:
         """Geçerli ama bir kuralı kısıtlayan ayar birleşimleri (komut satırı gösterir)."""
-        needed = self.analysis.lookback_s + self.analysis.window_s
-        if needed > self.history_minutes * 60:
+        a = self.analysis
+        history_s = self.history_minutes * 60
+        # Disk kuralının oran koşulu, analiz döneminden önceki taban döneminin en az
+        # disk_min_baseline_coverage kadarının tamponda bulunmasını ister (rules.py).
+        minimum = a.evaluation_span_s + a.disk_baseline_s * a.disk_min_baseline_coverage
+        if minimum > history_s:
             return [f"Geçmiş süresi ({self.history_minutes:g} dk) disk kuralının önceki dönem "
-                    f"karşılaştırması için gereken {needed:g} sn'den kısa; oran koşulu "
+                    f"karşılaştırması için gereken en az {minimum:g} sn'den kısa; oran koşulu "
                     "çalışmaz, yalnızca meşguliyet koşulu değerlendirilir."]
+        if a.lookback_s > history_s:
+            return [f"Geçmiş süresi ({self.history_minutes:g} dk) disk kuralının {a.lookback_s:g} "
+                    "sn'lik tam bakış süresinden kısa; önceki dönem (taban) daha az örnekle "
+                    "hesaplanır."]
         return []
 
     def with_interval(self, interval_s: float) -> "AppSettings":
@@ -145,6 +158,9 @@ def _type_problems(obj: Any) -> List[str]:
                 problems.append(f"{f.name} tam sayı olmalı (verilen: {value!r})")
         elif isinstance(value, bool) or not isinstance(value, (int, float)):
             problems.append(f"{f.name} sayı olmalı (verilen: {value!r})")
+        elif not math.isfinite(value):
+            # NaN/inf ile bütün aralık karşılaştırmaları False olur ve denetimden geçerdi
+            problems.append(f"{f.name} sonlu bir sayı olmalı (verilen: {value!r})")
     return problems
 
 
@@ -153,11 +169,17 @@ def _coerce(name: str, value: Any) -> Any:
     tam sayı alanlarında kabul edilir; metin, bool ve null reddedilir."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"'{name}' sayı olmalı (verilen: {json.dumps(value, ensure_ascii=False)})")
+    try:
+        number = float(value)  # çok büyük tam sayılarda OverflowError
+    except OverflowError:
+        raise ValueError(f"'{name}' çok büyük bir sayı") from None
+    if not math.isfinite(number):  # JSON'daki 1e999, NaN, Infinity
+        raise ValueError(f"'{name}' sonlu bir sayı olmalı (verilen: {value})")
     if name in _INT_FIELDS:
-        if float(value) != int(value):
+        if number != int(number):
             raise ValueError(f"'{name}' tam sayı olmalı (verilen: {value})")
-        return int(value)
-    return float(value)
+        return int(number)
+    return number
 
 
 def settings_to_dict(settings: AppSettings) -> Dict[str, Any]:
@@ -204,4 +226,11 @@ def load_settings_file(path: str, warnings: Optional[List[str]] = None) -> AppSe
         unknown = unknown_setting_keys(data)
         if unknown:
             warnings.append("Bilinmeyen ayar anahtarları yok sayıldı: " + ", ".join(unknown))
+        nested = data.get("analysis")
+        if (isinstance(nested, Mapping) and "sample_interval_s" in nested
+                and nested["sample_interval_s"] != settings.sample_interval_s):
+            warnings.append(
+                f"analysis.sample_interval_s ({nested['sample_interval_s']}) yok sayıldı; "
+                "örnekleme aralığı üst düzeydeki sample_interval_s anahtarından alınır "
+                f"({settings.sample_interval_s:g} sn).")
     return settings

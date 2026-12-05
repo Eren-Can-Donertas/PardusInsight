@@ -54,6 +54,12 @@ belirlenen pencere").
 **Bağlam:** Dönem boyunca örneklerde görülen süreçlerin ortalama CPU payı (ilk 5),
 kullanıcı/çekirdek alanı payı, steal payı, 1 dk yük ortalaması.
 
+**Süreç kaynaklı mı, dağınık mı?** Aynı adlı süreçler (ör. paralel derleyici örnekleri) tek
+grup sayılır. En yoğun grubun dönem ortalaması toplam CPU ortalamasının
+`cpu_process_share` (varsayılan %50) oranını aşarsa özet "yükün yaklaşık %X'i <süreç>
+kaynaklı" der. Aşmazsa "yük birden fazla sürece dağılmış" der. Süreç verisi yoksa kaynak
+"belirlenemedi" olarak bildirilir. Bu bilgi bağlamdır; tetiklemeyi etkilemez.
+
 **Neden oran?** Ortalama, kısa ama çok yüksek sıçramalardan etkilenir (`cpu_spikes`
 senaryosunda ortalama yüksek olabilir ama yük kalıcı değildir). Oran ölçütü yükün
 pencerenin büyük kısmına yayılmasını ister.
@@ -83,6 +89,17 @@ tetiklemesini önler. Mutlak alt sınır ise boş bir diskte 0,1 → 1 MiB/sn gi
 **Sınırlılıklar:** Diğer kullanıcıların süreçlerinin G/Ç sayaçları root olmadan okunamaz.
 NVMe/SSD'de %util doygunluğu abartabilir. Artış olağan bir işten kaynaklanabilir.
 
+## Eşik sınırlarında davranış
+
+Karşılaştırmalar kodda ve testlerde aynı tanımlıdır (`tests/test_rules.py`, "eşik sınırları"):
+
+| Ölçüt | Karşılaştırma | Örnek |
+|---|---|---|
+| Kullanılabilir bellek medyanı | `<` (katı) | tam %10,0 → tetiklemez; %9,99 → tetikler |
+| Destekleyici göstergeler (swap, major fault, PSI) | `≥` | swap tam 100 sayfa/sn → destek sayılır |
+| CPU eşik üstü oranı | `≥` | 15 örnekten 12'si (%80) → tetikler; 11'i → tetiklemez |
+| Disk hızı medyanı / meşguliyet | `≥` | tam 5 MiB/sn veya tam %80 → tetikler |
+
 ## Kalibrasyon
 
 Eşikler geliştirme makinesinde sentetik verilerle seçildi. Hedef ortamda kalibrasyon için
@@ -103,7 +120,9 @@ kuralların ayrı bir benzetimini değil, **kuralların kendi kodunu** kullanır
    `python3 scripts/kalibrasyon.py normal.json --yogun derleme.json:sustained_cpu --cikti kalibrasyon.md --oneri-json oneri.json`
 4. **Karar kuralı** (araç otomatik uygular, gerekçesini rapora yazar):
    - Varsayılan değer olağan kullanım kaydında uyarı üretiyorsa (yanlış pozitif), uyarıyı sıfıra
-     indiren en yakın değer **bir adım güvenlik payıyla** önerilir.
+     indiren en yakın değer **bir adım güvenlik payıyla** önerilir. Güvenlik payı, `--yogun` ile
+     bildirilen bir kaydı kaçırtacaksa alınmaz; o değerde bile kaçan kayıt varsa gerekçede
+     belirtilir.
    - Varsayılan sessizse ama beklenen yoğun kaydı kaçırıyorsa, olağan kullanımda sessiz kalıp onu
      yakalayan en yakın daha duyarlı değer önerilir.
    - Aksi hâlde varsayılan korunur ve kaç adım daha duyarlı değerin de sessiz kaldığı (pay)
@@ -147,7 +166,17 @@ meşguliyetinde 3 adım daha duyarlı değerde de yanlış pozitif yok. CPU eşi
 `cpu` senaryosu (%95 civarı yük) artık yakalanmıyor. Bu, eşiğin yükseltilmesine karşı bir
 sınırdır.
 
-> **Durum:** Gerçek Pardus 25.1 XFCE kullanım verisiyle kalibrasyon için temiz bir VM'de 30 dk
-> olağan kullanım gerekir. Bu adım yukarıdaki tek komutla yapılır ve sonuç tablosu bu
-> bölüme eklenir. Sentetik sonuçlar yalnızca yöntemi ve varsayılanların iç tutarlılığını
-> gösterir; gerçek kullanımın yerini tutmaz.
+### Pardus 25.1 XFCE'de kalibrasyon (1 Aralık 2026)
+
+VM'de 30 dk (901 örnek) olağan kullanım kaydı alındı. Kullanım bir betikle canlandırıldı (25 web
+sayfası, LibreOffice, dosya yöneticisi, iki klasör kopyalama); gerçek kullanıcı kaydı değildir.
+Varsayılan eşikler uyarı üretmedi, değişiklik önerilmedi. Duyarlı yöndeki pay:
+
+| Eşik | Pay (sessiz kalan daha duyarlı adım) |
+|---|---|
+| `mem_available_warn_pct` %10 | **0**: %12,5'te 2 uyarı. Yükseltilmemeli |
+| `swap_activity_pages_s`, `major_faults_s` | 2, 2 |
+| `cpu_high_pct`, `cpu_min_fraction` | 4, 3 |
+| `disk_ratio`, `disk_min_throughput_mib_s`, `disk_busy_pct` | 2, 2, 3 |
+
+Ayrıntılı tarama tabloları: [PARDUS_SONUCLARI.md](PARDUS_SONUCLARI.md), "Ekler", madde 6.

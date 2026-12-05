@@ -14,6 +14,7 @@ Kurallar pencere başına beklenen örnek sayısını örnekleme aralığından 
 """
 from __future__ import annotations
 
+import logging
 import statistics
 from collections import OrderedDict, deque
 from dataclasses import replace
@@ -24,6 +25,8 @@ from ..core.history import since
 from ..core.models import Alert, EngineUpdate, RuleStatus, SystemSample
 from .rules import Rule, RuleOutcome, default_rules
 
+logger = logging.getLogger(__name__)
+
 
 class RuleEngine:
     def __init__(self, settings: Optional[AnalysisSettings] = None,
@@ -33,10 +36,12 @@ class RuleEngine:
         self.max_log = max_log
         self._active: Dict[str, Alert] = {}
         self._last_true: Dict[str, float] = {}
-        self._unknown_since: Dict[str, float] = {}  # aktif uyarının verisi yetersiz kalmaya başladığı an
+        # aktif uyarının verisi yetersiz kalmaya başladığı an
+        self._unknown_since: Dict[str, float] = {}
         self._log: "OrderedDict[str, Alert]" = OrderedDict()
         self._statuses: Dict[str, RuleStatus] = {}
         self._seq = 0
+        self._failed_rules: set = set()
 
     def update_settings(self, settings: AnalysisSettings) -> None:
         self.settings = settings.validate()
@@ -50,7 +55,7 @@ class RuleEngine:
         self._seq = 0
 
     def effective_settings(self, samples: Sequence[SystemSample]) -> AnalysisSettings:
-        """Örneklerin gözlenen aralığı ayardakinden belirgin farklıysa ona uyarlanmış ayarlar.
+        """Örnekler ayardakinden belirgin seyrekse gözlenen aralığa uyarlanmış ayarlar.
 
         Medyan kullanıldığı için tek bir duraklama veya boşluk sonucu değiştirmez;
         boşluklar yine "yetersiz veri" olarak yakalanır.
@@ -61,7 +66,11 @@ class RuleEngine:
         if len(gaps) < 3:
             return s
         observed = statistics.median(gaps)
-        if abs(observed - s.sample_interval_s) <= 0.25 * s.sample_interval_s:
+        # Yalnızca örnekler ayardan seyrekse uyarlanır. Daha sık örnek pencereyi hiçbir zaman
+        # eksik bırakmaz; ama canlı izlemede aralık büyütüldüğünde (ör. 1 -> 2 sn) eski sık
+        # örnekler medyanı belirleyip dakikalarca yanlış "yetersiz veri", erken çözülme ve
+        # yinelenen uyarıya yol açıyordu.
+        if observed <= 1.25 * s.sample_interval_s:
             return s
         try:
             return replace(s, sample_interval_s=round(observed, 3)).validate()
@@ -94,6 +103,9 @@ class RuleEngine:
                 outcome = rule.evaluate(relevant, settings)
             except Exception as exc:  # kural hatası uygulamayı durdurmamalı
                 errors.append(f"{rule.title}: değerlendirme hatası ({type(exc).__name__}: {exc})")
+                if rule.rule_id not in self._failed_rules:
+                    self._failed_rules.add(rule.rule_id)
+                    logger.warning("Kural %s hata verdi", rule.rule_id, exc_info=True)
                 outcome = RuleOutcome(False, "Kural değerlendirilemedi (hata kaydedildi).",
                                       insufficient=True)
             self._statuses[rule.rule_id] = RuleStatus(
