@@ -172,7 +172,7 @@ teslim notunda verilir.
 | `python scripts/build_deb.py` (ZIP'ten) | PASS: 50 dosya, 196,5 KiB; repodan derlenenle aynı SHA-256; Depends python3 (≥ 3.9), python3-psutil (≥ 5.9), python3-pyside6.* (≥ 6.5) |
 | `pip install .` → `pardusinsight --version` | PASS: `PardusInsight 0.1.0` |
 | SHA-256 (`dist/PardusInsight.zip`) | Teslim notunda (yukarıya bakın); 3 Aralık ara derlemesinin değeri artık geçerli değildir |
-| Durum | **Ön teslim**: `VIDEO_LINK.txt` = `VIDEO_LINK_PENDING` |
+| Durum | **Nihai teslim**: `VIDEO_LINK.txt` = https://youtu.be/xOG3ErNgcb4 (7 Aralık) |
 
 ## 7. Doğrulanmayanlar
 
@@ -181,4 +181,4 @@ teslim notunda verilir.
 | Kural/motor mutasyon denemesi (23 mutant) | Ekip kaydı; son kodla yeniden üretilmedi. Arayüz/dışa aktarma denemesi (36 mutant) son kodda tekrarlandı: 34/36 → testler güçlendirildi → **36/36** |
 | Gerçek bellek baskısı altında bellek kuralı | NOT TESTED (pozitif örnekler sentetik) |
 | Gerçek donanım (VM dışı), yüksek DPI, GNOME/Wayland | NOT TESTED (GNOME'da PyPI Qt'si ortam nedeniyle açılmıyor, §3.1) |
-| Demo videosu | Yok (`VIDEO_LINK_PENDING`) |
+| Demo videosu | Eklendi: https://youtu.be/xOG3ErNgcb4 (erişim denetlendi; süre ve içerik ekipçe kontrol edilmeli) |

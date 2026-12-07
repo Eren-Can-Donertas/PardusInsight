@@ -1,8 +1,8 @@
 # Nihai Teslim Kontrol Listesi (7 Aralık 2026, UZAK)
 
-**Genel durum (5 Aralık 2026): PARTIALLY READY.** Yazılım, testler, teknik rapor ve ZIP hazır; son kod `main`'de,
+**Genel durum (7 Aralık 2026): video eklendi.** Yazılım, testler, teknik rapor ve ZIP hazır; son kod `main`'de,
 CI bütün işlerde (Windows dahil) yeşil ve son kod Pardus 25.1 XFCE VM'de doğrulandı (460/460, kabul 23 GEÇTİ / 0 KALDI).
-Eksik: video. Video eklenmeden nihai teslim tamamlanmış sayılmaz.
+Demo videosu: https://youtu.be/xOG3ErNgcb4 (`VIDEO_LINK.txt`).
 
 ## A. Yazılım
 
@@ -36,13 +36,13 @@ Eksik: video. Video eklenmeden nihai teslim tamamlanmış sayılmaz.
 - [x] `technical_report.pdf`: istenen 18 başlık, gerçek ekran görüntüleri, sayılar kayıtlarla eşleşiyor
 - [ ] Teknik rapor §15: **her üye kendi katkı satırını doğrulamalı** (GROUP_CONTRIBUTIONS_REVIEW.md)
 - [ ] (İsteğe bağlı) projenin kendi lisansı: `LICENSE`
-- [x] `VIDEO_LINK.txt` var (şu an `VIDEO_LINK_PENDING`)
+- [x] `VIDEO_LINK.txt` var (https://youtu.be/xOG3ErNgcb4)
 
 ## D. Video (A2 §2.4)
 
 - [ ] VIDEO_PLAN.md'ye göre 8–10 dk video; Pardus 25.1 XFCE üzerinde, gerçek kullanım senaryosuyla, üç üye
-- [ ] YouTube'a "Liste dışı" veya "Herkese açık" yükleme; gizli pencerede erişimi kontrol
-- [ ] `VIDEO_LINK.txt` ilk satırına gerçek bağlantıyı yazma
+- [x] YouTube'a yüklendi; oturum açmadan erişim denetlendi (7 Aralık, oEmbed 200)
+- [x] `VIDEO_LINK.txt` ilk satırına gerçek bağlantıyı yazma
 
 ## E. Paketleme ve yükleme
 

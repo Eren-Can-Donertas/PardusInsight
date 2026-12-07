@@ -1,5 +1,3 @@
-VIDEO_LINK_PENDING
+https://youtu.be/xOG3ErNgcb4
 
-Demo videosu henüz çekilmedi. Video YouTube'a yüklendikten sonra yukarıdaki satırı gerçek
-bağlantıyla değiştirin (ör. tek satır olarak tam URL) ve teslim ZIP'ini yeniden oluşturun:
-    python3 scripts/build_submission.py
+PardusInsight demo videosu (YouTube, herkese açık erişim denetlendi: 7 Aralık 2026).

@@ -106,8 +106,8 @@ son kodla test edildi (docs/PARDUS_SONUCLARI.md).
 | T2 | Geçici dosya, derleme çıktısı, büyük veri yok | A2 2.1, G 12 | `git ls-files` + yasak kalıp denetimi | PASS | TEST_REPORT §6 |
 | T3 | README: hedef sürüm, gereksinimler, kurulum, komutlar, kullanım, örnek senaryo | A2 2.2, G 10 | `README.md` §2–§9 | PASS (dev: ZIP'ten temiz kurulum) / PASS (VM) | |
 | T4 | Teknik rapor, tüm başlıklar | A2 2.3, G 9 | `technical_report.pdf` (18 bölüm) | PASS | Katkı satırlarını her üye doğrulamalı |
-| T5 | Demo videosu 8–10 dk, `VIDEO_LINK.txt` | A2 2.4, G 11 | `VIDEO_PLAN.md`; `VIDEO_LINK.txt` = `VIDEO_LINK_PENDING` | **NOT TESTED** | Video yok |
-| T6 | ZIP yapısı | A2 §3, G 12 | `scripts/build_submission.py` + yeniden açma + temiz kurulum | PASS | Ön teslim (video bekleniyor); SHA-256 TEST_REPORT §6 |
+| T5 | Demo videosu 8–10 dk, `VIDEO_LINK.txt` | A2 2.4, G 11 | `VIDEO_PLAN.md`; `VIDEO_LINK.txt` = https://youtu.be/xOG3ErNgcb4 | PASS (bağlantı erişilebilir) | 7 Aralık'ta eklendi |
+| T6 | ZIP yapısı | A2 §3, G 12 | `scripts/build_submission.py` + yeniden açma + temiz kurulum | PASS | Video bağlantısı eklendi; SHA-256 TEST_REPORT §6 |
 | T7 | Grup üyelerinin görev ve sorumlulukları somut | A2 §1, 2.3 | `docs/GOREV_DAGILIMI.md`, rapor §15 | PASS (ekip onayı bekleniyor) | Üç üyenin geliştirme ve test görevleri rapor §15'te; her üye kendi satırını doğrulamalı |
 | T8 | Yapay zekâ kullanımı açıklanmalı | A2 §6 | README §16, rapor §18 | PASS | |
 | T9 | Her üye kodu açıklayabilmeli | A2 §4/§6 | `ORAL_EXAM_PREP.md` | **NOT TESTED** | |

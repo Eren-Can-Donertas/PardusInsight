@@ -1,7 +1,7 @@
 # Demo Videosu Planı (8–10 dakika)
 
-> Bu belge yalnızca çekime hazırlık içindir. **Video henüz çekilmedi**; bağlantı
-> `VIDEO_LINK.txt` içinde `VIDEO_LINK_PENDING` olarak bekliyor.
+> Bu belge çekime hazırlık içindi. **Video 7 Aralık 2026'da yüklendi**: https://youtu.be/xOG3ErNgcb4
+> (`VIDEO_LINK.txt`).
 > Aşağıdaki konuşmacı dağılımı süreleri dengelemek için bir **öneridir**. Gerçek görev
 > dağılımının yerine geçmez. Her üye videoda kendi gerçek katkısını anlatmalıdır.
 

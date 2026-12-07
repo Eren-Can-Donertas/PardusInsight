@@ -9,7 +9,7 @@ burada tekrarlanmaz.
 Yazılım, testler, teknik rapor (PDF) ve teslim ZIP'i hazır ve doğrulandı. Son kod (`a87d3cd`) CI'da bütün
 işlerde geçti: Pardus 25.1/25.2 kapsayıcıları ve Ubuntu 459, Windows 450 (9 Linux'a özgü test atlandı).
 Eksikler:
-1. **Demo videosu yok** (`VIDEO_LINK.txt` = `VIDEO_LINK_PENDING`). Video olmadan nihai teslim tamamlanmış sayılmaz.
+1. ~~Demo videosu yok~~ → 7 Aralık'ta eklendi: https://youtu.be/xOG3ErNgcb4 (`VIDEO_LINK.txt`).
 2. ~~Son kod Pardus VM'de yeniden çalıştırılmadı~~ → 5 Aralık'ta yapıldı: 460/460, kabul 23 GEÇTİ / 0 KALDI (§7).
 3. ~~`main`'e birleştirme yapılmadı~~ → PR #1, #3 ve #4 5 Aralık'ta birleştirildi; PR #2 kapatıldı (içeriği #3 ile girdi).
 
